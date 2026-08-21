@@ -211,11 +211,13 @@ Lưu yêu cầu xin cấp tài khoản của người chưa có tài khoản.
 
 #### Index
 
-| Index                          | Ý nghĩa                         |
-| ------------------------------ | ------------------------------- |
-| PRIMARY KEY(id)                | Tìm yêu cầu theo ID             |
-| Index(status, created_at DESC) | Admin lọc yêu cầu PENDING       |
-| Index(reviewed_by)             | Xem yêu cầu một Admin đã xử lya |
+| Index                          | Ý nghĩa                                           |
+| ------------------------------ | ------------------------------------------------- |
+| PRIMARY KEY(id)                | Tìm yêu cầu theo ID                               |
+| Index(status, created_at DESC) | Admin lọc yêu cầu PENDING                         |
+| Index(reviewed_by)             | Xem yêu cầu một Admin đã xử lý                    |
+| Index(employeeCode, status)    | Kiểm tra đã có yêu cầu PENDING trùng employeeCode |
+| Index(email, status)           | Kiểm tra đã có yêu cầu PENDING trùng email        |
 
 ### 5.3. Bảng locations
 
@@ -268,7 +270,7 @@ Chỉ dùng cho locations.type = BUILDING.
 | ------------ | ------------ | ---------------------------------- | ------------- |
 | id           | UUID         | PK, DEFAULT                        | ID tầng       |
 | location_id  | UUID         | FK --> locations.id, NOTNULL       | Tòa nhà       |
-| floor_number | SMALLINT     | NOT NULL, CHECK floor_number >= 0  | Số tầng       |
+| floor_number | SMALLINT     | NOT NULL, CHECK floor_number > 0   | Số tầng       |
 | created_at   | TIMESTAMP    | NOTNULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo |
 
 #### Constraints
@@ -411,7 +413,7 @@ Lưu toàn bộ yêu cầu / lịch đặt.
 | start_at         | TIMESTAMP    | NOTNULL                            | Thời gian bắt đầu  |
 | end_at           | TIMESTAMP    | NOTNULL, CHECK start_at < end_at   | Thời gian kết thúc |
 | purpose          | VARCHAR(255) | NOTNULL                            | Mục đích sử dụng   |
-| status           | ENUM         | NOTNULL                            | Trạng thái         |
+| status           | ENUM         | NOTNULL, DEFAULT "PENDING"         | Trạng thái         |
 | approved_by      | UUID         | FK --> users.id, NULL              | Admin duyệt        |
 | approved_at      | TIMESTAMP    | NULL                               | Thời điểm duyệt    |
 | rejection_reason | TEXT         | NULL                               | Lý do từ chối      |
