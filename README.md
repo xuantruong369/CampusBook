@@ -38,3 +38,27 @@ Cài Driver Adapter cho PostgreSql
 npm install @prisma/adapter-pg pg
 
 npx prisma studio
+
+Sau khi viết xong file schema.prisma
+
+Chạy:
+
+```bash
+npx prisma format
+```
+
+=> Chỉ format / căn chỉnh lại cú pháp Prisma schema.
+
+Chạy:
+
+```bash
+npx prisma validate
+```
+
+=> Lệnh này kiểm tra schema có hợp lệ không. (Cú pháp, kiểu dữ liệu, ...)
+
+Chạy:
+
+```bash
+npx prisma migrate dev --name init
+```
