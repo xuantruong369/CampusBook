@@ -1,0 +1,35 @@
+import { success } from "zod";
+import * as authService from "../services/auth.service.js";
+import { env } from "../config/env.js";
+import ms from "ms";
+
+export const login = async (req, res, next) => {
+  try {
+    const email = req.body.email;
+    const password = req.body.password;
+
+    const result = await authService.login({ email, password });
+
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: ms(env.REFRESH_TOKEN_TTL),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        accessToken: result.accessToken,
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          role: result.user.role,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
