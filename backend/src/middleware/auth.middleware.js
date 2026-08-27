@@ -5,7 +5,7 @@ export const validateLogin = (req, res, next) => {
   const result = loginSchema.safeParse(req.body);
 
   if (!result.success) {
-    throw new ApiError("Validation failed", 400);
+    throw new ApiError(400, "Validation failed");
   }
 
   req.body = result.data;
