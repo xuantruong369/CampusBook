@@ -11,7 +11,7 @@ Tài liệu này mô tả cấu trúc cơ sở dữ liệu của hệ thống Ca
 ## 2. Tổng quan
 
 - DBMS: PostgreSQL
-- Số bảng: 9
+- Số bảng: 10
 - Đối tượng: Giảng viên, Cán bộ quản lý
 
 ## 3. Naming Convention (Quy ước đặt tên)
@@ -42,6 +42,15 @@ users {
   BOOLEAN  must_change_password
   TIMESTAMP created_at
   TIMESTAMP updated_at
+}
+
+sessions {
+  UUID id PK
+  UUID user_id FK
+  VARCHAR refresh_token_hash
+  TIMESTAMP expires_at
+  TIMESTAMP created_at
+  TIMESTAMP revoked_at
 }
 
 account_requests {
@@ -141,8 +150,7 @@ users ||--o{ bookings : "creates"
 users ||--o{ bookings : "approves"
 users ||--o{ account_requests : "reviews"
 users ||--o{ notifications : "receives"
-
-
+users ||--o{ sessions : "has"
 ```
 
 ## 5. Entity Description (Mô tả thực thể)
@@ -389,7 +397,7 @@ Liên kết nhiều nhiều giữa facility và equipment
 #### Primary Key
 
 ```text
-PRIMARY KEY(facility_id, quipment_id)
+PRIMARY KEY(facility_id, equipment_id)
 ```
 
 #### Index
@@ -473,6 +481,29 @@ Lưu thông báo cho người dùng.
 | PRIMARY KEY(id)                          | Tìm thông báo                                    |
 | INDEX(user_id, is_read, created_at DESC) | Lấy nhanh thông báo, đặc biệt thông báo chưa đọc |
 
+### 5.10. Bảng sessions
+
+Lưu phiên đăng nhập của người dùng và hash của refresh token. Một người dùng có thể có nhiều session tương ứng với nhiều thiết bị hoặc trình duyệt.
+
+#### Schema
+
+| Thuộc tính         | Kiểu dữ liệu | Constraints                        | Mô tả                           |
+| ------------------ | ------------ | ---------------------------------- | ------------------------------- |
+| id                 | UUID         | PK, DEFAULT                        | ID phiên đăng nhập              |
+| user_id            | UUID         | FK --> users.id, NOTNULL           | Người dùng sở hữu session       |
+| refresh_token_hash | VARCHAR(25)  | NOTNULL                            | Hash của refresh token          |
+| expires_at         | TIMESTAMP    | NOTNULL                            | Thời điểm refresh token hết hạn |
+| created_at         | TIMESTAMP    | NOTNULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo session           |
+| revoked_at         | TIMESTAMP    | NULL                               | Thời điểm thu hồi session       |
+
+#### Index
+
+| Index             | Ý nghĩa                        |
+| ----------------- | ------------------------------ |
+| PRIMARY KEY(id)   | Tìm session theo ID            |
+| INDEX(user_id)    | Lấy các session của người dùng |
+| INDEX(expires_at) | Hỗ trợ xử lý session hết hạn   |
+
 ## 6. Relationships (Mối quan hệ)
 
 | Parent     | Child            | Relationship | Name     |
@@ -486,5 +517,6 @@ Lưu thông báo cho người dùng.
 | USERS      | BOOKINGS         | 1:N          | approves |
 | USERS      | ACCOUNT_REQUESTS | 1:N          | reviews  |
 | USERS      | NOTIFICATIONS    | 1:N          | receives |
+| USERS      | SESSIONS         | 1:N          | has      |
 
 ## 7. Notes (Ghi chú)
