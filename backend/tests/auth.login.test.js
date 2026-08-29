@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import request from "supertest";
 import app from "../src/app.js";
 import prisma, { pool } from "../src/config/database.js";
@@ -92,9 +93,9 @@ describe("POST /api/v1/auth/login", () => {
     createdInactiveUser = await createUser(inactiveUser);
   });
 
-  // afterEach(() => {
-  //   jest.restoreAllMocks();
-  // });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   afterAll(async () => {
     if (createdActiveUser?.id) {
@@ -389,17 +390,8 @@ describe("POST /api/v1/auth/login", () => {
       email: activeUser.email.toUpperCase(),
       password: activeUser.password,
     });
-    /*
-     * Nếu backend normalize email về lowercase:
-     * response sẽ là 200.
-     *
-     * Nếu backend không normalize email:
-     * response sẽ là 401.
-     *
-     * Test này kiểm tra backend hiện tại có hỗ trợ
-     * email uppercase hay không.
-     */
-    expect([200, 401]).toContain(response.status);
+
+    expect(response.status).toBe(200);
   });
 
   it("TC_Login_021 - Email có khoảng trắng đầu/cuối", async () => {
@@ -705,10 +697,10 @@ describe("POST /api/v1/auth/login", () => {
       email: activeUser.email,
       password: user.passwordHash,
     });
-    expect(response.status).toBe(401);
+    expect(response.status).toBe(400);
     expect(response.body).toEqual({
       success: false,
-      message: "Invalid email or password",
+      message: "Validation failed",
     });
   });
 
@@ -796,6 +788,7 @@ describe("POST /api/v1/auth/login", () => {
     jest
       .spyOn(prisma.user, "findUnique")
       .mockRejectedValue(new Error("SECRET_DATABASE_STACK_TRACE_ERROR"));
+
     const response = await login({
       email: activeUser.email,
       password: activeUser.password,
