@@ -31,13 +31,15 @@ Sau khi đăng nhập thành công, hệ thống cấp:
 
 #### `email`
 
-| Rule       | Requirement                              |
-| ---------- | ---------------------------------------- |
-| Type       | `string`                                 |
-| Required   | Yes                                      |
-| Max length | 255                                      |
-| Format     | `Email hợp lệ`                           |
-| Whitespace | Không cho phép khoảng trắng ở đầu / cuối |
+| Rule             | Requirement                              |
+| ---------------- | ---------------------------------------- |
+| Type             | `string`                                 |
+| Required         | Yes                                      |
+| Max length       | 255                                      |
+| Format           | `Email hợp lệ`                           |
+| Max length       | 255                                      |
+| Whitespace       | Không cho phép khoảng trắng ở đầu / cuối |
+| Case sensitivity | Không phân biệt chữ hoa / thường         |
 
 #### `Password`
 
