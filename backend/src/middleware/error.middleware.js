@@ -1,4 +1,4 @@
-import ApiError from "../errors/ApiError";
+import ApiError from "../errors/ApiError.js";
 
 export const errorHandler = (err, req, res, next) => {
   console.error(err);
