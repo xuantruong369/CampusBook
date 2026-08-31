@@ -62,10 +62,20 @@ export const findUserById = (userId) => {
       employeeCode: true,
       fullName: true,
       email: true,
+      passwordHash: true,
       phone: true,
       department: true,
       role: true,
       status: true,
+    },
+  });
+};
+
+export const updatePasswordHash = async (userId, passwordHash, db = prisma) => {
+  return db.user.update({
+    where: { id: userId },
+    data: {
+      passwordHash,
     },
   });
 };
