@@ -33,3 +33,16 @@ export const login = async (req, res, next) => {
     next(error);
   }
 };
+
+export const requestAccount = async (req, res, next) => {
+  try {
+    await authService.requestAccount(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: "Account request submitted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

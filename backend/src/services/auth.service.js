@@ -1,4 +1,4 @@
-import { UserStatus } from "@prisma/client";
+import { NotificationType, UserStatus } from "@prisma/client";
 import ApiError from "../errors/ApiError.js";
 import * as authRepo from "../repositories/auth.repository.js";
 import { generateAccessToken } from "../utils/generateAccessToken.js";
@@ -8,6 +8,8 @@ import { hashToken } from "../utils/hashToken.js";
 import { addDays } from "../utils/addDays.js";
 import { env } from "../config/env.js";
 import bcrypt from "bcrypt";
+import prisma from "../config/database.js";
+import { assignAdminId } from "../utils/assignAdminId.js";
 
 export const login = async ({ email, password }) => {
   const user = await authRepo.findUserByEmail(email);
@@ -44,4 +46,54 @@ export const login = async ({ email, password }) => {
     refreshToken,
     user,
   };
+};
+
+export const requestAccount = async ({
+  employeeCode,
+  fullName,
+  email,
+  phone,
+  department,
+}) => {
+  const user = await authRepo.findByEmployeeCodeOrEmail({
+    employeeCode,
+    email,
+  });
+
+  if (user) {
+    throw new ApiError(409, "Account already exists");
+  }
+
+  const requestAccount = await authRepo.findPendingByEmployeeCodeOrEmail({
+    employeeCode,
+    email,
+  });
+
+  if (requestAccount) {
+    throw new ApiError(409, "Account request is already pending");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const accountRequest = await authRepo.createAccountRequests({
+      employeeCode,
+      fullName,
+      email,
+      phone,
+      department,
+      db: tx,
+    });
+
+    await authRepo.createNotification(
+      {
+        userId: assignAdminId(),
+        type: NotificationType.ACCOUNT_REQUESTED,
+        title: "Có yêu cầu cấp tài khoản mới",
+        message: `${fullName} đã gửi yêu cầu cấp tài khoản.`,
+        referenceId: accountRequest.id,
+      },
+      tx,
+    );
+
+    return accountRequest;
+  });
 };
