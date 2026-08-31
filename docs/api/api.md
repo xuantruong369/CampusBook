@@ -26,7 +26,7 @@ Authorization: Bearer <access_token>
 | ------ | --------------------- | ------------------------------------ |
 | POST   | /auth/login           | Đăng nhập hệ thống                   |
 | POST   | /auth/request-account | Giảng viên gửi yêu cầu cấp tài khoản |
-| POST   | /auth/change-password | Đổi mật khẩu                         |
+| PATCH  | /auth/change-password | Đổi mật khẩu                         |
 | POST   | /auth/refresh         | Cấp access token mới                 |
 | POST   | /auth/logout          | Đăng xuất                            |
 
@@ -102,7 +102,7 @@ Authorization: Bearer <access_token>
 | ------------------------------ | ----------------------- |
 | POST /auth/login               | auth-login.md           |
 | POST /auth/request-account     | auth-request-account.md |
-| POST /auth/change-password     | auth-change-password.md |
+| PATCH /auth/change-password    | auth-change-password.md |
 | GET /rooms                     | room-list.md            |
 | GET /rooms/{id}                | room-detail.md          |
 | POST /rooms                    | room-create.md          |
@@ -152,7 +152,7 @@ docs/
 | UC-02 Xem danh sách phòng   | GET /rooms                   |
 | UC-03 Đăng ký phòng         | POST /bookings               |
 | UC-04 Duyệt yêu cầu         | PATCH /bookings/{id}/approve |
-| UC-05 Đổi mật khẩu          | POST /auth/change-password   |
+| UC-05 Đổi mật khẩu          | PATCH /auth/change-password  |
 | UC-06 Xin cấp tài khoản     | POST /auth/request-account   |
 | UC-07 Xem chi tiết phòng    | GET /rooms/{id}              |
 | UC-08 Đặt phòng             | POST /bookings               |
