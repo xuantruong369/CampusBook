@@ -473,6 +473,7 @@ Lưu thông báo cho người dùng.
 | BOOKING_CANCELLED |
 | ACCOUNT_APPROVED  |
 | ACCOUNT_REJECTED  |
+| ACCOUNT_REQUESTED |
 
 #### Index
 
