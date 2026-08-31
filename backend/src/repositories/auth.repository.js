@@ -53,3 +53,19 @@ export const createNotification = (data, db = prisma) => {
     data,
   });
 };
+
+export const findUserById = (userId) => {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      employeeCode: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      department: true,
+      role: true,
+      status: true,
+    },
+  });
+};
