@@ -69,3 +69,12 @@ export const findUserById = (userId) => {
     },
   });
 };
+
+export const findSessionById = async (sessionId) => {
+  return prisma.session.findUnique({
+    where: { id: sessionId },
+    include: {
+      user: true,
+    },
+  });
+};

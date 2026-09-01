@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { validate } from "../middleware/auth.middleware.js";
-import { login, requestAccount } from "../controllers/auth.controller.js";
+import {
+  login,
+  requestAccount,
+  refreshAccessToken,
+} from "../controllers/auth.controller.js";
 import * as schema from "../validators/auth.validator.js";
 
 const router = Router();
@@ -11,5 +15,6 @@ router.post(
   validate(schema.requestAccountSchema),
   requestAccount,
 );
+router.post("/refresh", refreshAccessToken);
 
 export default router;

@@ -46,3 +46,19 @@ export const requestAccount = async (req, res, next) => {
     next(error);
   }
 };
+
+export const refreshAccessToken = async (req, res, next) => {
+  try {
+    const { refreshToken } = req.cookies;
+
+    const data = await authService.refreshAccessToken(refreshToken);
+
+    return res.status(200).json({
+      success: true,
+      message: "Access token refreshed successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -10,6 +10,7 @@ import { env } from "../config/env.js";
 import bcrypt from "bcrypt";
 import prisma from "../config/database.js";
 import { assignAdminId } from "../utils/assignAdminId.js";
+import { verifyRefreshToken } from "../utils/verifyRefreshToken.js";
 
 export const login = async ({ email, password }) => {
   const user = await authRepo.findUserByEmail(email);
@@ -96,4 +97,50 @@ export const requestAccount = async ({
 
     return accountRequest;
   });
+};
+
+export const refreshAccessToken = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new ApiError(401, "Refresh token is required");
+  }
+
+  let payload;
+
+  try {
+    payload = verifyRefreshToken(refreshToken);
+  } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      throw new ApiError(401, "Refresh token expired");
+    }
+
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const { sub: userId, sessionId } = payload;
+
+  if (!userId || !sessionId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const session = await authRepo.findSessionById(sessionId);
+
+  if (!session || session.userId != userId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const hashedRefreshToken = hashToken(refreshToken);
+
+  if (hashedRefreshToken !== session.refreshTokenHash) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (session.user.status === UserStatus.INACTIVE) {
+    throw new ApiError(403, "Account is inactive");
+  }
+
+  const accessToken = generateAccessToken(session.user);
+
+  return {
+    accessToken,
+  };
 };
