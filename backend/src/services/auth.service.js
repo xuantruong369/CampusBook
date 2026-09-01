@@ -124,7 +124,15 @@ export const refreshAccessToken = async (refreshToken) => {
 
   const session = await authRepo.findSessionById(sessionId);
 
-  if (!session || session.userId != userId) {
+  if (!session || session.userId !== userId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (session.revokedAt !== null) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (session.expiresAt <= new Date()) {
     throw new ApiError(401, "Invalid refresh token");
   }
 
