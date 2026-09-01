@@ -3,6 +3,7 @@ import { validate } from "../middleware/auth.middleware.js";
 import {
   login,
   requestAccount,
+  logout,
   refreshAccessToken,
 } from "../controllers/auth.controller.js";
 import * as schema from "../validators/auth.validator.js";
@@ -16,5 +17,5 @@ router.post(
   requestAccount,
 );
 router.post("/refresh", refreshAccessToken);
-
+router.post("/logout", logout);
 export default router;

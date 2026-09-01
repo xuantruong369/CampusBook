@@ -492,7 +492,7 @@ Lưu phiên đăng nhập của người dùng và hash của refresh token. M�
 | ------------------ | ------------ | ---------------------------------- | ------------------------------- |
 | id                 | UUID         | PK, DEFAULT                        | ID phiên đăng nhập              |
 | user_id            | UUID         | FK --> users.id, NOTNULL           | Người dùng sở hữu session       |
-| refresh_token_hash | VARCHAR(25)  | NOTNULL                            | Hash của refresh token          |
+| refresh_token_hash | VARCHAR(255) | NOTNULL                            | Hash của refresh token          |
 | expires_at         | TIMESTAMP    | NOTNULL                            | Thời điểm refresh token hết hạn |
 | created_at         | TIMESTAMP    | NOTNULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo session           |
 | revoked_at         | TIMESTAMP    | NULL                               | Thời điểm thu hồi session       |

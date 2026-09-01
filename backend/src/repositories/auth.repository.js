@@ -69,12 +69,28 @@ export const findUserById = (userId) => {
     },
   });
 };
-
-export const findSessionById = async (sessionId) => {
+export const findSessionByIdWithUser = async (sessionId) => {
   return prisma.session.findUnique({
     where: { id: sessionId },
     include: {
       user: true,
+    },
+  });
+};
+
+export const revokeSessionById = (sessionId) => {
+  return prisma.session.update({
+    where: { id: sessionId },
+    data: {
+      revokedAt: new Date(),
+    },
+  });
+};
+
+export const findSessionById = (sessionId) => {
+  return prisma.session.findUnique({
+    where: {
+      id: sessionId,
     },
   });
 };

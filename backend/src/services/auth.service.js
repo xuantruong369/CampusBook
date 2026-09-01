@@ -98,7 +98,6 @@ export const requestAccount = async ({
     return accountRequest;
   });
 };
-
 export const refreshAccessToken = async (refreshToken) => {
   if (!refreshToken) {
     throw new ApiError(401, "Refresh token is required");
@@ -151,4 +150,42 @@ export const refreshAccessToken = async (refreshToken) => {
   return {
     accessToken,
   };
+};
+
+export const logout = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new ApiError(401, "Refresh token is required");
+  }
+
+  let payload;
+
+  try {
+    payload = verifyRefreshToken(refreshToken);
+  } catch (error) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const { sessionId } = payload;
+
+  if (!sessionId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const session = await authRepo.findSessionById(sessionId);
+
+  if (!session) {
+    throw new ApiError(401, "Invalid session");
+  }
+
+  if (session.revokedAt) {
+    throw new ApiError(401, "Session has been revoked");
+  }
+
+  const hashedRefreshToken = hashToken(refreshToken);
+
+  if (hashedRefreshToken !== session.refreshTokenHash) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  await authRepo.revokeSessionById(session.id);
 };

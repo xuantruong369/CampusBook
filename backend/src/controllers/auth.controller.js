@@ -46,7 +46,6 @@ export const requestAccount = async (req, res, next) => {
     next(error);
   }
 };
-
 export const refreshAccessToken = async (req, res, next) => {
   try {
     const { refreshToken } = req.cookies;
@@ -61,4 +60,22 @@ export const refreshAccessToken = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const logout = async (req, res, next) => {
+  const { refreshToken } = req.cookies;
+
+  await authService.logout(refreshToken);
+
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Logout successful",
+  });
 };
