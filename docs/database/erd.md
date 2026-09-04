@@ -219,13 +219,15 @@ Lưu yêu cầu xin cấp tài khoản của người chưa có tài khoản.
 
 #### Index
 
-| Index                          | Ý nghĩa                                           |
-| ------------------------------ | ------------------------------------------------- |
-| PRIMARY KEY(id)                | Tìm yêu cầu theo ID                               |
-| Index(status, created_at DESC) | Admin lọc yêu cầu PENDING                         |
-| Index(reviewed_by)             | Xem yêu cầu một Admin đã xử lý                    |
-| Index(employeeCode, status)    | Kiểm tra đã có yêu cầu PENDING trùng employeeCode |
-| Index(email, status)           | Kiểm tra đã có yêu cầu PENDING trùng email        |
+| Index                                                | Ý nghĩa                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| PRIMARY KEY(id)                                      | Tìm yêu cầu theo ID                                              |
+| Index(status, created_at DESC)                       | Admin lọc yêu cầu PENDING                                        |
+| Index(reviewed_by)                                   | Xem yêu cầu một Admin đã xử lý                                   |
+| Index(employeeCode, status)                          | Hỗ trợ kiểm tra/truy vấn yêu cầu theo employee_code và status    |
+| Index(email, status)                                 | Hỗ trợ kiểm tra/truy vấn yêu cầu theo email và status            |
+| UNIQUE INDEX(employee_code) WHERE status = 'PENDING' | Đảm bảo chỉ có tối đa một request PENDING với cùng employee_code |
+| UNIQUE INDEX(email) WHERE status = 'PENDING'         | Đảm bảo chỉ có tối đa một request PENDING với cùng email         |
 
 ### 5.3. Bảng locations
 
