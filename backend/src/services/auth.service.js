@@ -74,7 +74,7 @@ export const requestAccount = async ({
   }
 
   try {
-    return prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async (tx) => {
       const accountRequest = await authRepo.createAccountRequests({
         employeeCode,
         fullName,
