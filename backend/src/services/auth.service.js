@@ -73,27 +73,35 @@ export const requestAccount = async ({
     throw new ApiError(409, "Account request is already pending");
   }
 
-  return prisma.$transaction(async (tx) => {
-    const accountRequest = await authRepo.createAccountRequests({
-      employeeCode,
-      fullName,
-      email,
-      phone,
-      department,
-      db: tx,
+  try {
+    return prisma.$transaction(async (tx) => {
+      const accountRequest = await authRepo.createAccountRequests({
+        employeeCode,
+        fullName,
+        email,
+        phone,
+        department,
+        db: tx,
+      });
+
+      await authRepo.createNotification(
+        {
+          userId: assignAdminId(),
+          type: NotificationType.ACCOUNT_REQUESTED,
+          title: "Có yêu cầu cấp tài khoản mới",
+          message: `${fullName} đã gửi yêu cầu cấp tài khoản.`,
+          referenceId: accountRequest.id,
+        },
+        tx,
+      );
+
+      return accountRequest;
     });
+  } catch (error) {
+    if (error.code === "P2002") {
+      throw new ApiError(409, "Account request is already pending");
+    }
 
-    await authRepo.createNotification(
-      {
-        userId: assignAdminId(),
-        type: NotificationType.ACCOUNT_REQUESTED,
-        title: "Có yêu cầu cấp tài khoản mới",
-        message: `${fullName} đã gửi yêu cầu cấp tài khoản.`,
-        referenceId: accountRequest.id,
-      },
-      tx,
-    );
-
-    return accountRequest;
-  });
+    throw error;
+  }
 };
