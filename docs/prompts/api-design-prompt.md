@@ -1035,7 +1035,7 @@ và:
 api-test-case-prompt.md
 ```
 
-Ví dụ file thiết kế api login
+Output đầu ra phải format giống file auth-login.md
 
 `auth-login.md`
 
