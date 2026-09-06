@@ -1064,6 +1064,14 @@ router.post(
 );
 ```
 
+Nếu cần validate dữ liệu từ nguồn khác, truyền thêm tên nguồn vào tham số thứ hai:
+
+```js
+validate(schema); // Validate req.body (mặc định)
+validate(schema, "query"); // Validate req.query
+validate(schema, "params"); // Validate req.params
+```
+
 ---
 
 ## 10.2 Validator
@@ -1083,7 +1091,7 @@ Tuân thủ Zod version và validation middleware thực tế của project.
 ## 10.3 Controller
 
 ```js
-export async function controller(req, res, next) {
+export const controller = async (req, res, next) => {
   try {
     const result = await service.method(req.body);
 
@@ -1094,7 +1102,7 @@ export async function controller(req, res, next) {
   } catch (error) {
     next(error);
   }
-}
+};
 ```
 
 Tuân thủ response format hiện tại của project.
@@ -1104,9 +1112,9 @@ Tuân thủ response format hiện tại của project.
 ## 10.4 Service
 
 ```js
-export async function method(data) {
+export const method = async (data) => {
   // Business logic
-}
+};
 ```
 
 Service không được truy cập `req` hoặc `res`.
@@ -1118,11 +1126,11 @@ Service không được truy cập `req` hoặc `res`.
 ```js
 import prisma from "../config/database.js";
 
-export async function method(data, db = prisma) {
+export const method = (data, db = prisma) => {
   return db.model.create({
     data,
   });
-}
+};
 ```
 
 Tuân thủ Repository pattern thực tế của project.
