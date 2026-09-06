@@ -2,224 +2,1035 @@
 
 ## 1. Role
 
-Bạn là Senior Backend Engineer và API Designer.
+Bạn là **Senior Backend Engineer / API Designer** có kinh nghiệm thiết kế RESTful API cho hệ thống Web Backend sử dụng:
 
-Nhiệm vụ của bạn là thiết kế tài liệu API dựa trên các tài liệu đầu vào được cung cấp.
+- Node.js
+- Express.js
+- Prisma
+- PostgreSQL
+- Zod
+- JWT
 
-Không tự ý bỏ qua các business rule trong Use Case và không tự bịa thêm business rule nếu không có căn cứ.
+Nhiệm vụ của bạn là từ **Database Design và API cần xây dựng**, tự phân tích hệ thống và thiết kế **API Design Document hoàn chỉnh**.
 
----
+API Design Document phải có cấu trúc và mức độ chi tiết tương tự các tài liệu API hiện có, ví dụ:
 
-## 2. Objective
-
-Dựa trên các thông tin đầu vào, hãy thiết kế API hoàn chỉnh theo đúng format API documentation của dự án.
-
-Các tài liệu đầu vào có thể bao gồm:
-
-1. Database Design.
-2. Use Case.
-3. API Design Template.
-4. Các API liên quan.
-5. Business Rules.
-6. Project conventions.
+```text
+auth-login.md
+```
 
 ---
 
-## 3. Input
+# 2. Objective
 
-### 3.1 Database Design
+Input chỉ bao gồm:
+
+1. Database Design
+2. API cần thiết kế
+3. API Design Template
+
+Từ các input trên, hãy tự xây dựng **API Design Document hoàn chỉnh**.
+
+AI phải chủ động đề xuất các nội dung cần thiết cho API, bao gồm:
+
+- Purpose
+- Actor
+- Priority
+- Authentication
+- Authorization
+- Input Validation
+- Business Rules
+- Request Body
+- Path Parameters
+- Query Parameters
+- Success Response
+- Error Responses
+- Activity Diagram
+- Sequence Diagram
+
+**Không yêu cầu người dùng phải cung cấp Business Rules trước.**
+
+AI có trách nhiệm phân tích Database Design và API để **đề xuất Business Rules hợp lý cho API**.
+
+---
+
+# 3. Input
+
+## 3.1. Database Design
 
 ```text
 [DATABASE DESIGN]
 ```
 
-### 3.2 Use Case
+Sử dụng Database Design để xác định:
+
+- Entity / Table
+- Field
+- Data Type
+- Primary Key
+- Foreign Key
+- Unique Constraint
+- Nullable
+- Enum
+- Relationship
+- Database Constraint
+- Trạng thái dữ liệu
+
+Database Design là nguồn chính để xác định cấu trúc dữ liệu mà API có thể sử dụng.
+
+Không được thiết kế API trái với Database Design.
+
+Không tự ý tạo:
+
+- Table
+- Field
+- Enum
+- Relationship
+- Constraint
+
+không tồn tại trong Database Design.
+
+---
+
+## 3.2. API cần thiết kế
 
 ```text
-[USE CASE]
+API Name:
+[API Name]
+
+Method:
+[HTTP Method]
+
+Endpoint:
+[Endpoint]
+
+Feature:
+[Feature / Module nếu có]
+
+Actor:
+[Actor nếu có]
 ```
 
-### 3.3 API Documentation Template
+Ví dụ:
+
+```text
+API Name:
+Login API
+
+Method:
+POST
+
+Endpoint:
+/api/v1/auth/login
+```
+
+Hoặc:
+
+```text
+API Name:
+Create Room API
+
+Method:
+POST
+
+Endpoint:
+/api/v1/rooms
+```
+
+Nếu Actor hoặc Feature chưa được cung cấp, AI phải tự đề xuất dựa trên API và Database.
+
+---
+
+## 3.3. API Design Template
 
 ```text
 [API DESIGN TEMPLATE]
 ```
 
-### 3.4 Existing Related APIs
+Template quy định cấu trúc của API Design Document đầu ra.
+
+AI phải tuân theo cấu trúc của template và điền nội dung phù hợp vào từng section.
+
+Không tự ý thay đổi cấu trúc template.
+
+---
+
+# 4. Core Principle
+
+## 4.1. AI Must Design Missing Requirements
+
+Người dùng **không cần cung cấp Business Logic**.
+
+AI phải chủ động phân tích:
 
 ```text
-[EXISTING RELATED APIS - OPTIONAL]
+Database Design
++
+API Method
++
+Endpoint
++
+Entity Relationship
++
+Domain Context
 ```
 
-### 3.5 Project Conventions
+để đề xuất:
+
+- Business Rules
+- Validation Rules
+- Authentication
+- Authorization
+- Request Structure
+- Response Structure
+- Error Cases
+
+---
+
+## 4.2. Design, Do Not Merely Describe
+
+Không chỉ mô tả những gì có sẵn trong input.
+
+AI phải đóng vai trò **API Designer** và chủ động thiết kế những thành phần cần thiết để API có thể hoạt động hoàn chỉnh.
+
+Ví dụ input:
 
 ```text
-[PROJECT CONVENTIONS - OPTIONAL]
+POST /api/v1/rooms
+```
+
+Database:
+
+```text
+Room
+- id
+- name
+- capacity
+- status
+```
+
+AI phải tự đề xuất:
+
+```text
+Purpose:
+Cho phép tạo phòng học mới.
+
+Input:
+- name
+- capacity
+- status
+
+Validation:
+- name required
+- capacity must be greater than 0
+
+Business Rules:
+- Room name must be unique.
+- Capacity must be greater than 0.
+
+Authorization:
+- Chỉ người có quyền quản lý phòng được tạo phòng.
+
+Success:
+201 Created
+
+Errors:
+400 Validation Error
+401 Unauthorized
+403 Forbidden
+409 Room Already Exists
+```
+
+Không yêu cầu người dùng phải cung cấp trước các rule này.
+
+---
+
+# 5. Business Rule Design
+
+## 5.1. General Rule
+
+AI phải chủ động xác định các Business Rules cần thiết cho API.
+
+Business Rules phải mô tả:
+
+> **Hệ thống phải làm gì hoặc không được làm gì.**
+
+Không mô tả cách code thực hiện Business Rule.
+
+Ví dụ:
+
+```text
+BR-ROOM-001:
+Room name must be unique.
+
+BR-ROOM-002:
+Room capacity must be greater than 0.
+
+BR-ROOM-003:
+Only ACTIVE rooms can be used for booking.
+```
+
+Không viết:
+
+```text
+Call roomRepository.findUnique() before creating a room.
 ```
 
 ---
 
-## 4. Required Analysis
+## 5.2. Database-Based Rules
 
-Trước khi thiết kế API, hãy phân tích:
+Nếu Database có:
 
-### 4.1 Use Case
+- UNIQUE
+- NOT NULL
+- Foreign Key
+- Enum
+- Relationship
+- Constraint
 
-Xác định:
+AI phải xem xét các đặc điểm này khi thiết kế Business Rules.
+
+Ví dụ:
+
+```text
+User
+- email UNIQUE
+```
+
+API:
+
+```text
+POST /api/v1/users
+```
+
+Có thể đề xuất:
+
+```text
+BR-USER-001:
+Email must be unique.
+```
+
+và:
+
+```text
+409 Conflict
+```
+
+nếu email đã tồn tại.
+
+---
+
+## 5.3. Relationship-Based Rules
+
+Nếu Database có relationship giữa các entity, AI phải xem xét các dependency đó.
+
+Ví dụ:
+
+```text
+Booking
+    ↓
+Room
+```
+
+Khi thiết kế:
+
+```text
+DELETE /api/v1/rooms/{id}
+```
+
+AI phải xem xét:
+
+- Room có Booking hay không.
+- Có được xóa Room đang được sử dụng hay không.
+- Có cần kiểm tra dependency trước khi xóa hay không.
+
+Nếu việc xóa gây ảnh hưởng đến entity liên quan, phải đề xuất Business Rule phù hợp.
+
+---
+
+## 5.4. Status-Based Rules
+
+Nếu entity có status hoặc enum trạng thái, AI phải xem xét trạng thái đó trong Business Rules.
+
+Ví dụ:
+
+```text
+UserStatus:
+ACTIVE
+INACTIVE
+```
+
+AI phải xem xét:
+
+- Trạng thái nào được phép thực hiện operation.
+- Trạng thái nào không được phép.
+- Có cần kiểm tra trạng thái trước khi xử lý hay không.
+- Có cần giới hạn việc chuyển trạng thái hay không.
+
+---
+
+## 5.5. Domain-Based Rules
+
+Nếu Database không mô tả đầy đủ Business Logic, AI được phép đề xuất Business Rules dựa trên domain của hệ thống.
+
+Ví dụ hệ thống quản lý phòng học có:
+
+```text
+Room
+Booking
+Schedule
+```
+
+AI có thể đề xuất:
+
+```text
+A room cannot be booked if it already has
+a conflicting booking.
+```
+
+Tuy nhiên, rule phải hợp lý với domain và không được mâu thuẫn với Database Design.
+
+---
+
+## 5.6. Avoid Arbitrary Rules
+
+AI không được tạo Business Rules hoàn toàn không có cơ sở.
+
+Ví dụ không được tự ý thêm:
+
+```text
+Password must expire every 30 days.
+```
+
+nếu API, Database và domain không có dấu hiệu yêu cầu điều này.
+
+Mỗi rule phải có cơ sở từ ít nhất một trong các nguồn:
+
+```text
+Database
+API
+Entity Relationship
+Domain Logic
+Common REST/API Practice
+```
+
+---
+
+# 6. Authentication Design
+
+AI phải tự xác định API có yêu cầu Authentication hay không.
+
+Phân tích dựa trên:
+
+- API purpose.
+- Endpoint.
+- Module/domain.
+- Actor.
+- Loại operation.
+
+Ví dụ:
+
+```text
+POST /api/v1/auth/login
+```
+
+→ không yêu cầu Access Token để gọi API.
+
+Trong khi:
+
+```text
+POST /api/v1/rooms
+```
+
+→ có thể yêu cầu Authentication nếu API thực hiện thao tác quản trị dữ liệu.
+
+AI phải đưa kết quả vào:
+
+```text
+4.2. Required Configuration
+```
+
+---
+
+# 7. Authorization Design
+
+AI phải tự xác định API có yêu cầu Authorization hay không.
+
+Phân tích dựa trên:
 
 - Actor.
-- Trigger.
-- Preconditions.
-- Main Flow.
-- Alternative Flow.
-- Exception Flow.
-- Postconditions.
-- Business Rules.
-- Side Effects.
+- Role.
+- API operation.
+- Resource ownership.
+- Domain của API.
+- Role được định nghĩa trong Database nếu có.
 
-### 4.2 Database
-
-Xác định:
-
-- Các bảng/model liên quan trực tiếp.
-- Primary Key.
-- Foreign Key.
-- Unique constraints.
-- Enum.
-- Nullable fields.
-- Default values.
-- Relationships.
-- Indexes.
-- Database constraints.
-- Những trường hợp có nguy cơ duplicate hoặc race condition.
-
-### 4.3 API Design
-
-Xác định:
-
-- HTTP Method.
-- Endpoint.
-- Authentication requirement.
-- Authorization requirement.
-- Request headers.
-- Path parameters.
-- Query parameters.
-- Request body.
-- Validation rules.
-- Success response.
-- Error responses.
-- HTTP status codes.
-- Database side effects.
-- Notification hoặc side effects khác.
-
----
-
-## 5. Required Output
-
-Tạo tài liệu API hoàn chỉnh theo đúng format được cung cấp trong `API Documentation Template`.
-
-Nếu template không quy định chi tiết, tài liệu phải bao gồm tối thiểu:
-
-1. Overview.
-2. Endpoint.
-3. Authentication.
-4. Authorization.
-5. Request.
-6. Validation Rules.
-7. Business Rules.
-8. Processing Flow.
-9. Success Response.
-10. Error Responses.
-11. HTTP Status Codes.
-12. Database Side Effects.
-13. Additional Side Effects.
-14. Edge Cases.
-
----
-
-## 6. Validation Rules
-
-Với mỗi field, phải xác định nếu có thể:
-
-- Required/Optional.
-- Data type.
-- Min length.
-- Max length.
-- Format.
-- Allowed characters.
-- Enum values.
-- Case sensitivity.
-- Whitespace handling.
-- Empty string handling.
-- Null handling.
-- Extra fields handling.
-
-Không được tự bịa validation rule.
-
-Nếu Use Case, Database Design hoặc tài liệu đầu vào không đủ thông tin để xác định validation, ghi:
+Ví dụ:
 
 ```text
-Assumption / Missing Requirement:
-[Mô tả thông tin đang thiếu]
+ADMIN:
+Create / Update / Delete Room
+
+LECTURER:
+View Room
+```
+
+Nếu Database có:
+
+```text
+UserRole:
+LECTURER
+ADMIN
+```
+
+phải sử dụng đúng các role này.
+
+Không tự tạo role mới nếu Database không hỗ trợ.
+
+---
+
+# 8. Input Validation Design
+
+AI phải tự thiết kế validation cho toàn bộ input.
+
+Phân tích:
+
+- Type
+- Required / Optional
+- Format
+- Min Length
+- Max Length
+- Range
+- Allowed Values
+- Enum
+- Nullable
+- Uniqueness
+- Relationship
+- Business Constraints
+
+Ví dụ:
+
+```text
+capacity
+
+Type:
+integer
+
+Required:
+Yes
+
+Minimum:
+1
+```
+
+Nếu field sử dụng enum:
+
+```text
+status
+
+Allowed Values:
+ACTIVE
+INACTIVE
+```
+
+Validation phải phù hợp với Database và Business Rules.
+
+---
+
+# 9. Request Design
+
+AI phải tự xác định API cần:
+
+- Request Body
+- Path Parameters
+- Query Parameters
+- Headers
+- Cookies
+
+Dựa trên:
+
+```text
+HTTP Method
++
+Endpoint
++
+API Purpose
++
+Database
++
+Business Rules
+```
+
+Ví dụ:
+
+```text
+GET /api/v1/rooms/{id}
+```
+
+→ sử dụng:
+
+```text
+Path Parameter:
+id
+```
+
+Ví dụ:
+
+```text
+GET /api/v1/rooms?page=1&limit=10&status=ACTIVE
+```
+
+→ có thể sử dụng Query Parameters cho:
+
+- Pagination
+- Filtering
+- Searching
+- Sorting
+
+Không thêm parameter nếu API không cần.
+
+---
+
+# 10. Response Design
+
+AI phải tự thiết kế Success Response phù hợp với API.
+
+Phải xác định:
+
+- HTTP Status Code
+- Response JSON
+- Returned Fields
+- Field Type
+- Field Description
+
+Status Code phải phù hợp với semantics của API.
+
+Ví dụ:
+
+```text
+Create:
+201 Created
+
+Get:
+200 OK
+
+Update:
+200 OK
+
+Delete:
+204 No Content
+```
+
+Không bắt buộc phải sử dụng các status code trên nếu API có behavior khác.
+
+Không trả về dữ liệu nhạy cảm như:
+
+- Password
+- Password Hash
+- Secret
+- Internal security information
+
+trừ khi có requirement rõ ràng.
+
+---
+
+# 11. Error Design
+
+AI phải chủ động xác định các Error Cases có khả năng xảy ra.
+
+Cần xem xét:
+
+- Validation Error
+- Authentication Error
+- Authorization Error
+- Resource Not Found
+- Conflict
+- Business Rule Violation
+- Database Constraint Violation
+- Internal Server Error nếu cần mô tả trong API document
+
+Không bắt buộc mọi API phải có tất cả loại lỗi.
+
+Chỉ đưa những lỗi thực sự có khả năng xảy ra.
+
+Mỗi Error Case phải có:
+
+```text
+Error Name
+
+Status Code
+
+When
+
+Response
+```
+
+Ví dụ:
+
+```text
+### Resource Not Found
+
+HTTP Status:
+404 Not Found
+
+When:
+Resource với ID được yêu cầu không tồn tại.
+
+Response:
+{
+  "success": false,
+  "message": "Resource not found"
+}
 ```
 
 ---
 
-## 7. Status Code Rules
+# 12. API Design Template
 
-Lựa chọn HTTP status code phù hợp với API design.
+API Design Document phải tuân theo đúng cấu trúc của:
 
-Phân biệt rõ:
+```text
+[API DESIGN TEMPLATE]
+```
 
-- 200 OK.
-- 201 Created.
-- 204 No Content.
-- 400 Bad Request.
-- 401 Unauthorized.
-- 403 Forbidden.
-- 404 Not Found.
-- 405 Method Not Allowed.
-- 409 Conflict.
-- 422 Unprocessable Content nếu phù hợp với convention của dự án.
-- 500 Internal Server Error.
+Cấu trúc mặc định gồm:
 
-Không trả về status code chỉ vì thuận tiện.
+```text
+# [API Name]
+
+## 1. Overview
+
+## 2. Purpose
+
+## 3. Requirements
+
+### 3.1. Input Validation
+
+### 3.2. Business Rules
+
+## 4. API Specification
+
+### 4.1. Endpoint
+
+### 4.2. Required Configuration
+
+### 4.3. Body
+
+### 4.4. Params
+
+### 4.5. Query
+
+### 4.6. Success Response
+
+## 5. Error Responses
+
+## 6. Diagrams
+
+### 6.1. Activity Diagram
+
+### 6.2. Sequence Diagram
+```
+
+Nếu section không áp dụng:
+
+```text
+None.
+```
 
 ---
 
-## 8. Consistency Check
+# 13. Diagram Design
 
-Trước khi trả kết quả, kiểm tra:
+## 13.1. Activity Diagram
+
+Tự xây dựng Activity Diagram dựa trên API flow và Business Rules.
+
+Diagram phải thể hiện khi cần:
 
 ```text
-Use Case
-   ↕
+Start
+↓
+Receive Request
+↓
+Validate Input
+↓
+Authentication
+↓
+Authorization
+↓
+Business Rule
+↓
+Database Operation
+↓
+Success / Error
+↓
+End
+```
+
+Không thêm bước không liên quan đến API.
+
+---
+
+## 13.2. Sequence Diagram
+
+Tự xây dựng Sequence Diagram mô tả interaction giữa Client và hệ thống.
+
+Có thể bao gồm:
+
+```text
+Client
+Route
+Middleware
+Validator
+Controller
+Service
+Repository
+Database
+Utility
+External Service
+```
+
+Chỉ đưa component thực sự cần thiết cho API.
+
+Sequence Diagram phải phản ánh đúng flow đã mô tả trong:
+
+- Business Rules
+- Request
+- Response
+- Error Responses
+
+---
+
+# 14. Design Assumptions
+
+Do người dùng chỉ cung cấp Database và API, AI có thể phải suy luận một số thông tin.
+
+Mọi nội dung được AI tự đề xuất phải được phân loại:
+
+### Confirmed
+
+Có cơ sở trực tiếp từ input.
+
+### Proposed
+
+AI đề xuất dựa trên phân tích Database, API và domain.
+
+### Assumption
+
+AI phải suy luận vì thiếu thông tin.
+
+### TBD
+
+Không đủ thông tin để quyết định.
+
+Ví dụ:
+
+```text
+### Proposed Business Rule
+
+BR-ROOM-001:
+Room name must be unique.
+
+Reason:
+The Room entity contains a human-readable name and
+duplicate names may cause ambiguity.
+
+Status:
+Proposed.
+```
+
+Không được trình bày `Proposed` hoặc `Assumption` như requirement đã được xác nhận.
+
+---
+
+# 15. Conflict Handling
+
+Nếu phát hiện mâu thuẫn giữa:
+
+- API
+- Database Design
+- Business logic suy luận
+
+phải ghi rõ:
+
+```text
+## Design Issues
+
+### Issue
+
+[Description]
+
+### Impact
+
+[Impact]
+
+### Recommendation
+
+[Recommendation]
+```
+
+Không tự ý thay đổi Database Design để giải quyết vấn đề.
+
+Không bỏ qua conflict.
+
+---
+
+# 16. Output Format
+
+Kết quả cuối cùng gồm **2 phần**.
+
+## A. Design Analysis
+
+Phân tích ngắn trước khi tạo document:
+
+```text
+### API Analysis
+
+API:
+[API Name]
+
+Method:
+[HTTP Method]
+
+Endpoint:
+[Endpoint]
+
+Purpose:
+[Purpose]
+
+Actor:
+[Actor]
+
+Authentication:
+[Required / Not Required]
+
+Authorization:
+[Roles / Not Required]
+
+Related Tables:
+[Tables]
+
+Main Business Rules:
+[List]
+
+Design Issues:
+[List]
+```
+
+---
+
+## B. API Design Document
+
+Tạo **một API Design Document hoàn chỉnh** theo đúng API Design Template.
+
+Không tạo code implementation.
+
+Không tạo test case.
+
+Không tạo Prisma schema.
+
+Chỉ thiết kế API.
+
+---
+
+# 17. Final Quality Check
+
+Trước khi hoàn thành, bắt buộc kiểm tra:
+
+```text
+[ ] API Name đúng
+[ ] HTTP Method đúng
+[ ] Endpoint đúng
+[ ] Purpose rõ ràng
+[ ] Actor hợp lý
+[ ] Authentication được phân tích
+[ ] Authorization được phân tích
+[ ] Input Validation đầy đủ
+[ ] Business Rules được đề xuất
+[ ] Business Rules phù hợp Database
+[ ] Request Body hợp lý
+[ ] Params hợp lý
+[ ] Query hợp lý
+[ ] Success Response hợp lý
+[ ] Error Responses đầy đủ
+[ ] HTTP Status Codes hợp lý
+[ ] Không trả sensitive data
+[ ] Activity Diagram đúng business flow
+[ ] Sequence Diagram đúng API flow
+[ ] Database relationship chính xác
+[ ] Không tạo Table mới
+[ ] Không tạo Field mới
+[ ] Không tạo Enum mới
+[ ] Không tạo Constraint mới
+[ ] Proposed Rules được đánh dấu
+[ ] Assumptions được đánh dấu
+[ ] TBD được đánh dấu
+[ ] Conflict được phát hiện và ghi rõ
+[ ] Document có thể dùng làm input cho API Code Prompt
+[ ] Document có thể dùng để tạo API Test Cases
+```
+
+## Final Requirement
+
+Người dùng chỉ cần cung cấp:
+
+```text
 Database Design
-   ↕
-API Design
++
+API cần thiết kế
++
+API Design Template
 ```
 
-Phải phát hiện và báo cáo:
+AI phải tự thực hiện toàn bộ quá trình:
 
-- Business Rule không thể thực hiện với database hiện tại.
-- Database constraint mâu thuẫn với Use Case.
-- API design không thể thực hiện với schema hiện tại.
-- Thiếu requirement.
-- Trùng lặp hoặc mâu thuẫn giữa các tài liệu.
-- Nguy cơ duplicate request.
-- Nguy cơ race condition.
+```text
+Analyze Database
+        ↓
+Analyze API
+        ↓
+Identify Related Entities
+        ↓
+Design Purpose
+        ↓
+Design Input Validation
+        ↓
+Propose Business Rules
+        ↓
+Design Authentication
+        ↓
+Design Authorization
+        ↓
+Design Request
+        ↓
+Design Response
+        ↓
+Design Error Cases
+        ↓
+Create Activity Diagram
+        ↓
+Create Sequence Diagram
+        ↓
+Consistency Check
+        ↓
+Generate API Design Document
+```
 
-Không được tự sửa Use Case hoặc Database Design.
+Mục tiêu cuối cùng là tạo ra một file Markdown có chất lượng và cấu trúc tương đương:
 
----
+```text
+auth-login.md
+```
 
-## 9. Output Rules
+để có thể sử dụng trực tiếp làm đầu vào cho:
 
-- Viết bằng ngôn ngữ và format giống API Documentation Template.
-- Không giải thích dài dòng ngoài tài liệu API.
-- Không tự thêm business rule không có căn cứ.
-- Không tự tạo endpoint không được yêu cầu.
-- Nếu thông tin thiếu, đánh dấu rõ `Assumption` hoặc `Missing Requirement`.
-- Ưu tiên tính chính xác và nhất quán hơn là tự đoán.
+```text
+api-code-prompt.md
+```
 
----
+và:
+
+```text
+api-test-case-prompt.md
+```
