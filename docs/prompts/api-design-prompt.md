@@ -642,8 +642,129 @@ AI phải chủ động xác định các Error Cases có khả năng xảy ra.
 Cần xem xét:
 
 - Validation Error
+
+  Chuyển kết quả thành format sau:
+
+  **HTTP Status:** `400 Bad Request`
+
+  **When:**
+  - Liệt kê từng điều kiện validation không hợp lệ.
+  - Mô tả rõ field nào không hợp lệ và điều kiện cụ thể.
+  - Không tự thêm các điều kiện không tồn tại trong code/schema.
+  - Nếu có nhiều rule trên cùng một field, liệt kê riêng từng rule.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "Validation failed"
+  }
+  ```
+
 - Authentication Error
+
+  Chuyển kết quả thành format sau:
+
+  **HTTP Status:** `401 Unauthorized`
+
+  **When:**
+  - Không có `Authorization` header.
+  - `Authorization` header không bắt đầu bằng `Bearer `.
+  - Bearer token bị thiếu hoặc rỗng.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "Authentication token is required"
+  }
+  ```
+
+  ***
+
+  **HTTP Status:** `401 Unauthorized`
+
+  **When:**
+  - Access token không hợp lệ.
+  - Access token đã hết hạn.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "Invalid or expired access token"
+  }
+  ```
+
+  ***
+
+  **HTTP Status:** `401 Unauthorized`
+
+  **When:**
+  - Access token hợp lệ nhưng user tương ứng không còn tồn tại.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "Authenticated user no longer exists"
+  }
+  ```
+
+  **HTTP Status:** `401 Unauthorized`
+
+  **When:**
+  - `req.user` không tồn tại, nghĩa là request chưa được xác thực.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "Unauthorized"
+  }
+  ```
+
 - Authorization Error
+
+  Chuyển kết quả thành format sau:
+
+  **HTTP Status:** `403 Forbidden`
+
+  **When:**
+  - User đã được xác thực nhưng `role` của user không nằm trong danh sách `allowedRoles`.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "You do not have permission to access this resource"
+  }
+  ```
+
+- Inactive Account
+
+  Chuyển kết quả thành format sau:
+
+  **HTTP Status:** `403 Forbidden`
+
+  **When:**
+  - User đã xác thực thành công nhưng tài khoản có trạng thái `INACTIVE`.
+
+  **Response:**
+
+  ```json
+  {
+    "success": false,
+    "message": "User account is inactive"
+  }
+  ```
+
 - Resource Not Found
 - Conflict
 - Business Rule Violation
