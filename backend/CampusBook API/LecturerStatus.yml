@@ -1,0 +1,27 @@
+info:
+  name: LecturerStatus
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/lecturers/:id/status"
+  params:
+    - name: id
+      value: b67c7a5e-b46a-4dc6-b2d0-e30fedd0abad
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "status": "ACTIVE"
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1ZTk5OWZjNC1hNmIzLTRjYTItODIxNy0zNjJiNGViZjY5MDUiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODg3OTQ4MjUsImV4cCI6MTc4ODc5NTcyNX0.mDIlTtF6_yvkrWuBdn7L3HtE1vGY5AEz-CRIZFsKht4
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
