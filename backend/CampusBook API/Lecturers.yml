@@ -1,0 +1,39 @@
+info:
+  name: Lecturers
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/lecturers?page=1&limit=20&search=An&status=ACTIVE&department=Công nghệ thông tin&sortBy=fullName&sortOrder=asc"
+  params:
+    - name: page
+      value: "1"
+      type: query
+    - name: limit
+      value: "20"
+      type: query
+    - name: search
+      value: An
+      type: query
+    - name: status
+      value: ACTIVE
+      type: query
+    - name: department
+      value: Công nghệ thông tin
+      type: query
+    - name: sortBy
+      value: fullName
+      type: query
+    - name: sortOrder
+      value: asc
+      type: query
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1ZTk5OWZjNC1hNmIzLTRjYTItODIxNy0zNjJiNGViZjY5MDUiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODg3NzEyODUsImV4cCI6MTc4ODc3MjE4NX0.HPqoUYsUG1j22zt7D8R4PmixoTQ46FfrMJZIWEG67I0
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
