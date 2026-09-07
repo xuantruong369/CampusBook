@@ -1,5 +1,6 @@
-import { UserRole } from "@prisma/client";
+import { UserRole, UserStatus } from "@prisma/client";
 import * as lecturerRepo from "../repositories/lecturer.repository.js";
+import prisma from "../config/database.js";
 
 export const getLecturers = async (query) => {
   const { page, limit, search, status, department, sortBy, sortOrder } = query;
@@ -60,4 +61,54 @@ export const getLecturers = async (query) => {
       totalPages,
     },
   };
+};
+
+export const updateLecturerStatus = async (id, status) => {
+  const lecturer = await lecturerRepo.findLecturerById(id);
+
+  if (!lecturer) {
+    throw new ApiError(404, "Lecturer not found");
+  }
+
+  if (lecturer.status === status) {
+    return {
+      id: lecturer.id,
+      status: lecturer.status,
+    };
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const result = await lecturerRepo.updateLecturerStatus(
+      id,
+      lecturer.status,
+      status,
+      tx,
+    );
+
+    if (result.count === 0) {
+      const currentLecturer = await lecturerRepo.findLecturerById(id, tx);
+
+      if (!currentLecturer) {
+        throw new ApiError(404, "Lecturer not found");
+      }
+
+      if (currentLecturer.status === status) {
+        return {
+          id: currentLecturer.id,
+          status: currentLecturer.status,
+        };
+      }
+
+      throw new ApiError(409, "Unable to update lecturer account status");
+    }
+
+    if (status === UserStatus.INACTIVE) {
+      await lecturerRepo.revokeActiveSessions(id, tx);
+    }
+
+    return {
+      id,
+      status,
+    };
+  });
 };

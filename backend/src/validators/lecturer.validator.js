@@ -15,3 +15,13 @@ export const getLecturersQuerySchema = z.object({
 
   sortOrder: z.enum(["asc", "desc"]).default("asc"),
 });
+
+export const updateLecturerStatusParamsSchema = z.object({
+  id: z.uuid(),
+});
+
+export const updateLecturerStatusBodySchema = z
+  .object({
+    status: z.enum(["ACTIVE", "INACTIVE"]),
+  })
+  .strict();

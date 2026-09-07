@@ -3,8 +3,12 @@ import { validate } from "../middleware/auth.middleware.js";
 import { authorize } from "../middleware/role.middleware.js";
 import { UserRole } from "@prisma/client";
 import { protectedRoute } from "../middleware/protectedRoute.js";
-import { getLecturersQuerySchema } from "../validators/lecturer.validator.js";
-import { getLecturersController } from "../controllers/lecturer.controller.js";
+import {
+  getLecturersQuerySchema,
+  updateLecturerStatusBodySchema,
+  updateLecturerStatusParamsSchema,
+} from "../validators/lecturer.validator.js";
+import * as lecturerController from "../controllers/lecturer.controller.js";
 
 const router = Router();
 
@@ -14,7 +18,15 @@ router.get(
   "/",
   authorize(UserRole.ADMIN),
   validate(getLecturersQuerySchema, "query"),
-  getLecturersController,
+  lecturerController.getLecturersController,
+);
+
+router.patch(
+  "/:id/status",
+  authorize(UserRole.ADMIN),
+  validate(updateLecturerStatusParamsSchema, "params"),
+  validate(updateLecturerStatusBodySchema),
+  lecturerController.updateLecturerStatus,
 );
 
 export default router;
