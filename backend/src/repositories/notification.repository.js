@@ -49,3 +49,31 @@ export const countNotifications = async ({ userId, isRead, type }) => {
     where,
   });
 };
+
+export const findById = async (id) => {
+  return prisma.notification.findUnique({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      userId: true,
+      isRead: true,
+    },
+  });
+};
+
+export const markAsRead = async (id, db = prisma) => {
+  return db.notification.update({
+    where: {
+      id,
+    },
+    data: {
+      isRead: true,
+    },
+    select: {
+      id: true,
+      isRead: true,
+    },
+  });
+};

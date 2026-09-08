@@ -45,3 +45,34 @@ export const getNotifications = async (
     },
   };
 };
+
+export const markAsRead = async (notificationId, userId) => {
+  const notification = await notificationRepo.findById(notificationId);
+
+  if (!notification) {
+    throw new ApiError(404, "Notification not found");
+  }
+
+  if (notification.userId !== userId) {
+    throw new ApiError(
+      403,
+      "You do not have permission to access this notification",
+    );
+  }
+
+  if (notification.isRead) {
+    return {
+      id: notification.id,
+      isRead: true,
+    };
+  }
+
+  const updatedNotification = await notificationRepo.markAsRead(
+    notification.id,
+  );
+
+  return {
+    id: updatedNotification.id,
+    isRead: updatedNotification.isRead,
+  };
+};

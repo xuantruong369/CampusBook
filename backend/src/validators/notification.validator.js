@@ -34,3 +34,7 @@ export const getNotificationsSchema = z.object({
     ])
     .optional(),
 });
+
+export const markNotificationAsReadSchema = z.object({
+  id: z.uuid(),
+});
