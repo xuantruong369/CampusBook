@@ -34,3 +34,29 @@ export const createBooking = (data, db = prisma) => {
     data,
   });
 };
+
+export const findBookingsByUserId = (userId) => {
+  return prisma.booking.findMany({
+    where: {
+      userId,
+    },
+    include: {
+      facility: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          type: true,
+          location: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+};

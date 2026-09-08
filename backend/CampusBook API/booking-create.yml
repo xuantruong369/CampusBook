@@ -1,0 +1,26 @@
+info:
+  name: booking-create
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/bookings"
+  body:
+    type: json
+    data: |-
+      {
+        "facilityId": "?? k có",
+        "startAt": "2026-09-08T14:00:00.000Z",
+        "endAt": "2026-09-08T16:00:00.000Z",
+        "purpose": "Họp nhóm dự án"
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNjdjN2E1ZS1iNDZhLTRkYzYtYjJkMC1lMzBmZWRkMGFiYWQiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODg4MzYxMjYsImV4cCI6MTc4ODgzNzAyNn0.LwyhIHwgzLgs6cZlvMNOUa631AxfVbduEs6VRsjr-Zo
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

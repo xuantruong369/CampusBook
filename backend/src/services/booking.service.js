@@ -52,3 +52,7 @@ export const createBooking = async ({
 
   return booking;
 };
+
+export const getMyBookings = async (userId) => {
+  return await bookingRepo.findBookingsByUserId(userId);
+};

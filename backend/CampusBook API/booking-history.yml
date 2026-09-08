@@ -1,0 +1,17 @@
+info:
+  name: booking-history
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/bookings/my"
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNjdjN2E1ZS1iNDZhLTRkYzYtYjJkMC1lMzBmZWRkMGFiYWQiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODg4MzQxNTksImV4cCI6MTc4ODgzNTA1OX0.sdLpoHnkFpGYB54rwy0c0M7UP3IzRaedzhWm0mhBrJc
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

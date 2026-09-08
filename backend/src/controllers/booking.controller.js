@@ -18,3 +18,19 @@ export const createBooking = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getMyBookings = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    const bookings = await bookingService.getMyBookings(userId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking history retrieved successfully",
+      data: bookings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
