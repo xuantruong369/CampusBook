@@ -1,0 +1,34 @@
+info:
+  name: StatisticsBookings
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/statistics/bookings"
+  params:
+    - name: from
+      value: 2026-09-01
+      type: query
+      disabled: true
+    - name: to
+      value: 2026-09-09
+      type: query
+      disabled: true
+    - name: facilityId
+      value: ""
+      type: query
+      disabled: true
+    - name: status
+      value: CONFIRMED
+      type: query
+      disabled: true
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1ZTk5OWZjNC1hNmIzLTRjYTItODIxNy0zNjJiNGViZjY5MDUiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODg5MzcwMzEsImV4cCI6MTc4ODkzNzkzMX0.--qhu_Q45MZsCDAxJ0Eth3zLhmmmH41_DPn3-z-fRbI
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
