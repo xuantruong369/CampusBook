@@ -7,6 +7,6 @@ const router = express.Router();
 
 router.get("/", protectedRoute, getRooms);
 
-router.get("/:id", getRoomDetail);
+router.get("/:id", protectedRoute ,getRoomDetail);
 
 export default router;
