@@ -607,9 +607,11 @@ Tuân thủ transaction support hiện tại.
 Nếu project sử dụng pattern:
 
 ```js
-export async function method(data, db = prisma) {
+import prisma from "../config/database.js";
+
+export const method = (data, db = prisma) => {
   // database operation
-}
+};
 ```
 
 thì phải tuân thủ pattern này.
