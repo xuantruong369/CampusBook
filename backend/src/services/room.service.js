@@ -1,4 +1,5 @@
-import { findRooms } from "../repositories/room.repository.js";
+import { findRooms,findRoomById, } from "../repositories/room.repository.js";
+import ApiError from "../errors/ApiError.js";
 
 export const getRoomList = async ({
   page,
@@ -24,4 +25,14 @@ export const getRoomList = async ({
       totalPages: Math.ceil(total / limit),
     },
   };
+};
+
+export const getRoomById = async (id) => {
+  const room = await findRoomById(id);
+
+  if (!room) {
+    throw new ApiError(404, "Room not found");
+  }
+
+  return room;
 };

@@ -44,3 +44,16 @@ export const findRooms = async ({
     total,
   };
 };
+
+export const findRoomById = async (id) => {
+  return await prisma.facility.findUnique({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+    },
+  });
+};
