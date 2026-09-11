@@ -60,3 +60,34 @@ export const findBookingsByUserId = (userId) => {
     },
   });
 };
+
+export const findAllBookings = () => {
+  return prisma.booking.findMany({
+    include: {
+      user: {
+        select: {
+          id: true,
+          employeeCode: true,
+          fullName: true,
+          email: true,
+        },
+      },
+      facility: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          type: true,
+          location: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+};

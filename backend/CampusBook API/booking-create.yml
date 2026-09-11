@@ -10,17 +10,18 @@ http:
     type: json
     data: |-
       {
-        "facilityId": "?? k có",
-        "startAt": "2026-09-08T14:00:00.000Z",
-        "endAt": "2026-09-08T16:00:00.000Z",
-        "purpose": "Họp nhóm dự án"
+        "facilityId": "3e5ef834-cfe4-4902-8345-cbf17a3c0016",
+        "startAt": "2026-09-16T06:00:00.000Z",
+        "endAt": "2026-09-16T09:00:00.000Z",
+        "purpose": "Seminar chuyên ngành"
       }
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNjdjN2E1ZS1iNDZhLTRkYzYtYjJkMC1lMzBmZWRkMGFiYWQiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODg4MzYxMjYsImV4cCI6MTc4ODgzNzAyNn0.LwyhIHwgzLgs6cZlvMNOUa631AxfVbduEs6VRsjr-Zo
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODkxNDIyMzIsImV4cCI6MTc4OTE0MzEzMn0.9hgAUd_5D1rPjXsazMl5aUeAJvPcOzKVDNqA8dIlUzs
 
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+​

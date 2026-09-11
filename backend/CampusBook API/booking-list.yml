@@ -1,0 +1,17 @@
+info:
+  name: booking-list
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/bookings"
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODkxNDA4MzMsImV4cCI6MTc4OTE0MTczM30.MgWPSjALrnhLLvBt8SdfeqdbfBhMwL7Z4aU42OgDjbY
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

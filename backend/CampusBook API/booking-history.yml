@@ -8,10 +8,11 @@ http:
   url: "{{baseUrl}}/bookings/my"
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNjdjN2E1ZS1iNDZhLTRkYzYtYjJkMC1lMzBmZWRkMGFiYWQiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODg4MzQxNTksImV4cCI6MTc4ODgzNTA1OX0.sdLpoHnkFpGYB54rwy0c0M7UP3IzRaedzhWm0mhBrJc
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODkxNDIyOTEsImV4cCI6MTc4OTE0MzE5MX0.MCfbeF4XqRSPkLrgcHFF9D60uZBFsXqBYcwUQ1X_6pk
 
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+​

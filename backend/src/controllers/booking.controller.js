@@ -34,3 +34,17 @@ export const getMyBookings = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getAllBookings = async (req, res, next) => {
+  try {
+    const bookings = await bookingService.getAllBookings();
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking list retrieved successfully",
+      data: bookings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
