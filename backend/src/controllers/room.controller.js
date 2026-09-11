@@ -1,5 +1,5 @@
-import { roomSchema, roomIdSchema } from "../validators/room.validator.js";
-import { getRoomList, getRoomById } from "../services/room.service.js";
+import { roomSchema, roomIdSchema,createRoomSchema,} from "../validators/room.validator.js";
+import { getRoomList, getRoomById,createRoom as createRoomService, } from "../services/room.service.js";
 
 export const getRooms = async (req, res, next) => {
   try {
@@ -41,6 +41,28 @@ export const getRoomDetail = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "Room retrieved successfully",
+      data: room,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+export const createRoom = async (req, res, next) => {
+  try {
+    const result = createRoomSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+      });
+    }
+
+    const room = await createRoomService(result.data);
+
+    return res.status(201).json({
+      success: true,
+      message: "Room created successfully",
       data: room,
     });
   } catch (error) {
