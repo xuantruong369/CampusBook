@@ -1,0 +1,21 @@
+info:
+  name: AccountRequestsApprove
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/account-requests/:id/approve"
+  params:
+    - name: id
+      value: 0abcdad4-2395-4553-9f59-a8660cce0b18
+      type: path
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODkzMDk3NjksImV4cCI6MTc4OTMxMDY2OX0.cP_z2XJN4Qa5tuN68jO1XFC5MkV_nMv1YJJm0NTRhdk
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
