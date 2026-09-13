@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { getAccountRequestController } from "../controllers/account-request.controller.js";
+import {
+  approveAccountRequest,
+  getAccountRequestController,
+} from "../controllers/account-request.controller.js";
 import { protectedRoute } from "../middleware/protectedRoute.js";
 import { authorize } from "../middleware/role.middleware.js";
 import { validate } from "../middleware/auth.middleware.js";
@@ -16,5 +19,7 @@ router.get(
   validate(getAccountRequestSchema, "params"),
   getAccountRequestController,
 );
+
+router.patch("/:id/approve", authorize(UserRole.ADMIN), approveAccountRequest);
 
 export default router;

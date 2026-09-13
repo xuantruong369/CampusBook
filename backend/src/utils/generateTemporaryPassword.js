@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-function generateTemporaryPassword() {
+export const generateTemporaryPassword = () => {
   const words = [
     "Mango",
     "Tiger",
@@ -26,4 +26,4 @@ function generateTemporaryPassword() {
   const number = crypto.randomInt(10, 100);
 
   return `${words[index1]}${number}${words[index2]}`;
-}
+};
