@@ -60,3 +60,13 @@ export const getMyBookings = async (userId) => {
 export const getAllBookings = async () => {
   return await bookingRepo.findAllBookings();
 };
+
+export const getBookingById = async (bookingId) => {
+  const booking = await bookingRepo.findBookingById(bookingId);
+
+  if (!booking) {
+    throw new ApiError(404, "Booking not found");
+  }
+
+  return booking;
+};

@@ -48,3 +48,19 @@ export const getAllBookings = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getBookingById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const booking = await bookingService.getBookingById(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking detail retrieved successfully",
+      data: booking,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
