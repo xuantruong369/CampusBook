@@ -1,0 +1,27 @@
+info:
+  name: AccountRequestsReject
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/account-requests/:id/reject"
+  params:
+    - name: id
+      value: acd0ec6c-3416-4783-b376-94680eeb1ab5
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "rejectionReason": "Thông tin đăng ký chưa đầy đủ."
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODkzNDg1ODcsImV4cCI6MTc4OTM0OTQ4N30.zXVziI1wfF8l0xlu7Oi99rqJVzX0jpfdMKTXIEylh78
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
