@@ -2,12 +2,13 @@ import { Router } from "express";
 import {
   approveAccountRequest,
   getAccountRequestController,
+  rejectAccountRequest,
 } from "../controllers/account-request.controller.js";
 import { protectedRoute } from "../middleware/protectedRoute.js";
 import { authorize } from "../middleware/role.middleware.js";
 import { validate } from "../middleware/auth.middleware.js";
 import { UserRole } from "@prisma/client";
-import { getAccountRequestSchema } from "../validators/account-request.validator.js";
+import * as accountRequestSchema from "../validators/account-request.validator.js";
 
 const router = Router();
 
@@ -16,10 +17,23 @@ router.use(protectedRoute);
 router.get(
   "/:id",
   authorize(UserRole.ADMIN),
-  validate(getAccountRequestSchema, "params"),
+  validate(accountRequestSchema.getAccountRequestSchema, "params"),
   getAccountRequestController,
 );
 
-router.patch("/:id/approve", authorize(UserRole.ADMIN), approveAccountRequest);
+router.patch(
+  "/:id/approve",
+  authorize(UserRole.ADMIN),
+  validate(accountRequestSchema.approveAccountRequestSchema, "params"),
+  approveAccountRequest,
+);
+
+router.patch(
+  "/:id/reject",
+  authorize(UserRole.ADMIN),
+  validate(accountRequestSchema.rejectAccountRequestParamsSchema, "params"),
+  validate(accountRequestSchema.rejectAccountRequestBodySchema),
+  rejectAccountRequest,
+);
 
 export default router;

@@ -38,3 +38,31 @@ export const approveAccountRequest = async (req, res, next) => {
     next(error);
   }
 };
+
+export const rejectAccountRequest = async (req, res, next) => {
+  try {
+    const accountRequestId = req.params.id;
+    const adminUserId = req.user.id;
+    const { rejectionReason } = req.body;
+
+    const result = await accountRequestService.rejectAccountRequestService({
+      requestId: accountRequestId,
+      rejectionReason,
+      adminId: adminUserId,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Account request rejected successfully",
+      data: {
+        id: result.id,
+        status: result.status,
+        rejectionReason: result.rejectionReason,
+        reviewedBy: result.reviewedBy,
+        reviewedAt: result.reviewedAt,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};

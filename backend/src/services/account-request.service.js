@@ -6,7 +6,10 @@ import {
   UserRole,
   UserStatus,
 } from "@prisma/client";
-import { sendAccountApprovedEmail } from "./email.service.js";
+import {
+  sendAccountApprovedEmail,
+  sendAccountRejectedEmail,
+} from "./email.service.js";
 import { generateTemporaryPassword } from "../utils/generateTemporaryPassword.js";
 import bcrypt from "bcrypt";
 import prisma from "../config/database.js";
@@ -103,4 +106,35 @@ export const approveAccountRequest = async (accountRequestId, adminUserId) => {
   return {
     ...result,
   };
+};
+
+export const rejectAccountRequestService = async ({
+  requestId,
+  rejectionReason,
+  adminId,
+}) => {
+  const accountRequest =
+    await accountRequestRepo.findAccountRequestById(requestId);
+
+  if (!accountRequest) {
+    throw new ApiError(404, "Account request not found");
+  }
+
+  if (accountRequest.status !== AccountRequestStatus.PENDING) {
+    throw new ApiError(409, "Account request has already been processed");
+  }
+
+  const rejectedRequest = await accountRequestRepo.rejectAccountRequest(
+    requestId,
+    rejectionReason,
+    adminId,
+  );
+
+  await sendAccountRejectedEmail({
+    email: accountRequest.email,
+    fullName: accountRequest.fullName,
+    rejectionReason,
+  });
+
+  return rejectedRequest;
 };

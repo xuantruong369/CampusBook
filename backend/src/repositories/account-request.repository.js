@@ -71,3 +71,15 @@ export const createAccountApprovedNotification = (data, db = prisma) => {
     data,
   });
 };
+
+export const rejectAccountRequest = (id, rejectionReason, reviewedBy) => {
+  return prisma.accountRequest.update({
+    where: { id },
+    data: {
+      status: AccountRequestStatus.REJECTED,
+      rejectionReason,
+      reviewedBy,
+      reviewedAt: new Date(),
+    },
+  });
+};

@@ -28,3 +28,26 @@ export const sendAccountApprovedEmail = async ({
       `.trim(),
   });
 };
+
+export const sendAccountRejectedEmail = async ({
+  email,
+  fullName,
+  rejectionReason,
+}) => {
+  await transporter.sendMail({
+    from: env.MAIL_FROM,
+    to: email,
+    subject: "Campusbook - Yêu cầu tài khoản bị từ chối",
+    text: `Xin chào ${fullName},
+
+      Yêu cầu cấp tài khoản CampusBook của bạn đã bị từ chối.
+
+      Lý do: ${rejectionReason}, 
+
+      Vui lòng liên hệ với quản trị viên hệ thống nếu bạn cần thêm thông tin.
+
+      Trân trọng,
+      CampusBook
+      `.trim(),
+  });
+};
