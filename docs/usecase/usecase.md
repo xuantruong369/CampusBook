@@ -13,23 +13,26 @@ Sơ đồ này mô tả các tương tác giữa các tác nhân và hệ thốn
 
 ### 3.1. Danh sách Use Case
 
-| Mã    | Use Case                     | Actor              |
-| ----- | ---------------------------- | ------------------ |
-| UC-01 | Đăng nhập                    | Giảng viên, Cán bộ |
-| UC-02 | Xem danh sách phòng          | Giảng viên, Cán bộ |
-| UC-03 | Đăng ký phòng                | Giảng viên         |
-| UC-04 | Duyệt yêu cầu                | Cán bộ             |
-| UC-05 | Đổi mật khẩu                 | Giảng viên, Cán bộ |
-| UC-06 | Xin cấp tài khoản            | Giảng viên         |
-| UC-07 | Xem chi tiết thông tin phòng | Giảng viên, Cán bộ |
-| UC-08 | Đặt phòng                    | Giảng viên         |
-| UC-09 | Xem lịch sử đặt phòng        | Giảng viên, Cán bộ |
-| UC-10 | Nhận thông báo               | Giảng viên, Cán bộ |
-| UC-11 | Quản lý phòng                | Cán bộ             |
-| UC-12 | Quản lý đăng ký              | Cán bộ             |
-| UC-13 | Quản lý lịch phòng           | Cán bộ             |
-| UC-14 | Quản lý giảng viên           | Cán bộ             |
-| UC-15 | Thống kê                     | Cán bộ             |
+| Mã    | Use Case                           | Actor              |
+| ----- | ---------------------------------- | ------------------ |
+| UC-01 | Đăng nhập                          | Giảng viên, Cán bộ |
+| UC-02 | Xem danh sách phòng                | Giảng viên, Cán bộ |
+| UC-03 | Đăng ký phòng                      | Giảng viên         |
+| UC-04 | Duyệt yêu cầu                      | Cán bộ             |
+| UC-05 | Đổi mật khẩu                       | Giảng viên, Cán bộ |
+| UC-06 | Xin cấp tài khoản                  | Giảng viên         |
+| UC-07 | Xem chi tiết thông tin phòng       | Giảng viên, Cán bộ |
+| UC-08 | Đặt phòng                          | Giảng viên         |
+| UC-09 | Xem lịch sử đặt phòng              | Giảng viên, Cán bộ |
+| UC-10 | Nhận thông báo                     | Giảng viên, Cán bộ |
+| UC-11 | Quản lý phòng                      | Cán bộ             |
+| UC-12 | Quản lý đăng ký                    | Cán bộ             |
+| UC-13 | Quản lý lịch phòng                 | Cán bộ             |
+| UC-14 | Quản lý giảng viên                 | Cán bộ             |
+| UC-15 | Thống kê                           | Cán bộ             |
+| UC-17 | Xem chi tiết yêu cầu cấp tài khoản | Cán bộ, Giảng viên |
+| UC-18 | Duyệt yêu cầu cấp tài khoản        | Cán bộ             |
+| UC-19 | Từ chối yêu cầu cấp tài khoản      | Cán bộ             |
 
 ### 3.2. UC-11: Quản lý phòng
 
