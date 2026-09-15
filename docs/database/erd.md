@@ -40,7 +40,7 @@ Tên thuộc tính trong ERD và tên field được sử dụng trong code có 
 
 Ví dụ:
 
-````prisma
+```prisma
 enum UserRole {
   LECTURER
   ADMIN
@@ -78,7 +78,7 @@ model User {
 
   @@map("users")
 }
-}
+```
 
 ## 4. Entity Relationship Diagram (Biểu đồ)
 
@@ -207,7 +207,7 @@ users ||--o{ bookings : "approves"
 users ||--o{ account_requests : "reviews"
 users ||--o{ notifications : "receives"
 users ||--o{ sessions : "has"
-````
+```
 
 ## 5. Entity Description (Mô tả thực thể)
 
