@@ -13,12 +13,15 @@ import { protectedRoute } from "../middleware/protectedRoute.js";
 const router = Router();
 
 router.post("/login", validate(schema.loginSchema), login);
+
 router.post(
   "/request-account",
   validate(schema.requestAccountSchema),
   requestAccount,
 );
+
 router.post("/refresh", refreshAccessToken);
+
 router.post("/logout", logout);
 
 router.use(protectedRoute);

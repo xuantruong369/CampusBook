@@ -1,4 +1,3 @@
-import { success } from "zod";
 import * as authService from "../services/auth.service.js";
 import { env } from "../config/env.js";
 import ms from "ms";
@@ -46,6 +45,7 @@ export const requestAccount = async (req, res, next) => {
     next(error);
   }
 };
+
 export const changePassword = async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;

@@ -98,6 +98,7 @@ export const requestAccount = async ({
     return accountRequest;
   });
 };
+
 export const changePassword = async ({
   user,
   currentPassword,

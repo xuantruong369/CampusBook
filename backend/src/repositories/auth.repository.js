@@ -70,6 +70,7 @@ export const findUserById = (userId) => {
     },
   });
 };
+
 export const updatePasswordHash = async (userId, passwordHash, db = prisma) => {
   return db.user.update({
     where: { id: userId },
