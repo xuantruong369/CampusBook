@@ -6,6 +6,7 @@ export const generateAccessToken = (user) => {
     {
       sub: user.id,
       role: user.role,
+      nonce: Math.random().toString(36).substring(2),
     },
     env.ACCESS_TOKEN_SECRET,
     {
