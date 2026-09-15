@@ -98,6 +98,25 @@ export const requestAccount = async ({
     return accountRequest;
   });
 };
+export const changePassword = async ({
+  user,
+  currentPassword,
+  newPassword,
+}) => {
+  const isCurrentPasswordValid = await bcrypt.compare(
+    currentPassword,
+    user.passwordHash,
+  );
+
+  if (!isCurrentPasswordValid) {
+    throw new ApiError(401, "Current password is incorrect");
+  }
+
+  const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+  await authRepo.updatePasswordHash(user.id, newPasswordHash);
+};
+
 export const refreshAccessToken = async (refreshToken) => {
   if (!refreshToken) {
     throw new ApiError(401, "Refresh token is required");

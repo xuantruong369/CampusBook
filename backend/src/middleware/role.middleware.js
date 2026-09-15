@@ -1,4 +1,4 @@
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../errors/ApiError.js";
 export const authorize = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user) {

@@ -3,10 +3,12 @@ import { validate } from "../middleware/auth.middleware.js";
 import {
   login,
   requestAccount,
+  changePassword,
   logout,
   refreshAccessToken,
 } from "../controllers/auth.controller.js";
 import * as schema from "../validators/auth.validator.js";
+import { protectedRoute } from "../middleware/protectedRoute.js";
 
 const router = Router();
 
@@ -18,4 +20,13 @@ router.post(
 );
 router.post("/refresh", refreshAccessToken);
 router.post("/logout", logout);
+
+router.use(protectedRoute);
+
+router.patch(
+  "/change-password",
+  validate(schema.changePasswordSchema),
+  changePassword,
+);
+
 export default router;
