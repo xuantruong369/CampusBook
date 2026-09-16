@@ -1,14 +1,18 @@
 import ApiError from "../errors/ApiError.js";
 
-export const validate = (schema) => {
+export const validate = (schema, source = "body") => {
   return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req[source]);
 
     if (!result.success) {
-      throw new ApiError(400, "Validation failed");
+      return next(new ApiError(400, "Validation failed"));
     }
 
-    req.body = result.data;
+    if (source === "query") {
+      Object.defineProperty(req, "query", { value: result.data });
+    } else {
+      req[source] = result.data;
+    }
 
     next();
   };

@@ -16,13 +16,69 @@ Tài liệu này mô tả cấu trúc cơ sở dữ liệu của hệ thống Ca
 
 ## 3. Naming Convention (Quy ước đặt tên)
 
-| Thành phần | Quy ước                    |
-| ---------- | -------------------------- |
-| Table      | snake_case                 |
-| Column     | snake_case                 |
-| PK         | `id`                       |
-| FK         | `<table>_id`               |
-| Timestamp  | `created_at`, `updated_at` |
+Hệ thống sử dụng hai quy ước đặt tên khác nhau giữa tầng Database và tầng Application/Prisma.
+
+| Thành phần              | Quy ước      | Ví dụ                                              |
+| ----------------------- | ------------ | -------------------------------------------------- |
+| Table trong PostgreSQL  | `snake_case` | `users`, `account_requests`, `facility_equipments` |
+| Column trong PostgreSQL | `snake_case` | `full_name`, `employee_code`, `created_at`         |
+| Primary Key             | `id`         | `id`                                               |
+| Foreign Key             | `<table>_id` | `user_id`, `facility_id`, `location_id`            |
+| Timestamp               | `snake_case` | `created_at`, `updated_at`, `expires_at`           |
+| Prisma Model            | `PascalCase` | `User`, `AccountRequest`, `FacilityEquipment`      |
+| Prisma Field            | `camelCase`  | `fullName`, `employeeCode`, `createdAt`            |
+| API Request/Response    | `camelCase`  | `fullName`, `employeeCode`, `createdAt`            |
+
+### 3.1. Database Naming vs. Application Naming
+
+Tên thuộc tính trong ERD và tên field được sử dụng trong code có thể khác nhau.
+
+- **Khi mô tả Database, ERD hoặc viết SQL trực tiếp:** sử dụng tên column PostgreSQL theo `snake_case`.
+- **Khi sử dụng Prisma trong Backend:** sử dụng tên field được khai báo trong Prisma Schema theo `camelCase`.
+- **Khi thiết kế API Request/Response:** sử dụng tên thuộc tính theo quy ước của API, mặc định là `camelCase`.
+- Prisma sử dụng `@map()` để ánh xạ field trong Application sang column tương ứng trong PostgreSQL.
+
+Ví dụ:
+
+```prisma
+enum UserRole {
+  LECTURER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id           String  @id @default(uuid()) @db.Uuid
+  employeeCode String  @unique @map("employee_code") @db.VarChar(20)
+  fullName     String  @map("full_name") @db.VarChar(100)
+  email        String  @unique @db.VarChar(255)
+  phone        String? @db.VarChar(20)
+  department   String? @db.VarChar(100)
+  passwordHash String  @map("password_hash") @db.VarChar(255)
+
+  role   UserRole   @default(LECTURER)
+  status UserStatus @default(ACTIVE)
+
+  mustChangePassword Boolean @default(true) @map("must_change_password")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(3)
+
+  reviewedAccountRequests AccountRequest[] @relation("AccountRequestReviewer")
+
+  bookings         Booking[] @relation("BookingUser")
+  approvedBookings Booking[] @relation("BookingApprover")
+
+  notifications Notification[]
+  sessions      Session[]
+
+  @@map("users")
+}
+```
 
 ## 4. Entity Relationship Diagram (Biểu đồ)
 
@@ -219,13 +275,15 @@ Lưu yêu cầu xin cấp tài khoản của người chưa có tài khoản.
 
 #### Index
 
-| Index                          | Ý nghĩa                                           |
-| ------------------------------ | ------------------------------------------------- |
-| PRIMARY KEY(id)                | Tìm yêu cầu theo ID                               |
-| Index(status, created_at DESC) | Admin lọc yêu cầu PENDING                         |
-| Index(reviewed_by)             | Xem yêu cầu một Admin đã xử lý                    |
-| Index(employeeCode, status)    | Kiểm tra đã có yêu cầu PENDING trùng employeeCode |
-| Index(email, status)           | Kiểm tra đã có yêu cầu PENDING trùng email        |
+| Index                                                | Ý nghĩa                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| PRIMARY KEY(id)                                      | Tìm yêu cầu theo ID                                              |
+| Index(status, created_at DESC)                       | Admin lọc yêu cầu PENDING                                        |
+| Index(reviewed_by)                                   | Xem yêu cầu một Admin đã xử lý                                   |
+| Index(employeeCode, status)                          | Hỗ trợ kiểm tra/truy vấn yêu cầu theo employee_code và status    |
+| Index(email, status)                                 | Hỗ trợ kiểm tra/truy vấn yêu cầu theo email và status            |
+| UNIQUE INDEX(employee_code) WHERE status = 'PENDING' | Đảm bảo chỉ có tối đa một request PENDING với cùng employee_code |
+| UNIQUE INDEX(email) WHERE status = 'PENDING'         | Đảm bảo chỉ có tối đa một request PENDING với cùng email         |
 
 ### 5.3. Bảng locations
 
@@ -492,7 +550,7 @@ Lưu phiên đăng nhập của người dùng và hash của refresh token. M�
 | ------------------ | ------------ | ---------------------------------- | ------------------------------- |
 | id                 | UUID         | PK, DEFAULT                        | ID phiên đăng nhập              |
 | user_id            | UUID         | FK --> users.id, NOTNULL           | Người dùng sở hữu session       |
-| refresh_token_hash | VARCHAR(25)  | NOTNULL                            | Hash của refresh token          |
+| refresh_token_hash | VARCHAR(255) | NOTNULL                            | Hash của refresh token          |
 | expires_at         | TIMESTAMP    | NOTNULL                            | Thời điểm refresh token hết hạn |
 | created_at         | TIMESTAMP    | NOTNULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo session           |
 | revoked_at         | TIMESTAMP    | NULL                               | Thời điểm thu hồi session       |

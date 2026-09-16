@@ -62,6 +62,7 @@ export const findUserById = (userId) => {
       employeeCode: true,
       fullName: true,
       email: true,
+      passwordHash: true,
       phone: true,
       department: true,
       role: true,
@@ -70,11 +71,37 @@ export const findUserById = (userId) => {
   });
 };
 
-export const findSessionById = async (sessionId) => {
+export const updatePasswordHash = async (userId, passwordHash, db = prisma) => {
+  return db.user.update({
+    where: { id: userId },
+    data: {
+      passwordHash,
+    },
+  });
+};
+
+export const findSessionByIdWithUser = async (sessionId) => {
   return prisma.session.findUnique({
     where: { id: sessionId },
     include: {
       user: true,
+    },
+  });
+};
+
+export const revokeSessionById = (sessionId) => {
+  return prisma.session.update({
+    where: { id: sessionId },
+    data: {
+      revokedAt: new Date(),
+    },
+  });
+};
+
+export const findSessionById = (sessionId) => {
+  return prisma.session.findUnique({
+    where: {
+      id: sessionId,
     },
   });
 };
