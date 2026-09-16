@@ -12,19 +12,14 @@ export const createBooking = async ({
   const startDate = new Date(startAt);
   const endDate = new Date(endAt);
 
-  // Kiểm tra thời gian
-  if (startDate >= endDate) {
-    throw new ApiError(400, "Start time must be before end time");
-  }
-
-  // Kiểm tra cơ sở
+  // Kiểm tra Facility tồn tại
   const facility = await bookingRepo.findFacilityById(facilityId);
 
   if (!facility) {
     throw new ApiError(404, "Facility not found");
   }
 
-  // Chỉ được đặt cơ sở đang ACTIVE
+  // Chỉ được đặt Facility đang ACTIVE
   if (facility.status !== FacilityStatus.ACTIVE) {
     throw new ApiError(400, "Facility is not available for booking");
   }
@@ -40,15 +35,15 @@ export const createBooking = async ({
     throw new ApiError(409, "Facility is already booked for this time");
   }
 
-  // Tạo booking
-  const booking = await bookingRepo.createBooking({
-    userId,
-    facilityId,
-    startAt: startDate,
-    endAt: endDate,
-    purpose,
-    status: BookingStatus.PENDING,
-  });
+  // Transaction: tạo Booking + Notification
+  const booking = await bookingRepo.createBookingWithNotification({
+  userId,
+  facilityId,
+  startAt: startDate,
+  endAt: endDate,
+  purpose,
+  status: BookingStatus.PENDING,
+});
 
   return booking;
 };

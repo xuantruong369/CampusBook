@@ -207,42 +207,62 @@ GET /api/v1/bookings?status=PENDING&page=1&limit=10
 
 ---
 
-### 5.2. Unauthorized
+## 5.2. Input Validation
 
-**HTTP Status:** `401 Unauthorized`
+Hệ thống kiểm tra các query parameters trước khi thực hiện truy vấn dữ liệu.
 
-**When:**
+| Parameter | Type | Required | Validation Rule |
+|----------|------|----------|-----------------|
+| `status` | string | No | Chỉ chấp nhận `PENDING`, `CONFIRMED`, `REJECTED`, `CANCELLED` |
+| `page` | integer | No | Số nguyên ≥ `1` (mặc định `1`) |
+| `limit` | integer | No | Số nguyên từ `1` đến `100` (mặc định `10`) |
 
-- Không có Access Token
-- Token hết hạn hoặc không hợp lệ
+### Validation Process
 
-**Response**
+1. Đọc các query parameters từ request.
+2. Gán giá trị mặc định cho `page` và `limit` nếu không được truyền.
+3. Kiểm tra kiểu dữ liệu của từng tham số.
+4. Kiểm tra `status` có thuộc danh sách Enum hợp lệ.
+5. Nếu dữ liệu không hợp lệ, trả về `400 Bad Request`.
+
+### Invalid Request Example
+
+**Request**
+
+```http
+GET /api/v1/bookings?status=WAITING&page=0&limit=200
+```
+
+**Response — 400 Bad Request**
 
 ```json
 {
   "success": false,
-  "message": "Unauthorized"
+  "message": "Validation failed"
 }
 ```
 
 ---
 
-### 5.3. Forbidden
+## 5.3. Input Processing
 
-**HTTP Status:** `403 Forbidden`
+Sau khi dữ liệu đầu vào hợp lệ, hệ thống xử lý theo trình tự sau:
 
-**When:**
+1. Nhận các query parameters `status`, `page`, `limit`.
+2. Tính giá trị phân trang (`offset`) từ `page` và `limit`.
+3. Nếu có `status`, áp dụng điều kiện lọc theo trạng thái.
+4. Truy vấn dữ liệu booking kèm thông tin **User** và **Facility**.
+5. Sắp xếp kết quả theo `createdAt` giảm dần.
+6. Trả về danh sách booking và thông tin phân trang.
 
-- Người dùng không phải Admin
+### Processing Result
 
-**Response**
-
-```json
-{
-  "success": false,
-  "message": "Access denied"
-}
-```
+| Input | Output |
+|------|--------|
+| `status=PENDING` | Trả về các booking có trạng thái `PENDING` |
+| Không truyền `status` | Trả về toàn bộ booking |
+| `page=2&limit=10` | Trả về 10 bản ghi của trang 2 |
+| `page=1&limit=20` | Trả về 20 bản ghi đầu tiên |
 
 ---
 

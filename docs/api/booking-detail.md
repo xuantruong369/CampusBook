@@ -182,40 +182,54 @@ None.
 
 ---
 
-### 5.2. Unauthorized
+## 5.2. Input Validation
 
-**HTTP Status:** `401 Unauthorized`
+Hệ thống kiểm tra Path Parameter `id` trước khi truy vấn dữ liệu.
 
-**When:**
+### Validation Rule
 
-- Không có Access Token.
-- Token hết hạn hoặc không hợp lệ.
+| Parameter | Type | Required | Validation |
+|-----------|------|----------|------------|
+| `id` | UUID | Yes | Phải đúng định dạng UUID |
 
-**Response**
+### Validation Process
+
+1. Nhận `id` từ Path Parameter.
+2. Kiểm tra `id` có đúng định dạng UUID.
+3. Nếu không hợp lệ, trả về `400 Bad Request`.
+4. Nếu hợp lệ, tiếp tục xử lý truy vấn.
+
+### Validation Error Response
+
+**HTTP Status:** `400 Bad Request`
 
 ```json
 {
   "success": false,
-  "message": "Unauthorized"
+  "message": "Validation failed"
 }
 ```
 
 ---
 
-### 5.3. Forbidden
+## 5.3. Input Processing
 
-**HTTP Status:** `403 Forbidden`
+Sau khi `id` hợp lệ, hệ thống xử lý theo các bước sau:
 
-**When:**
+1. Nhận `bookingId` từ request.
+2. Truy vấn Booking theo `id`.
+3. Kết hợp thông tin **User** và **Facility**.
+4. Nếu không tìm thấy dữ liệu, trả về `404 Not Found`.
+5. Nếu tồn tại, trả về đầy đủ thông tin chi tiết của Booking.
 
-- Người dùng không phải Admin.
+### Booking Not Found
 
-**Response**
+**HTTP Status:** `404 Not Found`
 
 ```json
 {
   "success": false,
-  "message": "Access denied"
+  "message": "Booking not found"
 }
 ```
 
@@ -246,39 +260,35 @@ None.
 
 ```mermaid
 flowchart TD
+    A([Start]) --> B[User gửi yêu cầu]
 
-    A([Start]) --> B[Admin gửi yêu cầu]
     B --> C[Xác thực Access Token]
 
     C --> D{Token hợp lệ?}
 
     D -- No --> E[Return 401]
 
-    D -- Yes --> F{Role = ADMIN?}
+    D -- Yes --> F[Validate bookingId]
 
-    F -- No --> G[Return 403]
+    F --> G{UUID hợp lệ?}
 
-    F -- Yes --> H[Validate bookingId]
+    G -- No --> H[Return 400]
 
-    H --> I{UUID hợp lệ?}
+    G -- Yes --> I[Tìm booking theo ID]
 
-    I -- No --> J[Return 400]
+    I --> J{Tồn tại?}
 
-    I -- Yes --> K[Tìm booking theo ID]
+    J -- No --> K[Return 404]
 
-    K --> L{Tồn tại?}
+    J -- Yes --> L[Trả về Booking Detail]
 
-    L -- No --> M[Return 404]
+    E --> M([End])
 
-    L -- Yes --> N[Lấy thông tin User và Facility]
+    H --> M
 
-    N --> O[Return 200 Booking Detail]
+    K --> M
 
-    E --> P([End])
-    G --> P
-    J --> P
-    M --> P
-    O --> P
+    L --> M
 ```
 
 ---

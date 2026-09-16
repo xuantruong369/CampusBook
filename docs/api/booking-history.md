@@ -117,14 +117,29 @@ None.
 
 ## 5. Error Responses
 
-### 5.1. Unauthorized
+## 5.1. Unauthorized
+
+Hệ thống kiểm tra Access Token trước khi xử lý yêu cầu lấy lịch sử đặt phòng.
+
+### Authentication Validation
+
+| Item | Validation Rule |
+|------|------------------|
+| Authorization Header | Bắt buộc có `Bearer <access_token>` |
+| Access Token | Phải hợp lệ và chưa hết hạn |
+| User Identity | Phải lấy được `userId` từ token |
+
+### Validation Process
+
+1. Kiểm tra sự tồn tại của `Authorization` header.
+2. Xác thực định dạng `Bearer <access_token>`.
+3. Kiểm tra tính hợp lệ và thời hạn của Access Token.
+4. Nếu xác thực thất bại, trả về `401 Unauthorized`.
+5. Nếu hợp lệ, lấy `userId` từ token và tiếp tục xử lý.
+
+### Unauthorized Response
 
 **HTTP Status:** `401 Unauthorized`
-
-**When:**
-
-- Không gửi Access Token.
-- Access Token hết hạn hoặc không hợp lệ.
 
 **Response**
 

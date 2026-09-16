@@ -32,58 +32,66 @@ Sau khi tạo thành công, hệ thống sẽ:
 
 ## 3. Requirements
 
-### 3.1. Input Validation
+## 3.1. Input Validation
 
-#### `facilityId`
+### `facilityId`
 
-| Rule      | Requirement            |
-| --------- | ---------------------- |
-| Type      | `UUID`                 |
-| Required  | Yes                    |
-| Format    | UUID hợp lệ            |
-| Other Rule| Phải tồn tại trong DB  |
+| Rule | Requirement |
+|------|-------------|
+| Type | `UUID` |
+| Required | Yes |
+| Format | UUID hợp lệ |
 
-#### `startAt`
+### `startAt`
 
-| Rule      | Requirement            |
-| --------- | ---------------------- |
-| Type      | `datetime`             |
-| Required  | Yes                    |
-| Format    | ISO 8601              |
-| Other Rule| Phải nhỏ hơn `endAt`   |
+| Rule | Requirement |
+|------|-------------|
+| Type | `datetime` |
+| Required | Yes |
+| Format | ISO 8601 |
 
-#### `endAt`
+### `endAt`
 
-| Rule      | Requirement            |
-| --------- | ---------------------- |
-| Type      | `datetime`             |
-| Required  | Yes                    |
-| Format    | ISO 8601              |
-| Other Rule| Phải lớn hơn `startAt` |
+| Rule | Requirement |
+|------|-------------|
+| Type | `datetime` |
+| Required | Yes |
+| Format | ISO 8601 |
 
-#### `purpose`
+### `purpose`
 
-| Rule       | Requirement                |
-| ---------- | -------------------------- |
-| Type       | `string`                   |
-| Required   | Yes                        |
-| Min Length | 5                          |
-| Max Length | 255                        |
-| Whitespace | Không được chỉ chứa khoảng trắng |
+| Rule | Requirement |
+|------|-------------|
+| Type | `string` |
+| Required | Yes |
+| Min Length | 1 |
+| Max Length | 255 |
+
+### Zod Validation Rules
+
+Hệ thống sử dụng **Zod** để kiểm tra dữ liệu Request Body trước khi chuyển vào Controller.
+
+| Rule | Description |
+|------|-------------|
+| ZD-001 | `facilityId` phải là UUID hợp lệ |
+| ZD-002 | `startAt` và `endAt` phải đúng định dạng DateTime |
+| ZD-003 | `endAt` phải lớn hơn `startAt` |
+| ZD-004 | `startAt` chỉ được phép nằm trong khoảng **30 ngày** kể từ thời điểm hiện tại |
+| ZD-005 | `purpose` có độ dài từ 1–255 ký tự |
 
 ---
 
-### 3.2. Business Rules
+## 3.2. Business Rules
 
 | ID | Rule |
 |----|------|
 | BR-BOOK-001 | Chỉ giảng viên đã đăng nhập mới được tạo yêu cầu |
-| BR-BOOK-002 | Facility phải tồn tại và có trạng thái `ACTIVE` |
-| BR-BOOK-003 | `startAt` phải nhỏ hơn `endAt` |
-| BR-BOOK-004 | Không được đặt phòng trong khoảng thời gian đã có booking `PENDING` hoặc `CONFIRMED` bị trùng |
+| BR-BOOK-002 | Facility phải tồn tại |
+| BR-BOOK-003 | Facility phải có trạng thái `ACTIVE` |
+| BR-BOOK-004 | Không được đặt phòng trùng với booking `PENDING` hoặc `CONFIRMED` |
 | BR-BOOK-005 | Booking mới luôn có trạng thái `PENDING` |
-| BR-BOOK-006 | `approvedBy`, `approvedAt`, `rejectionReason`, `cancelledAt` phải để `NULL` khi tạo |
-| BR-BOOK-007 | Sau khi tạo thành công, hệ thống tạo thông báo cho Admin |
+| BR-BOOK-006 | Sau khi tạo thành công phải tạo Notification cho Admin |
+| BR-BOOK-007 | Việc tạo Booking và Notification phải thực hiện trong **một Database Transaction** |
 
 ---
 
@@ -195,16 +203,29 @@ None.
 
 ---
 
-### 5.2. Unauthorized
+## 5.2. Unauthorized
+
+Hệ thống xác thực Access Token trước khi xử lý yêu cầu tạo booking.
+
+### Authentication Validation
+
+| Item | Validation Rule |
+|------|------------------|
+| Authorization Header | Bắt buộc có `Bearer <access_token>` |
+| Access Token | Phải hợp lệ và chưa hết hạn |
+| User Identity | Phải lấy được `userId` từ token |
+
+### Validation Process
+
+1. Kiểm tra `Authorization` header.
+2. Xác thực định dạng `Bearer <access_token>`.
+3. Kiểm tra tính hợp lệ và thời hạn của Access Token.
+4. Nếu thất bại, trả về `401 Unauthorized`.
+5. Nếu thành công, lấy `userId` và tiếp tục xử lý tạo booking.
+
+### Unauthorized Response
 
 **HTTP Status:** `401 Unauthorized`
-
-**When:**
-
-- Không gửi Access Token
-- Token không hợp lệ hoặc hết hạn
-
-**Response**
 
 ```json
 {
@@ -260,34 +281,29 @@ None.
 
 ```mermaid
 flowchart TD
-
-    A([Start]) --> B[Lecturer gửi yêu cầu đặt phòng]
-    B --> C[Validate Input]
-    C --> D{Hợp lệ?}
-
-    D -- No --> E[Return 400 Validation Error]
+    A([Start]) --> B[Lecturer gửi yêu cầu]
+    B --> C[Zod Validate Input]
+    C --> D{Valid?}
+    D -- No --> E[Return 400]
 
     D -- Yes --> F[Kiểm tra Facility]
+    F --> G{ACTIVE?}
+    G -- No --> H[Return 404]
 
-    F --> G{Facility ACTIVE?}
+    G -- Yes --> I[Kiểm tra trùng lịch]
+    I --> J{Conflict?}
+    J -- Yes --> K[Return 409]
 
-    G -- No --> H[Return 404 Facility Not Found]
+    J -- No --> L[BEGIN TRANSACTION]
+    L --> M[Tạo Booking]
+    M --> N[Tạo Notification]
+    N --> O[COMMIT]
+    O --> P[Return 201]
 
-    G -- Yes --> I[Kiểm tra lịch trùng]
-
-    I --> J{Có trùng?}
-
-    J -- Yes --> K[Return 409 Conflict]
-
-    J -- No --> L[Tạo Booking]
-    L --> M[Status = PENDING]
-    M --> N[Tạo Notification cho Admin]
-    N --> O[Return 201 Created]
-
-    E --> P([End])
-    H --> P
-    K --> P
-    O --> P
+    E --> Q([End])
+    H --> Q
+    K --> Q
+    P --> Q
 ```
 
 ---
@@ -296,59 +312,42 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
-
     actor Lecturer
     participant Client
-    participant Route as Booking Route
-    participant Middleware as Auth Middleware
-    participant Validator as Booking Validator
+    participant Route
+    participant Middleware
+    participant Zod
     participant Controller
     participant Service
-    participant DB as PostgreSQL
+    participant DB
     participant Notification
 
-    Lecturer->>Client: Nhập thông tin đặt phòng
+    Lecturer->>Client: Tạo booking
     Client->>Route: POST /api/v1/bookings
-
     Route->>Middleware: verifyAccessToken
     Middleware-->>Route: userId
 
-    Route->>Validator: Validate body
+    Route->>Zod: Validate request body
 
-    alt Validation thất bại
-        Validator-->>Client: 400 Bad Request
-    else Validation thành công
-        Validator->>Controller: next()
-
+    alt Validation failed
+        Zod-->>Client: 400 Bad Request
+    else Valid
+        Zod->>Controller: next()
         Controller->>Service: createBooking()
 
         Service->>DB: Kiểm tra Facility
+        DB-->>Service: Facility
 
-        alt Facility không tồn tại
-            DB-->>Service: null
-            Service-->>Controller: 404 Not Found
-            Controller-->>Client: Error
-        else Facility tồn tại
-            DB-->>Service: Facility
+        Service->>DB: Kiểm tra trùng lịch
+        DB-->>Service: OK
 
-            Service->>DB: Kiểm tra booking trùng
+        Service->>DB: BEGIN TRANSACTION
+        Service->>DB: INSERT Booking
+        Service->>Notification: Create Notification
+        Notification-->>Service: Done
+        Service->>DB: COMMIT
 
-            alt Có lịch trùng
-                DB-->>Service: Conflict
-                Service-->>Controller: 409 Conflict
-                Controller-->>Client: Error
-            else Không trùng
-                DB-->>Service: OK
-
-                Service->>DB: Insert Booking(PENDING)
-                DB-->>Service: Booking Created
-
-                Service->>Notification: Create notification
-                Notification-->>Service: Done
-
-                Service-->>Controller: Booking Result
-                Controller-->>Client: 201 Created
-            end
-        end
+        Service-->>Controller: Booking Result
+        Controller-->>Client: 201 Created
     end
 ```

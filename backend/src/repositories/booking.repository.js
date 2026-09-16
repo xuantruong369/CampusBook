@@ -1,4 +1,5 @@
 import prisma from "../config/database.js";
+import { NotificationType, UserRole } from "@prisma/client";
 
 export const findFacilityById = (facilityId) => {
   return prisma.facility.findUnique({
@@ -29,9 +30,37 @@ export const findOverlappingBooking = ({
   });
 };
 
-export const createBooking = (data, db = prisma) => {
-  return db.booking.create({
-    data,
+export const createBookingWithNotification = async (data) => {
+  return await prisma.$transaction(async (tx) => {
+    // 1. Tạo booking
+    const booking = await tx.booking.create({
+      data,
+    });
+
+    // 2. Lấy danh sách Admin
+    const admins = await tx.user.findMany({
+      where: {
+        role: UserRole.ADMIN,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    // 3. Tạo notification cho từng Admin
+    if (admins.length > 0) {
+      await tx.notification.createMany({
+        data: admins.map((admin) => ({
+          userId: admin.id,
+          type: NotificationType.ACCOUNT_REQUESTED,
+          title: "New booking request",
+          message: "A new booking request is waiting for approval.",
+          referenceId: booking.id,
+        })),
+      });
+    }
+
+    return booking;
   });
 };
 
