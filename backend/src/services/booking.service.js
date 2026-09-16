@@ -1,6 +1,7 @@
-import { BookingStatus, FacilityStatus } from "@prisma/client";
+import { BookingStatus, FacilityStatus, NotificationType } from "@prisma/client";
 import ApiError from "../errors/ApiError.js";
 import * as bookingRepo from "../repositories/booking.repository.js";
+import prisma from "../config/database.js";
 
 export const createBooking = async ({
   userId,
@@ -64,4 +65,37 @@ export const getBookingById = async (bookingId) => {
   }
 
   return booking;
+};
+
+export const approveBooking = async (bookingId, approverId) => {
+  const booking = await bookingRepo.findBookingById(bookingId);
+
+  if (!booking) {
+    throw new ApiError(404, "Booking not found");
+  }
+
+  if (booking.status !== BookingStatus.PENDING) {
+    throw new ApiError(400, "Only pending bookings can be approved");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const approvedBooking = await bookingRepo.updateBookingApproval(
+      bookingId,
+      approverId,
+      tx,
+    );
+
+    await bookingRepo.createNotification(
+  {
+    userId: booking.userId,
+    type: NotificationType.BOOKING_APPROVED,
+    title: "Yêu cầu đặt phòng đã được duyệt",
+    message: "Yêu cầu đặt phòng của bạn đã được chấp nhận.",
+    referenceId: booking.id,
+  },
+  tx,
+);
+
+    return approvedBooking;
+  });
 };

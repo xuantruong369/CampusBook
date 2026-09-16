@@ -165,3 +165,24 @@ export const findBookingById = (bookingId) => {
     },
   });
 };
+
+export const updateBookingApproval = (
+  bookingId,
+  approvedBy,
+  db = prisma,
+) => {
+  return db.booking.update({
+    where: { id: bookingId },
+    data: {
+      status: "CONFIRMED",
+      approvedBy,
+      approvedAt: new Date(),
+    },
+  });
+};
+
+export const createNotification = (data, db = prisma) => {
+  return db.notification.create({
+    data,
+  });
+};
