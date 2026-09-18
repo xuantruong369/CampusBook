@@ -1,23 +1,13 @@
-import { roomListSchema } from "../validators/room.validator.js";
-import { getRoomList } from "../services/room.service.js";
+import { getRooms } from "../services/room.service.js";
 
-export const getRooms = async (req, res, next) => {
+export const getRoomList = async (req, res, next) => {
   try {
-    const result = roomListSchema.safeParse(req.query);
-
-    if (!result.success) {
-      return res.status(400).json({
-        success: false,
-        message: "Validation failed",
-      });
-    }
-
-    const data = await getRoomList(result.data);
+    const result = await getRooms(req.query);
 
     return res.status(200).json({
       success: true,
       message: "Rooms retrieved successfully",
-      data,
+      data: result,
     });
   } catch (error) {
     next(error);

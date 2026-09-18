@@ -1,46 +1,75 @@
 import prisma from "../config/database.js";
 
-export const findRooms = async ({
-  skip,
-  take,
-  keyword,
-  status,
-}) => {
+export const findRooms = async (
+  { keyword, status, skip, take },
+  db = prisma,
+) => {
   const where = {};
 
   if (keyword) {
-    where.name = {
-      contains: keyword,
-      mode: "insensitive",
-    };
+    where.OR = [
+      {
+        name: {
+          contains: keyword,
+          mode: "insensitive",
+        },
+      },
+      {
+        code: {
+          contains: keyword,
+          mode: "insensitive",
+        },
+      },
+    ];
   }
 
   if (status) {
     where.status = status;
   }
 
-  const [rooms, total] = await Promise.all([
-    prisma.facility.findMany({
-      where,
-      skip,
-      take,
-      select: {
-        id: true,
-        name: true,
-        status: true,
-      },
-      orderBy: {
-        name: "asc",
-      },
-    }),
+  return db.facility.findMany({
+    where,
+    skip,
+    take,
+    orderBy: {
+      name: "asc",
+    },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+    },
+  });
+};
 
-    prisma.facility.count({
-      where,
-    }),
-  ]);
+export const countRooms = async (
+  { keyword, status },
+  db = prisma,
+) => {
+  const where = {};
 
-  return {
-    rooms,
-    total,
-  };
+  if (keyword) {
+    where.OR = [
+      {
+        name: {
+          contains: keyword,
+          mode: "insensitive",
+        },
+      },
+      {
+        code: {
+          contains: keyword,
+          mode: "insensitive",
+        },
+      },
+    ];
+  }
+
+  if (status) {
+    where.status = status;
+  }
+
+  return db.facility.count({
+    where,
+  });
 };

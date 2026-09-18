@@ -1,6 +1,9 @@
-import { findRooms } from "../repositories/room.repository.js";
+import {
+  findRooms,
+  countRooms,
+} from "../repositories/room.repository.js";
 
-export const getRoomList = async ({
+export const getRooms = async ({
   page,
   limit,
   keyword,
@@ -8,12 +11,21 @@ export const getRoomList = async ({
 }) => {
   const skip = (page - 1) * limit;
 
-  const { rooms, total } = await findRooms({
-    skip,
-    take: limit,
-    keyword,
-    status,
-  });
+  const [rooms, total] = await Promise.all([
+    findRooms({
+      keyword,
+      status,
+      skip,
+      take: limit,
+    }),
+
+    countRooms({
+      keyword,
+      status,
+    }),
+  ]);
+
+  const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
 
   return {
     rooms,
@@ -21,7 +33,7 @@ export const getRoomList = async ({
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages,
     },
   };
 };
