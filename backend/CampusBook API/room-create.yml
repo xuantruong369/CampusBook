@@ -10,7 +10,6 @@ http:
     type: json
     data: |-
       {
-       {
         "locationId": "b3f0c683-d093-4c4b-b821-03e47a3a2748",
         "floorId": "0b5bb014-c76e-4c16-8c1d-fd62b626941e",
         "code": "A101",
