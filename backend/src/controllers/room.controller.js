@@ -2,7 +2,8 @@ import {
   getRooms,
   getRoomDetail as getRoomDetailService,
   createRoom as createRoomService,
-  updateRoom as updateRoomService, } from "../services/room.service.js";
+  updateRoom as updateRoomService,
+  deleteRoom as deleteRoomService } from "../services/room.service.js";
 
 export const getRoomList = async (req, res, next) => {
   try {
@@ -54,6 +55,23 @@ export const updateRoom = async (req, res, next) => {
       success: true,
       message: "Room updated successfully",
       data: room,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+export const deleteRoom = async (req, res, next) => {
+  try {
+    const room = await deleteRoomService(
+      req.params.id,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Room deleted successfully",
+      data: {
+        id: room.id,
+      },
     });
   } catch (error) {
     next(error);

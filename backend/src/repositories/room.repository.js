@@ -272,8 +272,17 @@ export const updateFacility = async (
     },
   });
 };
-export const deleteFacility = async (id, db = prisma) => {
-  return db.facility.delete({
+export const deactivateFacility = async (id) => {
+  return prisma.facility.update({
     where: { id },
+
+    data: {
+      status: "INACTIVE",
+    },
+
+    select: {
+      id: true,
+      status: true,
+    },
   });
 };

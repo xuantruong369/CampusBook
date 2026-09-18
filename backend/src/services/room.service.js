@@ -8,6 +8,7 @@ import {
   findRoomById,
   findRoomByCode,
   updateFacility,
+  deactivateFacility
 } from "../repositories/room.repository.js";
 import ApiError from "../errors/ApiError.js";
 
@@ -224,6 +225,31 @@ export const updateRoom = async (id, data) => {
       );
     }
 
+    if (error?.code === "P2025") {
+      throw new ApiError(404, "Room not found");
+    }
+
+    throw error;
+  }
+};
+export const deleteRoom = async (id) => {
+
+  const existingRoom = await findFacilityById(id);
+
+  if (!existingRoom) {
+    throw new ApiError(404, "Room not found");
+  }
+
+  if (existingRoom.status === "INACTIVE") {
+    throw new ApiError(
+      409,
+      "Room is already inactive",
+    );
+  }
+
+  try {
+    return await deactivateFacility(id);
+  } catch (error) {
     if (error?.code === "P2025") {
       throw new ApiError(404, "Room not found");
     }

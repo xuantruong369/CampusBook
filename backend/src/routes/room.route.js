@@ -10,6 +10,7 @@ import {
     getRoomDetail,
     createRoom,
     updateRoom,
+    deleteRoom
  } from "../controllers/room.controller.js";
 import * as schema from "../validators/room.validator.js";
 
@@ -44,5 +45,11 @@ router.put(
   validate(schema.roomUpdateSchema),
   updateRoom,
 );
-
+router.delete(
+  "/:id",
+  protectedRoute,
+  authorize(UserRole.ADMIN),
+  validate(schema.roomDetailSchema, "params"),
+  deleteRoom,
+);
 export default router;
