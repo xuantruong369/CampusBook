@@ -216,22 +216,33 @@ Ví dụ:
 }
 ```
 
-### 5.2. Unauthorized
+### 5.2. Authentication Required
 
 **HTTP Status:** `401 Unauthorized`
 
 **When:**
 
-* Không cung cấp Access Token.
-* Access Token không hợp lệ.
-* Access Token đã hết hạn.
+* Không có `Authorization` header.
+* `Authorization` không sử dụng `Bearer`.
+* Bearer Token bị thiếu hoặc rỗng.
+* Access Token không hợp lệ hoặc đã hết hạn.
+* User được xác thực không còn tồn tại.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "message": "Unauthorized"
+  "message": "Authentication token is required"
+}
+```
+
+Đối với Access Token không hợp lệ hoặc đã hết hạn:
+
+```json
+{
+  "success": false,
+  "message": "Invalid or expired access token"
 }
 ```
 

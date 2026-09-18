@@ -1,15 +1,32 @@
-import express from "express";
-import {getRooms,
-        getRoomDetail,
-        createRoom,     } from "../controllers/room.controller.js";
+import { Router } from "express";
+import { UserRole } from "@prisma/client";
+
+import { validate } from "../middleware/auth.middleware.js";
 import { protectedRoute } from "../middleware/protectedRoute.js";
+import { authorize } from "../middleware/role.middleware.js";
 
-const router = express.Router();
+import { 
+    getRoomList,
+    getRoomDetail,
+ } from "../controllers/room.controller.js";
+import * as schema from "../validators/room.validator.js";
 
-router.get("/", protectedRoute, getRooms);
+const router = Router();
 
-router.get("/:id", protectedRoute ,getRoomDetail);
+router.get(
+  "/",
+  protectedRoute,
+  authorize(UserRole.LECTURER, UserRole.ADMIN),
+  validate(schema.roomListSchema, "query"),
+  getRoomList,
+);
 
-router.post("/",protectedRoute,createRoom,);
+router.get(
+  "/:id",
+  protectedRoute,
+  authorize(UserRole.LECTURER, UserRole.ADMIN),
+  validate(schema.roomDetailSchema, "params"),
+  getRoomDetail,
+);
 
 export default router;

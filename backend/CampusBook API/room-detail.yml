@@ -1,0 +1,15 @@
+info:
+  name: room-detail
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:5001/api/v1/roomsf0ed6581-15b0-4297-a426-3d06f0671267
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
