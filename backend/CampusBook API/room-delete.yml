@@ -1,0 +1,15 @@
+info:
+  name: room-delete
+  type: http
+  seq: 1
+
+http:
+  method: DELETE
+  url: http://localhost:5001/api/v1/rooms/2f1e4176-7b7e-4cbb-8379-c789c9c9bb4a
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

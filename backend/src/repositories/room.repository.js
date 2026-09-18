@@ -286,3 +286,22 @@ export const deactivateFacility = async (id) => {
     },
   });
 };
+export const findFacilityById = async (id) => {
+  return prisma.facility.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      locationId: true,
+      floorId: true,
+      code: true,
+      name: true,
+      type: true,
+      capacity: true,
+      bookingType: true,
+      status: true,
+      description: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+};

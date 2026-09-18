@@ -8,7 +8,8 @@ import {
   findRoomById,
   findRoomByCode,
   updateFacility,
-  deactivateFacility
+  deactivateFacility,
+  findFacilityById,
 } from "../repositories/room.repository.js";
 import ApiError from "../errors/ApiError.js";
 

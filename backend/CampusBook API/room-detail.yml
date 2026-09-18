@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5001/api/v1/roomsf0ed6581-15b0-4297-a426-3d06f0671267
+  url: http://localhost:5001/api/v1/rooms/f0ed6581-15b0-4297-a426-3d06f0671267
   auth: inherit
 
 settings:
