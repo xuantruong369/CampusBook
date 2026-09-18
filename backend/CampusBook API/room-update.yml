@@ -1,0 +1,22 @@
+info:
+  name: room-update
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: http://localhost:5001/api/v1/rooms/03f013e5-b1fb-401f-a9e8-6b1950da3d03
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Phòng học A302 - Updated",
+        "capacity": 70
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

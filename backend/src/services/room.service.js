@@ -5,6 +5,9 @@ import {
   findLocationById,
   findFloorById,
   createFacility,
+  findRoomById,
+  findRoomByCode,
+  updateFacility,
 } from "../repositories/room.repository.js";
 import ApiError from "../errors/ApiError.js";
 
@@ -112,6 +115,73 @@ export const createRoom = async (data) => {
   } catch (error) {
     if (error?.code === "P2002") {
       throw new ApiError(409, "Room code already exists");
+    }
+
+    throw error;
+  }
+};
+export const updateRoom = async (id, data) => {
+  const currentRoom = await findRoomById(id);
+
+  if (!currentRoom) {
+    throw new ApiError(404, "Room not found");
+  }
+
+  const finalLocationId =
+    data.locationId !== undefined
+      ? data.locationId
+      : currentRoom.locationId;
+
+  if (data.locationId !== undefined) {
+    const location = await findLocationById(data.locationId);
+
+    if (!location) {
+      throw new ApiError(404, "Location not found");
+    }
+  }
+
+  const finalFloorId =
+    data.floorId !== undefined
+      ? data.floorId
+      : currentRoom.floorId;
+
+  if (finalFloorId !== null) {
+    const floor = await findFloorById(finalFloorId);
+
+    if (!floor) {
+      throw new ApiError(404, "Floor not found");
+    }
+
+    if (floor.locationId !== finalLocationId) {
+      throw new ApiError(
+        400,
+        "Floor does not belong to the specified location",
+      );
+    }
+  }
+
+  if (data.code !== undefined) {
+    const existingRoom = await findRoomByCode(
+      data.code.trim(),
+      id,
+    );
+
+    if (existingRoom) {
+      throw new ApiError(
+        409,
+        "Room code already exists",
+      );
+    }
+  }
+
+  try {
+    return await updateFacility(id, data);
+  } catch (error) {
+    if (error?.code === "P2002") {
+      throw new ApiError(
+        409,
+        "Room code already exists",
+      );
     }
 
     throw error;

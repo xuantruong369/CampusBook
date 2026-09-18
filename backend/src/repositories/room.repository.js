@@ -173,3 +173,107 @@ export const createFacility = async (data) => {
     },
   });
 };
+export const findRoomById = async (id, db = prisma) => {
+  return db.facility.findUnique({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      locationId: true,
+      floorId: true,
+      code: true,
+      name: true,
+      type: true,
+      capacity: true,
+      bookingType: true,
+      status: true,
+      description: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+};
+
+export const findRoomByCode = async (
+  code,
+  excludeId,
+  db = prisma,
+) => {
+  return db.facility.findFirst({
+    where: {
+      code,
+      NOT: {
+        id: excludeId,
+      },
+    },
+    select: {
+      id: true,
+    },
+  });
+};
+
+export const updateFacility = async (
+  id,
+  data,
+  db = prisma,
+) => {
+  return db.facility.update({
+    where: {
+      id,
+    },
+
+    data: {
+      ...(data.locationId !== undefined && {
+        locationId: data.locationId,
+      }),
+
+      ...(data.floorId !== undefined && {
+        floorId: data.floorId,
+      }),
+
+      ...(data.code !== undefined && {
+        code: data.code.trim(),
+      }),
+
+      ...(data.name !== undefined && {
+        name: data.name.trim(),
+      }),
+
+      ...(data.type !== undefined && {
+        type: data.type,
+      }),
+
+      ...(data.capacity !== undefined && {
+        capacity: data.capacity,
+      }),
+
+      ...(data.bookingType !== undefined && {
+        bookingType: data.bookingType,
+      }),
+
+      ...(data.status !== undefined && {
+        status: data.status,
+      }),
+
+      ...(data.description !== undefined && {
+        description: data.description,
+      }),
+    },
+
+    select: {
+      id: true,
+      locationId: true,
+      floorId: true,
+      code: true,
+      name: true,
+      type: true,
+      capacity: true,
+      bookingType: true,
+      status: true,
+      description: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+};

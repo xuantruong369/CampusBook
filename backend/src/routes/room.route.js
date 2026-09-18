@@ -9,6 +9,7 @@ import {
     getRoomList,
     getRoomDetail,
     createRoom,
+    updateRoom,
  } from "../controllers/room.controller.js";
 import * as schema from "../validators/room.validator.js";
 
@@ -36,5 +37,14 @@ router.post(
   authorize(UserRole.ADMIN),
   validate(schema.roomCreateSchema),
   createRoom,
+);
+
+router.put(
+  "/:id",
+  protectedRoute,
+  authorize(UserRole.ADMIN),
+  validate(schema.roomDetailSchema, "params"),
+  validate(schema.roomUpdateSchema),
+  updateRoom,
 );
 export default router;
