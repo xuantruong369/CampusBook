@@ -1,6 +1,7 @@
 import { 
   getRooms,
-  getRoomDetail as getRoomDetailService, } from "../services/room.service.js";
+  getRoomDetail as getRoomDetailService,
+  createRoom as createRoomService } from "../services/room.service.js";
 
 export const getRoomList = async (req, res, next) => {
   try {
@@ -23,6 +24,19 @@ export const getRoomDetail = async (req, res, next) => {
       success: true,
       message: "Room retrieved successfully",
       data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+export const createRoom = async (req, res, next) => {
+  try {
+    const room = await createRoomService(req.body);
+
+    return res.status(201).json({
+      success: true,
+      message: "Room created successfully",
+      data: room,
     });
   } catch (error) {
     next(error);

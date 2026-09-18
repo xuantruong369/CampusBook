@@ -121,4 +121,55 @@ export const findRoomDetailById = async (id) => {
       },
     },
   });
-}
+};
+export const findLocationById = async (id) => {
+  return prisma.location.findUnique({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+    },
+  });
+};
+
+export const findFloorById = async (id) => {
+  return prisma.floor.findUnique({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      locationId: true,
+    },
+  });
+};
+
+export const createFacility = async (data) => {
+  return prisma.facility.create({
+    data: {
+      locationId: data.locationId,
+      floorId: data.floorId ?? null,
+      code: data.code.trim(),
+      name: data.name.trim(),
+      type: data.type,
+      capacity: data.capacity ?? null,
+      bookingType: data.bookingType ?? "AUTO",
+      description: data.description ?? null,
+    },
+    select: {
+      id: true,
+      locationId: true,
+      floorId: true,
+      code: true,
+      name: true,
+      type: true,
+      capacity: true,
+      bookingType: true,
+      status: true,
+      description: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+};

@@ -2,7 +2,11 @@ import {
   findRooms,
   countRooms,
   findRoomDetailById,
+  findLocationById,
+  findFloorById,
+  createFacility,
 } from "../repositories/room.repository.js";
+import ApiError from "../errors/ApiError.js";
 
 export const getRooms = async ({
   page,
@@ -80,4 +84,36 @@ export const getRoomDetail = async (id) => {
       description: item.equipment.description,
     })),
   };
+};
+export const createRoom = async (data) => {
+  const location = await findLocationById(data.locationId);
+
+  if (!location) {
+    throw new ApiError(404, "Location not found");
+  }
+
+  if (data.floorId) {
+    const floor = await findFloorById(data.floorId);
+
+    if (!floor) {
+      throw new ApiError(404, "Floor not found");
+    }
+
+    if (floor.locationId !== data.locationId) {
+      throw new ApiError(
+        400,
+        "Floor does not belong to the specified location",
+      );
+    }
+  }
+
+  try {
+    return await createFacility(data);
+  } catch (error) {
+    if (error?.code === "P2002") {
+      throw new ApiError(409, "Room code already exists");
+    }
+
+    throw error;
+  }
 };

@@ -8,6 +8,7 @@ import { authorize } from "../middleware/role.middleware.js";
 import { 
     getRoomList,
     getRoomDetail,
+    createRoom,
  } from "../controllers/room.controller.js";
 import * as schema from "../validators/room.validator.js";
 
@@ -29,4 +30,11 @@ router.get(
   getRoomDetail,
 );
 
+router.post(
+  "/",
+  protectedRoute,
+  authorize(UserRole.ADMIN),
+  validate(schema.roomCreateSchema),
+  createRoom,
+);
 export default router;
