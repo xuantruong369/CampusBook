@@ -14,7 +14,6 @@ export const roomListSchema = z.object({
 
   status: z.enum(FacilityStatus).optional(),
 });
-
 export const roomDetailSchema = z.object({
   id: z.uuid(),
 });
@@ -93,4 +92,7 @@ export const roomUpdateSchema = z.object({
     .optional(),
 
   description: z.string().nullable().optional(),
+});
+export const roomUpdateParamsSchema = z.object({
+  id: z.uuid(),
 });

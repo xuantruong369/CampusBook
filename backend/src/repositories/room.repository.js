@@ -41,7 +41,6 @@ export const findRooms = async (
     },
   });
 };
-
 export const countRooms = async (
   { keyword, status },
   db = prisma,
@@ -132,7 +131,6 @@ export const findLocationById = async (id) => {
     },
   });
 };
-
 export const findFloorById = async (id) => {
   return prisma.floor.findUnique({
     where: {
@@ -144,7 +142,6 @@ export const findFloorById = async (id) => {
     },
   });
 };
-
 export const createFacility = async (data) => {
   return prisma.facility.create({
     data: {
@@ -194,7 +191,6 @@ export const findRoomById = async (id, db = prisma) => {
     },
   });
 };
-
 export const findRoomByCode = async (
   code,
   excludeId,
@@ -212,7 +208,6 @@ export const findRoomByCode = async (
     },
   });
 };
-
 export const updateFacility = async (
   id,
   data,
@@ -275,5 +270,10 @@ export const updateFacility = async (
       createdAt: true,
       updatedAt: true,
     },
+  });
+};
+export const deleteFacility = async (id, db = prisma) => {
+  return db.facility.delete({
+    where: { id },
   });
 };

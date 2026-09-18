@@ -22,7 +22,6 @@ router.get(
   validate(schema.roomListSchema, "query"),
   getRoomList,
 );
-
 router.get(
   "/:id",
   protectedRoute,
@@ -30,7 +29,6 @@ router.get(
   validate(schema.roomDetailSchema, "params"),
   getRoomDetail,
 );
-
 router.post(
   "/",
   protectedRoute,
@@ -38,13 +36,13 @@ router.post(
   validate(schema.roomCreateSchema),
   createRoom,
 );
-
 router.put(
   "/:id",
   protectedRoute,
   authorize(UserRole.ADMIN),
-  validate(schema.roomDetailSchema, "params"),
+  validate(schema.roomUpdateParamsSchema, "params"),
   validate(schema.roomUpdateSchema),
   updateRoom,
 );
+
 export default router;

@@ -161,8 +161,10 @@ export const updateRoom = async (id, data) => {
   }
 
   if (data.code !== undefined) {
+    const normalizedCode = data.code.trim();
+
     const existingRoom = await findRoomByCode(
-      data.code.trim(),
+      normalizedCode,
       id,
     );
 
@@ -174,14 +176,56 @@ export const updateRoom = async (id, data) => {
     }
   }
 
+  const updateData = {};
+
+  if (data.locationId !== undefined) {
+    updateData.locationId = data.locationId;
+  }
+
+  if (data.floorId !== undefined) {
+    updateData.floorId = data.floorId;
+  }
+
+  if (data.code !== undefined) {
+    updateData.code = data.code.trim();
+  }
+
+  if (data.name !== undefined) {
+    updateData.name = data.name.trim();
+  }
+
+  if (data.type !== undefined) {
+    updateData.type = data.type;
+  }
+
+  if (data.capacity !== undefined) {
+    updateData.capacity = data.capacity;
+  }
+
+  if (data.bookingType !== undefined) {
+    updateData.bookingType = data.bookingType;
+  }
+
+  if (data.status !== undefined) {
+    updateData.status = data.status;
+  }
+
+  if (data.description !== undefined) {
+    updateData.description = data.description;
+  }
+
   try {
-    return await updateFacility(id, data);
+    return await updateFacility(id, updateData);
   } catch (error) {
     if (error?.code === "P2002") {
       throw new ApiError(
         409,
         "Room code already exists",
       );
+    }
+
+    if (error?.code === "P2025") {
+      throw new ApiError(404, "Room not found");
     }
 
     throw error;
