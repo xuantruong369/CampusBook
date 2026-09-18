@@ -482,17 +482,3 @@ sequenceDiagram
         end
     end
 ```
-
-## Design Notes
-
-* API resource `/rooms/{id}` được ánh xạ tới entity `facilities`.
-* Không tồn tại bảng `rooms` trong Database Design nên không tạo model/table `rooms`.
-* `facilities.location_id` được sử dụng để lấy thông tin `locations`.
-* `facilities.floor_id` được sử dụng để lấy thông tin `floors` khi giá trị không `NULL`.
-* Quan hệ thiết bị được lấy thông qua `facility_equipments`, sau đó liên kết tới `equipments`.
-* `facility_equipments.quantity` được trả về cùng từng thiết bị để thể hiện số lượng thiết bị tại phòng.
-* API là read-only nên không cần Transaction.
-* API không tạo Side Effect.
-* Không có yêu cầu concurrency đặc biệt vì API chỉ đọc dữ liệu.
-* `404 Not Found` áp dụng cho facility không tồn tại; không coi đây là lỗi validation vì UUID hợp lệ vẫn có thể không tồn tại trong database.
-* Không trả `password_hash`, session, token hoặc bất kỳ dữ liệu bảo mật nào.
