@@ -73,3 +73,52 @@ export const countRooms = async (
     where,
   });
 };
+export const findRoomDetailById = async (id) => {
+  return prisma.facility.findUnique({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      type: true,
+      capacity: true,
+      bookingType: true,
+      status: true,
+      description: true,
+
+      location: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          type: true,
+          status: true,
+          description: true,
+        },
+      },
+
+      floor: {
+        select: {
+          id: true,
+          floorNumber: true,
+        },
+      },
+
+      equipmentItems: {
+        select: {
+          quantity: true,
+
+          equipment: {
+            select: {
+              id: true,
+              name: true,
+              description: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
