@@ -1,45 +1,29 @@
-# Room Update API
+# Update Room API
 
-> API cập nhật thông tin một phòng/cơ sở vật chất trong hệ thống CampusBook.
+> **Mô tả ngắn:** `Update Room API` — Cho phép Admin cập nhật thông tin của một phòng/cơ sở vật chất trong hệ thống.
+
+---
 
 ## 1. Overview
 
-| Field          | Value                   |
-| -------------- | ----------------------- |
-| Use Case       | UC-11 - Room Management |
-| Resource       | Room                    |
-| Actor          | Admin                   |
-| Priority       | High                    |
-| Method         | `PUT`                   |
-| Endpoint       | `/api/v1/rooms/{id}`    |
-| Authentication | Required                |
-| Authorization  | `ADMIN`                 |
-| Status         | TODO                    |
-
-> **Note:** Trong database không có bảng `rooms`. Resource `Room` được ánh xạ vào bảng `facilities`.
+| Field      | Value                    |
+| ---------- | ------------------------ |
+| Feature ID | UC-11                    |
+| Module     | Room Management          |
+| API        | `PUT /api/v1/rooms/{id}` |
+| Actor      | Admin                    |
+| Priority   | High                     |
+| Status     | TODO                     |
 
 ---
 
 ## 2. Purpose
 
-API cho phép **Admin** cập nhật thông tin của một phòng/cơ sở vật chất đã tồn tại.
+API cho phép Admin cập nhật thông tin của một phòng/cơ sở vật chất (`Facility`) đã tồn tại trong hệ thống.
 
-Thông tin có thể cập nhật:
+Các thông tin có thể cập nhật tương ứng với các thuộc tính của `Facility`, bao gồm vị trí, tầng, mã phòng, tên phòng, loại phòng, sức chứa, hình thức booking, trạng thái và mô tả.
 
-* Location.
-* Floor.
-* Room code.
-* Room name.
-* Room type.
-* Capacity.
-* Booking type.
-* Status.
-* Description.
-
-API không thay đổi:
-
-* `id`.
-* `created_at`.
+API không cho phép thay đổi `id`, `createdAt` của Facility và không cập nhật thông tin thiết bị trực tiếp thông qua API này.
 
 ---
 
@@ -47,167 +31,112 @@ API không thay đổi:
 
 ### 3.1. Input Validation
 
-#### Path Parameter
+#### `id`
 
-| Field | Type | Required | Validation  | Status    |
-| ----- | ---- | -------: | ----------- | --------- |
-| `id`  | UUID |      Yes | UUID hợp lệ | Confirmed |
+| Rule        | Requirement                         |
+| ----------- | ----------------------------------- |
+| Type        | String                              |
+| Required    | Yes                                 |
+| Format      | UUID                                |
+| Other Rules | Phải là ID của một Facility tồn tại |
 
-#### Request Body
+#### `locationId`
 
-| Field         | Type           | Required | Validation                          | Status    |
-| ------------- | -------------- | -------: | ----------------------------------- | --------- |
-| `locationId`  | UUID           |       No | UUID hợp lệ                         | Confirmed |
-| `floorId`     | UUID / null    |       No | UUID hợp lệ nếu có                  | Confirmed |
-| `code`        | String         |       No | Không rỗng, phải unique             | Confirmed |
-| `name`        | String         |       No | Không rỗng                          | Confirmed |
-| `type`        | Enum           |       No | Facility type hợp lệ                | Confirmed |
-| `capacity`    | Integer / null |       No | Nếu có thì `> 0`                    | Confirmed |
-| `bookingType` | Enum           |       No | `AUTO`, `APPROVAL`                  | Confirmed |
-| `status`      | Enum           |       No | `ACTIVE`, `MAINTENANCE`, `INACTIVE` | Confirmed |
-| `description` | String / null  |       No | Có thể null                         | Confirmed |
+| Rule        | Requirement                         |
+| ----------- | ----------------------------------- |
+| Type        | String                              |
+| Required    | No                                  |
+| Format      | UUID                                |
+| Other Rules | Nếu được gửi, Location phải tồn tại |
 
-> **Design:** `PUT` được sử dụng theo hướng cập nhật toàn bộ các field được phép cập nhật nếu được gửi trong request. Field không gửi sẽ được giữ nguyên.
->
-> **Status:** Proposed. Nếu project thống nhất `PUT` phải gửi toàn bộ editable fields, validator/service cần được điều chỉnh tương ứng.
+#### `floorId`
+
+| Rule        | Requirement                                     |
+| ----------- | ----------------------------------------------- |
+| Type        | String / null                                   |
+| Required    | No                                              |
+| Format      | UUID hoặc `null`                                |
+| Other Rules | Nếu được gửi dưới dạng UUID, Floor phải tồn tại |
+
+#### `code`
+
+| Rule        | Requirement                         |
+| ----------- | ----------------------------------- |
+| Type        | String                              |
+| Required    | No                                  |
+| Max Length  | 30                                  |
+| Other Rules | Phải unique trong bảng `facilities` |
+
+#### `name`
+
+| Rule       | Requirement |
+| ---------- | ----------- |
+| Type       | String      |
+| Required   | No          |
+| Max Length | 100         |
+
+#### `type`
+
+| Rule           | Requirement                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Type           | Enum                                                                                         |
+| Required       | No                                                                                           |
+| Allowed Values | `CLASSROOM`, `LAB`, `HALL`, `FOOTBALL_FIELD`, `BADMINTON_COURT`, `BASKETBALL_COURT`, `OTHER` |
+
+#### `capacity`
+
+| Rule        | Requirement                    |
+| ----------- | ------------------------------ |
+| Type        | Integer / null                 |
+| Required    | No                             |
+| Other Rules | Nếu có giá trị, phải lớn hơn 0 |
+
+> **Proposed:** Rule `capacity > 0` phù hợp với database design/ghi chú schema, nhưng Prisma schema hiện tại chưa khai báo `CHECK (capacity > 0)`.
+
+#### `bookingType`
+
+| Rule           | Requirement        |
+| -------------- | ------------------ |
+| Type           | Enum               |
+| Required       | No                 |
+| Allowed Values | `AUTO`, `APPROVAL` |
+
+#### `status`
+
+| Rule           | Requirement                         |
+| -------------- | ----------------------------------- |
+| Type           | Enum                                |
+| Required       | No                                  |
+| Allowed Values | `ACTIVE`, `MAINTENANCE`, `INACTIVE` |
+
+#### `description`
+
+| Rule        | Requirement                    |
+| ----------- | ------------------------------ |
+| Type        | String / null                  |
+| Required    | No                             |
+| Other Rules | Có thể gửi `null` để xóa mô tả |
 
 ### 3.2. Business Rules
 
-#### BR-01 - Authentication
-
-Request phải có JWT Bearer Token hợp lệ.
-
-**Status:** Confirmed.
-
----
-
-#### BR-02 - Authorization
-
-Chỉ user có role `ADMIN` được phép cập nhật room.
-
-User có role `LECTURER` không được phép sử dụng API này.
-
-**Status:** Confirmed.
-
----
-
-#### BR-03 - Room phải tồn tại
-
-`id` phải tham chiếu đến một record tồn tại trong bảng `facilities`.
-
-Nếu không tồn tại, API trả về `404`.
-
-**Status:** Confirmed.
-
----
-
-#### BR-04 - Location phải tồn tại
-
-Nếu request cập nhật `locationId`, location tương ứng phải tồn tại trong bảng `locations`.
-
-**Status:** Confirmed.
-
----
-
-#### BR-05 - Floor phải tồn tại
-
-Nếu request có `floorId`, floor tương ứng phải tồn tại trong bảng `floors`.
-
-**Status:** Confirmed.
-
----
-
-#### BR-06 - Floor phải thuộc Location
-
-Nếu request có `floorId`, floor phải thuộc location đang được sử dụng bởi facility.
-
-Nếu request đồng thời cập nhật `locationId` và `floorId`, cần kiểm tra:
-
-```text
-floor.location_id === locationId
-```
-
-Nếu chỉ cập nhật `floorId`, cần kiểm tra floor thuộc `facility.location_id` hiện tại.
-
-**Status:** Proposed.
-
----
-
-#### BR-07 - Outdoor Location không có Floor
-
-Nếu location có:
-
-```text
-type = OUTDOOR
-```
-
-thì `floorId` nên được đặt `null`.
-
-**Status:** Proposed.
-
----
-
-#### BR-08 - Room Code phải unique
-
-`facilities.code` là unique.
-
-Khi cập nhật `code`, code mới không được trùng với một facility khác.
-
-Facility hiện tại có thể giữ nguyên code của chính nó.
-
-**Status:** Confirmed.
-
----
-
-#### BR-09 - Capacity
-
-Nếu `capacity` được truyền, giá trị phải lớn hơn `0`.
-
-**Status:** Confirmed.
-
----
-
-#### BR-10 - Không được thay đổi ID
-
-`facilities.id` được lấy từ path parameter và không được phép cập nhật thông qua request body.
-
-**Status:** Confirmed.
-
----
-
-#### BR-11 - Không thay đổi Created At
-
-`created_at` là thông tin hệ thống và không được client cập nhật.
-
-**Status:** Confirmed.
-
----
-
-#### BR-12 - Updated At
-
-Khi cập nhật thành công, `updated_at` phải được cập nhật.
-
-**Status:** Confirmed.
-
----
-
-#### BR-13 - Equipment
-
-API update room không trực tiếp cập nhật bảng `facility_equipments`.
-
-Việc thêm/xóa/cập nhật equipment nên được xử lý bằng API/resource riêng.
-
-**Status:** Proposed.
-
----
-
-#### BR-14 - Booking đang tồn tại
-
-API update room không tự động cập nhật hoặc hủy các booking hiện tại của room.
-
-Nếu thay đổi `status` sang `MAINTENANCE` hoặc `INACTIVE`, business rule đối với booking hiện tại cần được xác định riêng.
-
-**Status:** TBD.
+| ID         | Rule                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| BR-UPD-001 | Người dùng phải đăng nhập để sử dụng API.                                                    |
+| BR-UPD-002 | Chỉ user có role `ADMIN` được phép cập nhật Room.                                            |
+| BR-UPD-003 | User có status `INACTIVE` không được phép thực hiện API.                                     |
+| BR-UPD-004 | Room phải tồn tại trong bảng `facilities`.                                                   |
+| BR-UPD-005 | Nếu `locationId` được cập nhật, Location mới phải tồn tại.                                   |
+| BR-UPD-006 | Nếu `floorId` được cung cấp, Floor phải tồn tại.                                             |
+| BR-UPD-007 | `floorId` phải thuộc về `locationId` của Facility sau khi cập nhật. **Proposed**             |
+| BR-UPD-008 | `code` phải unique trong bảng `facilities`, ngoại trừ chính Facility đang được cập nhật.     |
+| BR-UPD-009 | `capacity`, nếu có giá trị, phải lớn hơn 0. **Proposed**                                     |
+| BR-UPD-010 | `id` của Facility không được thay đổi.                                                       |
+| BR-UPD-011 | `createdAt` của Facility không được thay đổi.                                                |
+| BR-UPD-012 | `updatedAt` được cập nhật khi Facility được thay đổi.                                        |
+| BR-UPD-013 | Thông tin `FacilityEquipment` không được cập nhật thông qua API này.                         |
+| BR-UPD-014 | Không được tự động tạo Location hoặc Floor nếu dữ liệu tham chiếu không tồn tại.             |
+| BR-UPD-015 | Nếu `floorId` được gửi là `null`, Facility sẽ không còn liên kết với Floor.                  |
+| BR-UPD-016 | Ảnh hưởng của việc thay đổi `status` đối với các Booking hiện có chưa được xác định. **TBD** |
 
 ---
 
@@ -215,91 +144,142 @@ Nếu thay đổi `status` sang `MAINTENANCE` hoặc `INACTIVE`, business rule �
 
 ### 4.1. Endpoint
 
+| Method | URL                  |
+| ------ | -------------------- |
+| `PUT`  | `/api/v1/rooms/{id}` |
+
 ```http
 PUT /api/v1/rooms/{id}
 ```
 
+---
+
 ### 4.2. Required Configuration
 
-#### Authorization Header
+| Requirement   | Required | Value                   | Description                        |
+| ------------- | -------- | ----------------------- | ---------------------------------- |
+| Authorization | Yes      | `Bearer <access_token>` | Access token của user đã đăng nhập |
+| Bearer Token  | Yes      | JWT                     | Token phải hợp lệ và chưa hết hạn  |
+| Cookie        | No       | None                    | API không yêu cầu Cookie           |
+| Content-Type  | Yes      | `application/json`      | Request Body sử dụng JSON          |
+| Other Headers | No       | None                    | Không yêu cầu                      |
 
-```http
-Authorization: Bearer <access_token>
-```
-
-#### Content-Type
-
-```http
-Content-Type: application/json
-```
+---
 
 ### 4.3. Body
 
-Ví dụ cập nhật đầy đủ:
+> **Proposed:** Các field được gửi trong Body sẽ được cập nhật; các field không gửi sẽ giữ nguyên giá trị hiện tại.
+
+#### JSON Example
 
 ```json
 {
-  "locationId": "efa6d0af-b9be-4b73-9b25-4e4a2d8d1234",
-  "floorId": "8c4a4d7e-8b9d-4f3a-9d52-123456789abc",
-  "code": "A302",
-  "name": "Phòng học A302",
+  "locationId": "550e8400-e29b-41d4-a716-446655440000",
+  "floorId": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+  "code": "A201",
+  "name": "Phòng học A201",
   "type": "CLASSROOM",
-  "capacity": 60,
-  "bookingType": "AUTO",
+  "capacity": 50,
+  "bookingType": "APPROVAL",
   "status": "ACTIVE",
-  "description": "Phòng học lý thuyết"
+  "description": "Phòng học tầng 2"
 }
 ```
 
-Ví dụ chỉ cập nhật một số field:
+#### Fields
 
-```json
-{
-  "name": "Phòng học A302 - Updated",
-  "capacity": 70
-}
-```
+| Field         | Type                 | Required | Description                                     |
+| ------------- | -------------------- | -------- | ----------------------------------------------- |
+| `locationId`  | string (UUID)        | No       | ID của Location chứa Room                       |
+| `floorId`     | string (UUID) / null | No       | ID của Floor; có thể `null`                     |
+| `code`        | string               | No       | Mã Room, phải unique                            |
+| `name`        | string               | No       | Tên Room                                        |
+| `type`        | enum                 | No       | Loại Facility                                   |
+| `capacity`    | integer / null       | No       | Sức chứa của Room                               |
+| `bookingType` | enum                 | No       | Hình thức booking: `AUTO` hoặc `APPROVAL`       |
+| `status`      | enum                 | No       | Trạng thái: `ACTIVE`, `MAINTENANCE`, `INACTIVE` |
+| `description` | string / null        | No       | Mô tả Room                                      |
+
+> `id`, `createdAt`, `updatedAt` không được nhận trong Request Body để thay đổi trực tiếp.
+
+---
 
 ### 4.4. Params
 
-| Parameter | Type | Required | Description                  |
-| --------- | ---- | -------: | ---------------------------- |
-| `id`      | UUID |      Yes | ID của facility cần cập nhật |
-
-Ví dụ:
-
-```text
-/api/v1/rooms/f0ed6581-15b0-4297-a426-3d06f0671267
+```http
+PUT /api/v1/rooms/{id}
 ```
+
+#### Parameters
+
+| Parameter | Type          | Required | Description                  |
+| --------- | ------------- | -------- | ---------------------------- |
+| `id`      | string (UUID) | Yes      | ID của Facility cần cập nhật |
+
+---
 
 ### 4.5. Query
 
-Không có query parameter.
+> API không có Query Parameters.
+
+```text
+None
+```
+
+#### Parameters
+
+| Parameter | Type | Required | Default | Description                        |
+| --------- | ---- | -------- | ------- | ---------------------------------- |
+| None      | -    | -        | -       | API không sử dụng Query Parameters |
+
+---
 
 ### 4.6. Success Response
 
-**HTTP 200 OK**
+**Status Code:** `200 OK`
+
+#### Response
 
 ```json
 {
   "success": true,
   "message": "Room updated successfully",
   "data": {
-    "id": "f0ed6581-15b0-4297-a426-3d06f0671267",
-    "locationId": "efa6d0af-b9be-4b73-9b25-4e4a2d8d1234",
-    "floorId": "8c4a4d7e-8b9d-4f3a-9d52-123456789abc",
-    "code": "A302",
-    "name": "Phòng học A302",
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "locationId": "550e8400-e29b-41d4-a716-446655440001",
+    "floorId": "550e8400-e29b-41d4-a716-446655440002",
+    "code": "A201",
+    "name": "Phòng học A201",
     "type": "CLASSROOM",
-    "capacity": 60,
-    "bookingType": "AUTO",
+    "capacity": 50,
+    "bookingType": "APPROVAL",
     "status": "ACTIVE",
-    "description": "Phòng học lý thuyết",
+    "description": "Phòng học tầng 2",
     "createdAt": "2026-09-18T10:00:00.000Z",
-    "updatedAt": "2026-09-18T11:00:00.000Z"
+    "updatedAt": "2026-09-18T12:00:00.000Z"
   }
 }
 ```
+
+#### Response Fields
+
+| Field              | Type           | Description                            |
+| ------------------ | -------------- | -------------------------------------- |
+| `success`          | boolean        | Cho biết request được xử lý thành công |
+| `message`          | string         | Thông báo kết quả cập nhật             |
+| `data`             | object         | Thông tin Facility sau khi cập nhật    |
+| `data.id`          | string         | ID của Facility                        |
+| `data.locationId`  | string         | ID của Location                        |
+| `data.floorId`     | string / null  | ID của Floor hoặc `null`               |
+| `data.code`        | string         | Mã Facility                            |
+| `data.name`        | string         | Tên Facility                           |
+| `data.type`        | string         | Loại Facility                          |
+| `data.capacity`    | integer / null | Sức chứa                               |
+| `data.bookingType` | string         | Hình thức booking                      |
+| `data.status`      | string         | Trạng thái Facility                    |
+| `data.description` | string / null  | Mô tả Facility                         |
+| `data.createdAt`   | string         | Thời điểm tạo Facility                 |
+| `data.updatedAt`   | string         | Thời điểm cập nhật gần nhất            |
 
 ---
 
@@ -307,17 +287,25 @@ Không có query parameter.
 
 ### 5.1. Validation Error
 
-**HTTP 400 Bad Request**
+**Status Code:** `400 Bad Request`
+
+**When:**
+
+* `id` không phải UUID hợp lệ.
+* Body chứa field không đúng kiểu dữ liệu.
+* `type`, `bookingType` hoặc `status` không thuộc allowed values.
+* `code` vượt quá 30 ký tự.
+* `name` vượt quá 100 ký tự.
+* `capacity` không phải integer hoặc nhỏ hơn hoặc bằng 0.
+
+**Response:**
 
 ```json
 {
   "success": false,
   "code": "VALIDATION_ERROR",
   "message": "Validation failed",
-  "errors": {
-    "id": "Invalid UUID",
-    "capacity": "Capacity must be greater than 0"
-  }
+  "errors": {}
 }
 ```
 
@@ -325,7 +313,24 @@ Không có query parameter.
 
 ### 5.2. Authentication Error
 
-**HTTP 401 Unauthorized**
+**Status Code:** `401 Unauthorized`
+
+**When:**
+
+* Không gửi Authorization header.
+* Authorization header không đúng format.
+* Access token không hợp lệ hoặc đã hết hạn.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Authentication token is required"
+}
+```
+
+Hoặc:
 
 ```json
 {
@@ -334,19 +339,17 @@ Không có query parameter.
 }
 ```
 
-Các trường hợp:
-
-* Không có Authorization header.
-* Authorization không đúng format Bearer.
-* Token rỗng.
-* Token không hợp lệ.
-* Token hết hạn.
-
 ---
 
-### 5.3. Permission Error
+### 5.3. Forbidden Error
 
-**HTTP 403 Forbidden**
+**Status Code:** `403 Forbidden`
+
+**When:**
+
+* User đã đăng nhập nhưng không có role `ADMIN`.
+
+**Response:**
 
 ```json
 {
@@ -355,13 +358,17 @@ Các trường hợp:
 }
 ```
 
-Xảy ra khi user không có role `ADMIN`.
-
 ---
 
 ### 5.4. Inactive Account
 
-**HTTP 403 Forbidden**
+**Status Code:** `403 Forbidden`
+
+**When:**
+
+* User có `status = INACTIVE`.
+
+**Response:**
 
 ```json
 {
@@ -374,7 +381,13 @@ Xảy ra khi user không có role `ADMIN`.
 
 ### 5.5. Room Not Found
 
-**HTTP 404 Not Found**
+**Status Code:** `404 Not Found`
+
+**When:**
+
+* Không tìm thấy Facility với `id` được cung cấp.
+
+**Response:**
 
 ```json
 {
@@ -388,7 +401,13 @@ Xảy ra khi user không có role `ADMIN`.
 
 ### 5.6. Location Not Found
 
-**HTTP 404 Not Found**
+**Status Code:** `404 Not Found`
+
+**When:**
+
+* `locationId` được gửi nhưng Location tương ứng không tồn tại.
+
+**Response:**
 
 ```json
 {
@@ -402,7 +421,13 @@ Xảy ra khi user không có role `ADMIN`.
 
 ### 5.7. Floor Not Found
 
-**HTTP 404 Not Found**
+**Status Code:** `404 Not Found`
+
+**When:**
+
+* `floorId` được gửi nhưng Floor tương ứng không tồn tại.
+
+**Response:**
 
 ```json
 {
@@ -416,23 +441,35 @@ Xảy ra khi user không có role `ADMIN`.
 
 ### 5.8. Invalid Floor Location
 
-**HTTP 400 Bad Request**
+**Status Code:** `400 Bad Request`
+
+**When:**
+
+* `floorId` tồn tại nhưng Floor không thuộc Location được chọn.
+
+**Response:**
 
 ```json
 {
   "success": false,
   "code": "INVALID_FLOOR_LOCATION",
-  "message": "Floor does not belong to the specified location"
+  "message": "Floor does not belong to the selected location"
 }
 ```
 
-**Status:** Proposed.
+> Quy tắc này là **Proposed**, vì Prisma schema hiện tại không có foreign key composite để trực tiếp đảm bảo `floor.location_id = facility.location_id`.
 
 ---
 
 ### 5.9. Duplicate Room Code
 
-**HTTP 409 Conflict**
+**Status Code:** `409 Conflict`
+
+**When:**
+
+* `code` mới đã được sử dụng bởi một Facility khác.
+
+**Response:**
 
 ```json
 {
@@ -442,15 +479,41 @@ Xảy ra khi user không có role `ADMIN`.
 }
 ```
 
-Xảy ra khi `code` mới đã được sử dụng bởi một facility khác.
-
-**Status:** Confirmed về unique constraint; HTTP `409` và error code là Proposed.
+> `code @unique` là **Confirmed** từ Prisma schema. HTTP `409` và error code `ROOM_CODE_ALREADY_EXISTS` là **Proposed**.
 
 ---
 
-### 5.10. Internal Server Error
+### 5.10. Room Update Conflict
 
-**HTTP 500 Internal Server Error**
+**Status Code:** `409 Conflict`
+
+**When:**
+
+* Database từ chối thao tác update do foreign key hoặc constraint.
+* Có conflict dữ liệu trong quá trình cập nhật.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "code": "ROOM_UPDATE_CONFLICT",
+  "message": "Room could not be updated because of a data conflict"
+}
+```
+
+---
+
+### 5.11. Internal Server Error
+
+**Status Code:** `500 Internal Server Error`
+
+**When:**
+
+* Database error không thuộc các trường hợp đã xác định.
+* Unexpected server error.
+
+**Response:**
 
 ```json
 {
@@ -467,45 +530,47 @@ Xảy ra khi `code` mới đã được sử dụng bởi một facility khác.
 
 ```mermaid
 flowchart TD
-    A[Admin gửi PUT /rooms/:id] --> B[Auth Middleware]
+    A([Start]) --> B[Receive PUT Request]
+    B --> C[Authenticate User]
 
-    B -->|Unauthenticated| X1[401 Unauthorized]
-    B --> C[Role Middleware]
+    C -->|Invalid Token| D[Return 401]
+    C -->|Valid Token| E[Check User Role]
 
-    C -->|Not ADMIN| X2[403 Forbidden]
-    C --> D[Validate Request]
+    E -->|Not ADMIN| F[Return 403]
+    E -->|ADMIN| G[Validate Input]
 
-    D -->|Invalid| X3[400 Validation Error]
-    D --> E[Room Controller]
+    G -->|Invalid| H[Return 400]
+    G -->|Valid| I[Find Facility]
 
-    E --> F[Room Service]
-    F --> G[Find Room by ID]
+    I -->|Not Found| J[Return 404 Room Not Found]
+    I -->|Found| K[Validate Location/Floor]
 
-    G -->|Not Found| X4[404 Room Not Found]
-    G --> H{Có locationId thay đổi?}
+    K -->|Location Not Found| L[Return 404]
+    K -->|Floor Not Found| M[Return 404]
+    K -->|Invalid Floor Location| N[Return 400]
+    K -->|Valid| O[Check Room Code]
 
-    H -->|Yes| I[Check Location]
-    I -->|Not Found| X5[404 Location Not Found]
-    I --> J{Có floorId?}
+    O -->|Duplicate Code| P[Return 409]
+    O -->|Unique| Q[Update Facility]
 
-    H -->|No| J
+    Q -->|Conflict| R[Return 409]
+    Q -->|Unexpected Error| S[Return 500]
+    Q -->|Success| T[Return 200]
 
-    J -->|Yes| K[Check Floor]
-    K -->|Not Found| X6[404 Floor Not Found]
-    K --> L[Validate Floor belongs to Location]
-
-    L -->|Invalid| X7[400 Invalid Floor Location]
-    L --> M[Check Room Code]
-
-    J -->|No / null| M
-
-    M -->|Duplicate| X8[409 Conflict]
-    M --> N[Update Facility]
-
-    N --> O[(PostgreSQL)]
-    O --> P[Return Updated Room]
-    P --> Q[200 OK]
+    D --> U([End])
+    F --> U
+    H --> U
+    J --> U
+    L --> U
+    M --> U
+    N --> U
+    P --> U
+    R --> U
+    S --> U
+    T --> U
 ```
+
+---
 
 ### 6.2. Sequence Diagram
 
@@ -513,270 +578,76 @@ flowchart TD
 sequenceDiagram
     actor Admin
     participant Route
-    participant Auth as Auth Middleware
-    participant Role as Role Middleware
-    participant Validator
+    participant AuthMiddleware
+    participant RoleMiddleware
     participant Controller
     participant Service
     participant Repository
-    participant DB as PostgreSQL
+    participant Database
 
     Admin->>Route: PUT /api/v1/rooms/:id
+    Route->>AuthMiddleware: Verify access token
 
-    Route->>Auth: Verify JWT
-    Auth-->>Route: Authenticated user
+    alt Invalid or missing token
+        AuthMiddleware-->>Admin: 401 Unauthorized
+    else Valid token
+        AuthMiddleware->>RoleMiddleware: Check ADMIN role
 
-    Route->>Role: Check ADMIN role
-    Role-->>Route: Authorized
+        alt Not ADMIN
+            RoleMiddleware-->>Admin: 403 Forbidden
+        else ADMIN
+            RoleMiddleware->>Controller: Continue request
+            Controller->>Controller: Validate request
+            Controller->>Service: updateRoom(id, data)
 
-    Route->>Validator: Validate params + body
-    Validator-->>Route: Valid
+            Service->>Repository: findFacilityById(id)
+            Repository->>Database: SELECT Facility
 
-    Route->>Controller: updateRoom(req, res)
+            alt Facility not found
+                Database-->>Repository: Not found
+                Repository-->>Service: null
+                Service-->>Controller: ROOM_NOT_FOUND
+                Controller-->>Admin: 404 Not Found
 
-    Controller->>Service: updateRoom(id, data)
+            else Facility found
+                Service->>Repository: Validate Location/Floor
+                Repository->>Database: SELECT Location/Floor
 
-    Service->>Repository: findById(id)
-    Repository->>DB: SELECT facility
-    DB-->>Repository: Facility
+                alt Invalid reference
+                    Database-->>Repository: Reference not found
+                    Repository-->>Service: Error
+                    Service-->>Controller: 404/400 Error
+                    Controller-->>Admin: Error Response
 
-    alt Room not found
-        Repository-->>Service: null
-        Service-->>Controller: ROOM_NOT_FOUND
-        Controller-->>Admin: 404 Not Found
-    else Room exists
+                else References valid
+                    Service->>Repository: Check Room Code
+                    Repository->>Database: Find duplicate code
 
-        alt locationId provided
-            Service->>Repository: findLocationById(locationId)
-            Repository->>DB: SELECT location
-            DB-->>Repository: Location
-        end
+                    alt Duplicate code
+                        Database-->>Repository: Existing Facility
+                        Repository-->>Service: Duplicate
+                        Service-->>Controller: ROOM_CODE_ALREADY_EXISTS
+                        Controller-->>Admin: 409 Conflict
 
-        alt floorId provided
-            Service->>Repository: findFloorById(floorId)
-            Repository->>DB: SELECT floor
-            DB-->>Repository: Floor
-            Service->>Service: Validate floor belongs to location
-        end
+                    else Code available
+                        Service->>Repository: updateFacility(id, data)
+                        Repository->>Database: UPDATE facilities
 
-        alt code changed
-            Service->>Repository: findByCode(code)
-            Repository->>DB: SELECT facility by code
-            DB-->>Repository: Existing facility / null
-        end
+                        alt Update conflict
+                            Database-->>Repository: Constraint error
+                            Repository-->>Service: Update conflict
+                            Service-->>Controller: ROOM_UPDATE_CONFLICT
+                            Controller-->>Admin: 409 Conflict
 
-        alt Duplicate code
-            Service-->>Controller: ROOM_CODE_ALREADY_EXISTS
-            Controller-->>Admin: 409 Conflict
-        else Valid update
-            Service->>Repository: updateFacility(id, data)
-            Repository->>DB: UPDATE facility
-            DB-->>Repository: Updated facility
-            Repository-->>Service: Updated facility
-            Service-->>Controller: Updated facility
-            Controller-->>Admin: 200 OK
+                        else Update successful
+                            Database-->>Repository: Updated Facility
+                            Repository-->>Service: Updated Facility
+                            Service-->>Controller: Updated Facility
+                            Controller-->>Admin: 200 OK
+                        end
+                    end
+                end
+            end
         end
     end
 ```
-
-## 7. Design Notes
-
-### 7.1. Resource Mapping
-
-API resource:
-
-```text
-Room
-```
-
-Database entity:
-
-```text
-facilities
-```
-
-Không có bảng `rooms`.
-
----
-
-### 7.2. Editable Fields
-
-Các field được phép cập nhật:
-
-```text
-locationId
-floorId
-code
-name
-type
-capacity
-bookingType
-status
-description
-```
-
-Không cho phép client cập nhật:
-
-```text
-id
-createdAt
-updatedAt
-```
-
-`updatedAt` được hệ thống cập nhật khi update thành công.
-
----
-
-### 7.3. Location và Floor Consistency
-
-Khi thay đổi `locationId`, cần xác định cách xử lý `floorId`.
-
-Ví dụ room hiện tại:
-
-```text
-locationId = A
-floorId    = A-F1
-```
-
-Client thay đổi:
-
-```text
-locationId = B
-```
-
-nhưng vẫn giữ:
-
-```text
-floorId = A-F1
-```
-
-Trường hợp này phải bị từ chối vì floor không thuộc location mới.
-
-**Recommendation:** nếu `locationId` thay đổi và `floorId` không được gửi trong request, service nên yêu cầu client xác định lại `floorId` hoặc tự đặt `floorId = null` tùy business rule.
-
-**Status:** TBD.
-
----
-
-### 7.4. Equipment
-
-API không cập nhật:
-
-```text
-facility_equipments
-```
-
-Nếu room có equipment:
-
-```text
-facilities
-    │
-    └── facility_equipments
-              │
-              └── equipments
-```
-
-việc quản lý quan hệ này nên được xử lý riêng.
-
-**Status:** Proposed.
-
----
-
-### 7.5. Booking Impact
-
-Thay đổi room có thể ảnh hưởng đến booking hiện tại, đặc biệt khi:
-
-```text
-status = MAINTENANCE
-```
-
-hoặc:
-
-```text
-status = INACTIVE
-```
-
-API hiện tại không tự động:
-
-* Hủy booking.
-* Reject booking.
-* Gửi notification.
-* Thay đổi booking status.
-
-Business rule cho trường hợp này cần được xác định ở API booking/schedule.
-
-**Status:** TBD.
-
----
-
-### 7.6. Transaction
-
-Nếu chỉ update một record trong `facilities`, transaction không bắt buộc.
-
-Nếu trong tương lai update đồng thời:
-
-```text
-facilities
-+
-facility_equipments
-+
-notifications
-```
-
-thì cần sử dụng transaction để đảm bảo atomicity.
-
-**Status:** Proposed.
-
----
-
-### 7.7. Concurrency
-
-`facilities.code` có unique constraint.
-
-Do đó, kiểm tra duplicate trước khi update không đủ để đảm bảo tuyệt đối trong trường hợp hai request đồng thời sử dụng cùng một code.
-
-Database vẫn là consistency boundary.
-
-Nếu database phát sinh unique constraint violation, service cần chuyển lỗi thành:
-
-```text
-ROOM_CODE_ALREADY_EXISTS
-```
-
-**Status:** Proposed.
-
----
-
-### 7.8. Implementation Mapping
-
-API dự kiến được triển khai theo kiến trúc:
-
-```text
-PUT /api/v1/rooms/:id
-        ↓
-room.route.js
-        ↓
-auth middleware
-        ↓
-role middleware (ADMIN)
-        ↓
-room validator
-        ↓
-room.controller.js
-        ↓
-room.service.js
-        ↓
-room.repository.js
-        ↓
-Prisma
-        ↓
-PostgreSQL
-```
-
-Business logic thuộc `room.service.js`.
-
-Database access thuộc `room.repository.js`.
-
-HTTP response thuộc `room.controller.js`.
-
-Route chỉ chịu trách nhiệm khai báo endpoint và middleware.
