@@ -1,0 +1,24 @@
+info:
+  name: get-schedule-available
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:5001/api/v1/schedule/available?startAt=2026-09-20T08:00:00Z&endAt=2026-09-20T10:00:00Z
+  params:
+    - name: startAt
+      value: 2026-09-20T08:00:00Z
+      type: query
+    - name: endAt
+      value: 2026-09-20T10:00:00Z
+      type: query
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6ImFyZnB0M2NmNjEiLCJpYXQiOjE3ODk4NTc2OTgsImV4cCI6MTc4OTg1ODU5OH0.N6Kf9Yv5uW2y1CiqX_MV8xkXEchGK_-peTiBU9YpWEE
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
