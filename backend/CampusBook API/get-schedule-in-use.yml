@@ -1,0 +1,17 @@
+info:
+  name: get-schedule-in-use
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:5001/api/v1/schedule/in-use
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6IjI4NHlrejc5Ynh3aSIsImlhdCI6MTc4OTg1OTAzMSwiZXhwIjoxNzg5ODU5OTMxfQ.hesUA24aWPI1GN9_WNeLh-Gftsn9jiprrR35e158YN4
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

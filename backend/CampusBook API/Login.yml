@@ -5,13 +5,13 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/auth/login"
+  url: http://localhost:5001/api/v1/auth/login
   body:
     type: json
     data: |-
       {
-        "email": "an.nguyen@test.com",
-        "password": "Password123"
+        "email": "admin@test.com",
+        "password": "Admin_123"
       }
   auth: inherit
 
