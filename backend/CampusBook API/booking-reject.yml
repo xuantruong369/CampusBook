@@ -1,0 +1,27 @@
+info:
+  name: booking-reject
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/bookings/:id/reject"
+  params:
+    - name: id
+      value: 02249a7b-4817-4246-9922-9d63864da27c
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "reason": "Phòng đang được bảo trì."
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODk3ODkxMzgsImV4cCI6MTc4OTc5MDAzOH0.fKmQahC9twlmUVJYuK_rVjwTsnL0JIM7re1UigatVrA
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
