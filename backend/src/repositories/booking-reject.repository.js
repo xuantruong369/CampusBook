@@ -8,16 +8,22 @@ export const findBookingForRejection = (id, db = prisma) =>
   });
 
 // Điều kiện status được kiểm tra tại database, không chỉ ở service.
-export const rejectPendingBooking = (id, reason, db = prisma) =>
+export const rejectPendingBooking = (
+  id,
+  reason,
+  db = prisma
+) =>
   db.booking.updateMany({
-    where: { id, status: BookingStatus.PENDING },
+    where: {
+      id,
+      status: BookingStatus.PENDING,
+    },
     data: {
       status: BookingStatus.REJECTED,
       rejectionReason: reason,
       updatedAt: new Date(),
     },
   });
-
 export const createRejectionNotification = (booking, reason, db = prisma) =>
   db.notification.create({
     data: {
