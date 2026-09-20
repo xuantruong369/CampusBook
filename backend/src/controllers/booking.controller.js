@@ -2,16 +2,14 @@ import * as bookingService from "../services/booking.service.js";
 
 export const createBooking = async (req, res, next) => {
   try {
-    const userId = req.user.id;
-
     const booking = await bookingService.createBooking({
-      userId,
+      userId: req.user.id,
       ...req.body,
     });
 
     return res.status(201).json({
       success: true,
-      message: "Booking created successfully",
+      message: "Booking request created successfully",
       data: booking,
     });
   } catch (error) {
@@ -21,9 +19,7 @@ export const createBooking = async (req, res, next) => {
 
 export const getMyBookings = async (req, res, next) => {
   try {
-    const userId = req.user.id;
-
-    const bookings = await bookingService.getMyBookings(userId);
+    const bookings = await bookingService.getMyBookings(req.user.id);
 
     return res.status(200).json({
       success: true,
@@ -35,25 +31,23 @@ export const getMyBookings = async (req, res, next) => {
   }
 };
 
-export const getAllBookings = async (req, res, next) => {
+export const getBookingList = async (req, res, next) => {
   try {
-    const bookings = await bookingService.getAllBookings();
+    const result = await bookingService.getBookingList(req.query);
 
     return res.status(200).json({
       success: true,
       message: "Booking list retrieved successfully",
-      data: bookings,
+      data: result,
     });
   } catch (error) {
     next(error);
   }
 };
 
-export const getBookingById = async (req, res, next) => {
+export const getBookingDetail = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    const booking = await bookingService.getBookingById(id);
+    const booking = await bookingService.getBookingDetail(req.params.id);
 
     return res.status(200).json({
       success: true,
@@ -67,10 +61,8 @@ export const getBookingById = async (req, res, next) => {
 
 export const approveBooking = async (req, res, next) => {
   try {
-    const { id } = req.params;
-
     const booking = await bookingService.approveBooking(
-      id,
+      req.params.id,
       req.user.id,
     );
 

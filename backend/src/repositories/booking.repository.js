@@ -1,11 +1,8 @@
 import prisma from "../config/database.js";
-import { NotificationType, UserRole } from "@prisma/client";
 
 export const findFacilityById = (facilityId) => {
   return prisma.facility.findUnique({
-    where: {
-      id: facilityId,
-    },
+    where: { id: facilityId },
   });
 };
 
@@ -17,12 +14,15 @@ export const findOverlappingBooking = ({
   return prisma.booking.findFirst({
     where: {
       facilityId,
+
       status: {
         in: ["PENDING", "CONFIRMED"],
       },
+
       startAt: {
         lt: endAt,
       },
+
       endAt: {
         gt: startAt,
       },
@@ -30,57 +30,27 @@ export const findOverlappingBooking = ({
   });
 };
 
-export const createBookingWithNotification = async (data) => {
-  return await prisma.$transaction(async (tx) => {
-    // 1. Tạo booking
-    const booking = await tx.booking.create({
-      data,
-    });
+export const createBooking = (data, db = prisma) => {
+  return db.booking.create({
+    data,
+  });
+};
 
-    // 2. Lấy danh sách Admin
-    const admins = await tx.user.findMany({
-      where: {
-        role: UserRole.ADMIN,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    // 3. Tạo notification cho từng Admin
-    if (admins.length > 0) {
-      await tx.notification.createMany({
-        data: admins.map((admin) => ({
-          userId: admin.id,
-          type: NotificationType.ACCOUNT_REQUESTED,
-          title: "New booking request",
-          message: "A new booking request is waiting for approval.",
-          referenceId: booking.id,
-        })),
-      });
-    }
-
-    return booking;
+export const createNotification = (data, db = prisma) => {
+  return db.notification.create({
+    data,
   });
 };
 
 export const findBookingsByUserId = (userId) => {
   return prisma.booking.findMany({
-    where: {
-      userId,
-    },
+    where: { userId },
     include: {
       facility: {
         select: {
           id: true,
           code: true,
           name: true,
-          type: true,
-          location: {
-            select: {
-              name: true,
-            },
-          },
         },
       },
     },
@@ -90,42 +60,51 @@ export const findBookingsByUserId = (userId) => {
   });
 };
 
-export const findAllBookings = () => {
-  return prisma.booking.findMany({
-    include: {
-      user: {
-        select: {
-          id: true,
-          employeeCode: true,
-          fullName: true,
-          email: true,
-        },
+export const findAllBookings = async ({
+  status,
+  skip,
+  limit,
+}) => {
+  const where = status ? { status } : {};
+
+  const [items, totalItems] = await Promise.all([
+    prisma.booking.findMany({
+      where,
+      skip,
+      take: limit,
+      orderBy: {
+        createdAt: "desc",
       },
-      facility: {
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          type: true,
-          location: {
-            select: {
-              name: true,
-            },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+          },
+        },
+        facility: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
           },
         },
       },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+    }),
+
+    prisma.booking.count({ where }),
+  ]);
+
+  return { items, totalItems };
 };
 
-export const findBookingById = (bookingId) => {
+export const findBookingDetailById = (bookingId) => {
   return prisma.booking.findUnique({
     where: {
       id: bookingId,
     },
+
     include: {
       user: {
         select: {
@@ -136,32 +115,24 @@ export const findBookingById = (bookingId) => {
           department: true,
         },
       },
+
       facility: {
         select: {
           id: true,
           code: true,
           name: true,
-          type: true,
           capacity: true,
-          location: {
-            select: {
-              name: true,
-            },
-          },
-          floor: {
-            select: {
-              floorNumber: true,
-            },
-          },
+          type: true,
         },
       },
-      approver: {
-        select: {
-          id: true,
-          fullName: true,
-          employeeCode: true,
-        },
-      },
+    },
+  });
+};
+
+export const findBookingById = (bookingId) => {
+  return prisma.booking.findUnique({
+    where: {
+      id: bookingId,
     },
   });
 };
@@ -172,17 +143,19 @@ export const updateBookingApproval = (
   db = prisma,
 ) => {
   return db.booking.update({
-    where: { id: bookingId },
+    where: {
+      id: bookingId,
+    },
     data: {
       status: "CONFIRMED",
       approvedBy,
       approvedAt: new Date(),
     },
-  });
-};
-
-export const createNotification = (data, db = prisma) => {
-  return db.notification.create({
-    data,
+    select: {
+      id: true,
+      status: true,
+      approvedBy: true,
+      approvedAt: true,
+    },
   });
 };

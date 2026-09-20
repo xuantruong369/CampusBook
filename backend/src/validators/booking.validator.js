@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BookingStatus } from "@prisma/client";
 
 export const createBookingSchema = z
   .object({
@@ -10,35 +11,30 @@ export const createBookingSchema = z
 
     purpose: z.string().trim().min(1).max(255),
   })
-  .superRefine((data, ctx) => {
+  .refine((data) => data.endAt > data.startAt, {
+    path: ["endAt"],
+    message: "End time must be after start time",
+  })
+  .refine((data) => {
     const now = new Date();
-    const maxDate = new Date(now);
-    maxDate.setDate(maxDate.getDate() + 30);
+    const maxDate = new Date();
+    maxDate.setDate(now.getDate() + 30);
 
-    // endAt phải lớn hơn startAt
-    if (data.endAt <= data.startAt) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endAt"],
-        message: "End time must be after start time",
-      });
-    }
-
-    // Không được đặt trong quá khứ
-    if (data.startAt < now) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["startAt"],
-        message: "Start time must be in the future",
-      });
-    }
-
-    // Chỉ được đặt trong vòng 30 ngày
-    if (data.startAt > maxDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["startAt"],
-        message: "Booking is limited to within 30 days",
-      });
-    }
+    return data.startAt >= now && data.startAt <= maxDate;
+  }, {
+    path: ["startAt"],
+    message: "Start time must be within 30 days",
   });
+
+
+export const bookingListQuerySchema = z.object({
+  status: z.enum(BookingStatus).optional(),
+
+  page: z.coerce.number().int().min(1).default(1),
+
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export const bookingDetailParamSchema = z.object({
+  id: z.uuid(),
+});

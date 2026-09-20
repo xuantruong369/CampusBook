@@ -1,7 +1,14 @@
-import { BookingStatus, FacilityStatus, NotificationType } from "@prisma/client";
-import ApiError from "../errors/ApiError.js";
-import * as bookingRepo from "../repositories/booking.repository.js";
 import prisma from "../config/database.js";
+import ApiError from "../errors/ApiError.js";
+
+import {
+  BookingStatus,
+  FacilityStatus,
+  NotificationType,
+} from "@prisma/client";
+
+import * as bookingRepo from "../repositories/booking.repository.js";
+import { assignAdminId } from "../utils/assignAdminId.js";
 
 export const createBooking = async ({
   userId,
@@ -10,55 +17,83 @@ export const createBooking = async ({
   endAt,
   purpose,
 }) => {
-  const startDate = new Date(startAt);
-  const endDate = new Date(endAt);
-
-  // Kiểm tra Facility tồn tại
+  // BR-002
   const facility = await bookingRepo.findFacilityById(facilityId);
 
   if (!facility) {
     throw new ApiError(404, "Facility not found");
   }
 
-  // Chỉ được đặt Facility đang ACTIVE
+  // BR-003
   if (facility.status !== FacilityStatus.ACTIVE) {
-    throw new ApiError(400, "Facility is not available for booking");
+    throw new ApiError(
+      400,
+      "Facility is not available for booking",
+    );
   }
 
-  // Kiểm tra trùng lịch
-  const overlappingBooking = await bookingRepo.findOverlappingBooking({
+  // BR-004
+  const conflict = await bookingRepo.findOverlappingBooking({
     facilityId,
-    startAt: startDate,
-    endAt: endDate,
+    startAt,
+    endAt,
   });
 
-  if (overlappingBooking) {
-    throw new ApiError(409, "Facility is already booked for this time");
+  if (conflict) {
+    throw new ApiError(
+      409,
+      "Facility is already booked for the selected time",
+    );
   }
 
-  // Transaction: tạo Booking + Notification
-  const booking = await bookingRepo.createBookingWithNotification({
-  userId,
-  facilityId,
-  startAt: startDate,
-  endAt: endDate,
-  purpose,
-  status: BookingStatus.PENDING,
-});
+ return prisma.$transaction(async (tx) => {
+  const booking = await bookingRepo.createBooking(
+    {
+      userId,
+      facilityId,
+      startAt,
+      endAt,
+      purpose,
+      status: BookingStatus.PENDING,
+    },
+    tx,
+  );
 
   return booking;
+});
 };
 
 export const getMyBookings = async (userId) => {
   return await bookingRepo.findBookingsByUserId(userId);
 };
 
-export const getAllBookings = async () => {
-  return await bookingRepo.findAllBookings();
+export const getBookingList = async ({
+  status,
+  page,
+  limit,
+}) => {
+  const skip = (page - 1) * limit;
+
+  const { items, totalItems } =
+    await bookingRepo.findAllBookings({
+      status,
+      skip,
+      limit,
+    });
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / limit),
+    },
+  };
 };
 
-export const getBookingById = async (bookingId) => {
-  const booking = await bookingRepo.findBookingById(bookingId);
+export const getBookingDetail = async (bookingId) => {
+  const booking = await bookingRepo.findBookingDetailById(bookingId);
 
   if (!booking) {
     throw new ApiError(404, "Booking not found");
@@ -75,7 +110,10 @@ export const approveBooking = async (bookingId, approverId) => {
   }
 
   if (booking.status !== BookingStatus.PENDING) {
-    throw new ApiError(400, "Only pending bookings can be approved");
+    throw new ApiError(
+      409,
+      "Only pending bookings can be approved",
+    );
   }
 
   return prisma.$transaction(async (tx) => {
@@ -86,15 +124,15 @@ export const approveBooking = async (bookingId, approverId) => {
     );
 
     await bookingRepo.createNotification(
-  {
-    userId: booking.userId,
-    type: NotificationType.BOOKING_APPROVED,
-    title: "Yêu cầu đặt phòng đã được duyệt",
-    message: "Yêu cầu đặt phòng của bạn đã được chấp nhận.",
-    referenceId: booking.id,
-  },
-  tx,
-);
+      {
+        userId: booking.userId,
+        type: NotificationType.BOOKING_APPROVED,
+        title: "Yêu cầu đặt phòng đã được duyệt",
+        message: "Yêu cầu đặt phòng của bạn đã được chấp nhận.",
+        referenceId: booking.id,
+      },
+      tx,
+    );
 
     return approvedBooking;
   });
