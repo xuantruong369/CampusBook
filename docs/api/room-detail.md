@@ -23,24 +23,24 @@ Cho phép giảng viên hoặc quản trị viên xem thông tin chi tiết củ
 
 API cung cấp các thông tin của phòng được lưu trong bảng `facilities`, bao gồm:
 
-* Mã phòng.
-* Tên phòng.
-* Loại phòng.
-* Sức chứa.
-* Hình thức đăng ký.
-* Trạng thái.
-* Mô tả.
-* Địa điểm chứa phòng.
-* Tầng của phòng nếu có.
-* Danh sách thiết bị được trang bị cho phòng.
+- Mã phòng.
+- Tên phòng.
+- Loại phòng.
+- Sức chứa.
+- Hình thức đăng ký.
+- Trạng thái.
+- Mô tả.
+- Địa điểm chứa phòng.
+- Tầng của phòng nếu có.
+- Danh sách thiết bị được trang bị cho phòng.
 
 API sử dụng dữ liệu từ các entity liên quan:
 
-* `facilities`
-* `locations`
-* `floors`
-* `facility_equipments`
-* `equipments`
+- `facilities`
+- `locations`
+- `floors`
+- `facility_equipments`
+- `equipments`
 
 API không tạo, cập nhật hoặc xóa dữ liệu.
 
@@ -98,10 +98,6 @@ GET /api/v1/rooms/{id}
 | Requirement   | Required | Value                   | Description                              |
 | ------------- | -------- | ----------------------- | ---------------------------------------- |
 | Authorization | Yes      | `Bearer <access_token>` | Access Token của người dùng đã đăng nhập |
-| Bearer Token  | Yes      | `<access_token>`        | Token dùng để xác thực request           |
-| Cookie        | No       | None                    | API không yêu cầu Refresh Token Cookie   |
-| Content-Type  | No       | None                    | Request không có Body                    |
-| Other Headers | No       | None                    | Không yêu cầu header bổ sung             |
 
 ---
 
@@ -225,18 +221,16 @@ None.
 
 **When:**
 
-* `id` bị bỏ trống.
-* `id` không đúng kiểu dữ liệu yêu cầu.
-* `id` không phải UUID hợp lệ.
+- `id` bị bỏ trống.
+- `id` không đúng kiểu dữ liệu yêu cầu.
+- `id` không phải UUID hợp lệ.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "code": "VALIDATION_ERROR",
-  "message": "Validation failed",
-  "errors": {}
+  "message": "Validation failed"
 }
 ```
 
@@ -248,18 +242,17 @@ None.
 
 **When:**
 
-* Không có `Authorization` header.
-* `Authorization` không bắt đầu bằng `Bearer`.
-* Bearer Token bị thiếu hoặc rỗng.
-* Access Token không hợp lệ hoặc đã hết hạn.
-* User được xác thực không còn tồn tại.
+- Không có `Authorization` header.
+- `Authorization` không bắt đầu bằng `Bearer`.
+- Bearer Token bị thiếu hoặc rỗng.
+- Access Token không hợp lệ hoặc đã hết hạn.
+- User được xác thực không còn tồn tại.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "code": "UNAUTHORIZED",
   "message": "Authentication token is required"
 }
 ```
@@ -269,87 +262,63 @@ None.
 ```json
 {
   "success": false,
-  "code": "UNAUTHORIZED",
   "message": "Invalid or expired access token"
 }
 ```
 
 ---
 
-### 5.3. Forbidden
+### 5.3. Account Inactive
 
 **Status Code:** `403 Forbidden`
 
 **When:**
 
-* User đã đăng nhập nhưng role không phải `LECTURER` hoặc `ADMIN`.
+- User đã xác thực nhưng có `status = INACTIVE`.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "code": "FORBIDDEN",
-  "message": "You do not have permission to access this resource"
-}
-```
-
----
-
-### 5.4. Account Inactive
-
-**Status Code:** `403 Forbidden`
-
-**When:**
-
-* User đã xác thực nhưng có `status = INACTIVE`.
-
-**Response:**
-
-```json
-{
-  "success": false,
-  "code": "ACCOUNT_INACTIVE",
   "message": "User account is inactive"
 }
 ```
 
 ---
 
-### 5.5. Room Not Found
+### 5.4. Room Not Found
 
 **Status Code:** `404 Not Found`
 
 **When:**
 
-* Không tồn tại facility với `id` được truyền trong URL.
+- Không tồn tại facility với `id` được truyền trong URL.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "code": "ROOM_NOT_FOUND",
   "message": "Room not found"
 }
 ```
 
 ---
 
-### 5.6. Internal Server Error
+### 5.5. Internal Server Error
 
 **Status Code:** `500 Internal Server Error`
 
 **When:**
 
-* Xảy ra lỗi không mong muốn trong quá trình truy vấn database hoặc xử lý request.
+- Xảy ra lỗi không mong muốn trong quá trình truy vấn database hoặc xử lý request.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "code": "INTERNAL_SERVER_ERROR",
   "message": "Internal server error"
 }
 ```
@@ -364,43 +333,42 @@ Không trả raw Prisma error, SQL error hoặc thông tin database nội bộ c
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Client gửi GET /api/v1/rooms/{id}]
+    A([Bắt đầu]) --> B[Chọn phòng cần xem chi tiết]
+    B --> C[Gửi yêu cầu xem thông tin phòng]
+    C --> D[Kiểm tra Access Token]
 
-    B --> C[Authentication Middleware]
+    D --> E{Access Token hợp lệ?}
 
-    C -->|Token không hợp lệ| D[Return 401 Unauthorized]
-    C -->|Token hợp lệ| E[Kiểm tra User]
+    E -->|Không| F[Thông báo 401 Unauthorized]
+    F --> Z([Kết thúc])
 
-    E -->|User không tồn tại| D
-    E -->|User tồn tại| F{User status = ACTIVE?}
+    E -->|Có| G[Kiểm tra ID phòng]
 
-    F -->|Không| G[Return 403 Account inactive]
-    F -->|Có| H[Authorization]
+    G --> H{ID có phải UUID hợp lệ?}
 
-    H -->|Không phải LECTURER / ADMIN| I[Return 403 Forbidden]
-    H -->|Được phép| J[Validate Path Parameter]
+    H -->|Không| I[Thông báo 400 Bad Request]
+    I --> Z
 
-    J -->|Invalid UUID| K[Return 400 Bad Request]
-    J -->|Valid| L[Tìm facility theo id]
+    H -->|Có| J[Tìm phòng theo ID]
 
-    L -->|Không tồn tại| M[Return 404 Room Not Found]
-    L -->|Tồn tại| N[Lấy thông tin Location]
+    J --> K{Phòng tồn tại?}
 
-    N --> O[Lấy thông tin Floor nếu có]
+    K -->|Không| L[Thông báo 404 Room Not Found]
+    L --> Z
 
-    O --> P[Lấy danh sách Equipment]
+    K -->|Có| M[Lấy thông tin phòng]
+    M --> N[Lấy thông tin địa điểm]
 
-    P --> Q[Build Room Detail Response]
+    N --> O{Phòng có tầng?}
 
-    Q --> R[Return 200 OK]
+    O -->|Có| P[Lấy thông tin tầng]
+    O -->|Không| Q[Không có thông tin tầng]
 
-    R --> S([End])
+    P --> R[Lấy danh sách thiết bị]
+    Q --> R
 
-    D --> S
-    G --> S
-    I --> S
-    K --> S
-    M --> S
+    R --> S[Hiển thị thông tin chi tiết phòng]
+    S --> Z([Kết thúc])
 ```
 
 ---
@@ -412,87 +380,58 @@ sequenceDiagram
     actor User
     participant Client
     participant Route as Room Route
-    participant Auth as Auth Middleware
-    participant Role as Role Middleware
-    participant Validator as Room Validator
+    participant Auth as ProtectedRoute
+    participant Validator as Auth Middleware
     participant Controller as Room Controller
     participant Service as Room Service
     participant Repository as Room Repository
     participant DB as Prisma / PostgreSQL
 
     User->>Client: Chọn phòng cần xem chi tiết
-
     Client->>Route: GET /api/v1/rooms/{id}
-
-    Route->>Auth: Verify Access Token
+    Route->>Auth: Kiểm tra Access Token
 
     alt Authentication thất bại
         Auth-->>Client: 401 Unauthorized
         Client-->>User: Hiển thị lỗi authentication
-
     else Authentication thành công
-        Auth->>Role: Kiểm tra role
+        Auth->>Validator: Validate req.params.id
 
-        alt Role không hợp lệ
-            Role-->>Client: 403 Forbidden
-            Client-->>User: Không có quyền truy cập
+        alt Validation thất bại
+            Validator-->>Client: 400 Bad Request
+            Client-->>User: Hiển thị lỗi validation
+        else Validation thành công
+            Validator->>Controller: next()
+            Controller->>Service: getRoomDetail(id)
+            Service->>Repository: findRoomDetailById(id)
+            Repository->>DB: Query facility by id
+            DB-->>Repository: Facility / null
 
-        else LECTURER / ADMIN
-            Role->>Validator: Validate req.params.id
+            alt Facility không tồn tại
+                Repository-->>Service: null
+                Service-->>Controller: Room Not Found
+                Controller-->>Client: 404 Not Found
+                Client-->>User: Hiển thị Room not found
+            else Facility tồn tại
+                Repository->>DB: Query location
+                DB-->>Repository: Location
 
-            alt Validation thất bại
-                Validator-->>Client: 400 Bad Request
-                Client-->>User: Hiển thị lỗi validation
-
-            else Validation thành công
-                Validator->>Controller: next()
-
-                Controller->>Service: getRoomDetail(id)
-
-                Service->>Repository: findRoomDetailById(id)
-
-                Repository->>DB: Query facility by id
-                DB-->>Repository: Facility / null
-
-                alt Facility không tồn tại
-                    Repository-->>Service: null
-                    Service-->>Controller: Room Not Found
-                    Controller-->>Client: 404 Not Found
-
-                else Facility tồn tại
-                    Repository->>DB: Query location
-                    DB-->>Repository: Location
-
-                    Repository->>DB: Query floor nếu có
-                    DB-->>Repository: Floor / null
-
-                    Repository->>DB: Query facility equipments
-                    DB-->>Repository: Equipment list
-
-                    Repository-->>Service: Room detail
-
-                    Service->>Service: Build room detail result
-
-                    Service-->>Controller: Room detail
-
-                    Controller-->>Client: 200 OK + Room Detail
-                    Client-->>User: Hiển thị thông tin phòng
+                alt floorId khác null
+                    Repository->>DB: Query floor
+                    DB-->>Repository: Floor
+                else floorId là null
+                    Repository-->>Repository: Floor = null
                 end
+
+                Repository->>DB: Query facility_equipments + equipments
+                DB-->>Repository: Equipment list
+
+                Repository-->>Service: Room detail data
+                Service->>Service: Build room detail result
+                Service-->>Controller: Room detail
+                Controller-->>Client: 200 OK + Room Detail
+                Client-->>User: Hiển thị thông tin phòng
             end
         end
     end
 ```
-
-## Design Notes
-
-* API resource `/rooms/{id}` được ánh xạ tới entity `facilities`.
-* Không tồn tại bảng `rooms` trong Database Design nên không tạo model/table `rooms`.
-* `facilities.location_id` được sử dụng để lấy thông tin `locations`.
-* `facilities.floor_id` được sử dụng để lấy thông tin `floors` khi giá trị không `NULL`.
-* Quan hệ thiết bị được lấy thông qua `facility_equipments`, sau đó liên kết tới `equipments`.
-* `facility_equipments.quantity` được trả về cùng từng thiết bị để thể hiện số lượng thiết bị tại phòng.
-* API là read-only nên không cần Transaction.
-* API không tạo Side Effect.
-* Không có yêu cầu concurrency đặc biệt vì API chỉ đọc dữ liệu.
-* `404 Not Found` áp dụng cho facility không tồn tại; không coi đây là lỗi validation vì UUID hợp lệ vẫn có thể không tồn tại trong database.
-* Không trả `password_hash`, session, token hoặc bất kỳ dữ liệu bảo mật nào.
