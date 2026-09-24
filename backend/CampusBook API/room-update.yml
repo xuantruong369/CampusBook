@@ -5,15 +5,21 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:5001/api/v1/rooms/03f013e5-b1fb-401f-a9e8-6b1950da3d03
+  url: "{{baseUrl}}/rooms/:id"
+  params:
+    - name: id
+      value: 1bae5b9f-a20b-4fda-a649-b2bf98f66430
+      type: path
   body:
     type: json
     data: |-
       {
-        "name": "Phòng học A302 - Updated",
-        "capacity": 70
+        "capacity": 50, 
+        "status": "INACTIVE"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTAyNjE5OTYsImV4cCI6MTc5MDI2Mjg5Nn0.lYhJprJiVqJL3ZfTS2QA03lAX0bQ0umbA4abwxrZsU4
 
 settings:
   encodeUrl: true
