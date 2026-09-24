@@ -5,21 +5,23 @@ info:
 
 http:
   method: POST
-  url: http://localhost:5001/api/v1/rooms
+  url: "{{baseUrl}}/rooms"
   body:
     type: json
     data: |-
       {
         "locationId": "b3f0c683-d093-4c4b-b821-03e47a3a2748",
         "floorId": "0b5bb014-c76e-4c16-8c1d-fd62b626941e",
-        "code": "A101",
+        "code": "A502",
         "name": "Phòng A101",
         "type": "CLASSROOM",
         "capacity": 40,
         "bookingType": "AUTO",
         "description": "Phòng học A101"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTAyNDMxMjgsImV4cCI6MTc5MDI0NDAyOH0.ycNKqEzuDIctm1q9Y3CBVwKyavTILWmtgvRFM-Ts8w4
 
 settings:
   encodeUrl: true

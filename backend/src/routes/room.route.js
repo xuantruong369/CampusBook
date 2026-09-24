@@ -16,7 +16,7 @@ import * as schema from "../validators/room.validator.js";
 
 const router = Router();
 
-// router.use(protectedRoute);
+router.use(protectedRoute);
 
 router.get("/", validate(schema.roomListSchema, "query"), getRoomList);
 

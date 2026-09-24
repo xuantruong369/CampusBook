@@ -23,12 +23,12 @@ Thông tin phòng được lưu trong bảng `facilities` thông qua model `Faci
 
 Sau khi tạo phòng thành công, hệ thống:
 
-* Tạo một bản ghi mới trong bảng `facilities`.
-* Tự động tạo `id` cho phòng.
-* Gán `status = ACTIVE` nếu client không cung cấp trạng thái.
-* Gán `bookingType = AUTO` nếu client không cung cấp hình thức đặt phòng.
-* Liên kết phòng với `Location` thông qua `locationId`.
-* Liên kết phòng với `Floor` thông qua `floorId` nếu được cung cấp.
+- Tạo một bản ghi mới trong bảng `facilities`.
+- Tự động tạo `id` cho phòng.
+- Gán `status = ACTIVE` nếu client không cung cấp trạng thái.
+- Gán `bookingType = AUTO` nếu client không cung cấp hình thức đặt phòng.
+- Liên kết phòng với `Location` thông qua `locationId`.
+- Liên kết phòng với `Floor` thông qua `floorId` nếu được cung cấp.
 
 ## 3. Requirements
 
@@ -153,16 +153,16 @@ POST /api/v1/rooms
 }
 ```
 
-| Field         | Type           | Required | Description                |
-| ------------- | -------------- | -------- | -------------------------- |
-| `locationId`  | string         | Yes      | ID của Location chứa phòng |
-| `floorId`     | string | null  | No       | ID của Floor chứa phòng    |
-| `code`        | string         | Yes      | Mã phòng                   |
-| `name`        | string         | Yes      | Tên phòng                  |
-| `type`        | string         | Yes      | Loại phòng                 |
-| `capacity`    | integer | null | No       | Sức chứa của phòng         |
-| `bookingType` | string         | No       | Hình thức đặt phòng        |
-| `description` | string | null  | No       | Mô tả phòng                |
+| Field         | Type    | Required | Description                |
+| ------------- | ------- | -------- | -------------------------- | ----------------------- |
+| `locationId`  | string  | Yes      | ID của Location chứa phòng |
+| `floorId`     | string  | null     | No                         | ID của Floor chứa phòng |
+| `code`        | string  | Yes      | Mã phòng                   |
+| `name`        | string  | Yes      | Tên phòng                  |
+| `type`        | string  | Yes      | Loại phòng                 |
+| `capacity`    | integer | null     | No                         | Sức chứa của phòng      |
+| `bookingType` | string  | No       | Hình thức đặt phòng        |
+| `description` | string  | null     | No                         | Mô tả phòng             |
 
 > Client không gửi `id`, `status`, `createdAt` hoặc `updatedAt`. Các field này do hệ thống/database xử lý.
 
@@ -199,23 +199,23 @@ None.
 }
 ```
 
-| Field              | Type           | Description                            |
-| ------------------ | -------------- | -------------------------------------- |
-| `success`          | boolean        | Cho biết request được xử lý thành công |
-| `message`          | string         | Thông báo kết quả                      |
-| `data`             | object         | Thông tin phòng vừa tạo                |
-| `data.id`          | string         | ID của phòng                           |
-| `data.locationId`  | string         | ID của Location                        |
-| `data.floorId`     | string | null  | ID của Floor                           |
-| `data.code`        | string         | Mã phòng                               |
-| `data.name`        | string         | Tên phòng                              |
-| `data.type`        | string         | Loại phòng                             |
-| `data.capacity`    | integer | null | Sức chứa                               |
-| `data.bookingType` | string         | Hình thức đặt phòng                    |
-| `data.status`      | string         | Trạng thái phòng                       |
-| `data.description` | string | null  | Mô tả phòng                            |
-| `data.createdAt`   | string         | Thời điểm tạo                          |
-| `data.updatedAt`   | string         | Thời điểm cập nhật                     |
+| Field              | Type    | Description                            |
+| ------------------ | ------- | -------------------------------------- | ------------ |
+| `success`          | boolean | Cho biết request được xử lý thành công |
+| `message`          | string  | Thông báo kết quả                      |
+| `data`             | object  | Thông tin phòng vừa tạo                |
+| `data.id`          | string  | ID của phòng                           |
+| `data.locationId`  | string  | ID của Location                        |
+| `data.floorId`     | string  | null                                   | ID của Floor |
+| `data.code`        | string  | Mã phòng                               |
+| `data.name`        | string  | Tên phòng                              |
+| `data.type`        | string  | Loại phòng                             |
+| `data.capacity`    | integer | null                                   | Sức chứa     |
+| `data.bookingType` | string  | Hình thức đặt phòng                    |
+| `data.status`      | string  | Trạng thái phòng                       |
+| `data.description` | string  | null                                   | Mô tả phòng  |
+| `data.createdAt`   | string  | Thời điểm tạo                          |
+| `data.updatedAt`   | string  | Thời điểm cập nhật                     |
 
 ## 5. Error Responses
 
@@ -225,18 +225,18 @@ None.
 
 **When:**
 
-* `locationId` bị bỏ trống.
-* `locationId` không đúng định dạng UUID.
-* `floorId` không đúng định dạng UUID.
-* `code` bị bỏ trống.
-* `code` vượt quá 30 ký tự.
-* `name` bị bỏ trống.
-* `name` vượt quá 100 ký tự.
-* `type` không thuộc danh sách `FacilityType`.
-* `capacity` không phải số nguyên.
-* `capacity <= 0`.
-* `bookingType` không thuộc `AUTO`, `APPROVAL`.
-* Dữ liệu đầu vào không đúng kiểu dữ liệu.
+- `locationId` bị bỏ trống.
+- `locationId` không đúng định dạng UUID.
+- `floorId` không đúng định dạng UUID.
+- `code` bị bỏ trống.
+- `code` vượt quá 30 ký tự.
+- `name` bị bỏ trống.
+- `name` vượt quá 100 ký tự.
+- `type` không thuộc danh sách `FacilityType`.
+- `capacity` không phải số nguyên.
+- `capacity <= 0`.
+- `bookingType` không thuộc `AUTO`, `APPROVAL`.
+- Dữ liệu đầu vào không đúng kiểu dữ liệu.
 
 **Response:**
 
@@ -253,9 +253,9 @@ None.
 
 **When:**
 
-* Không gửi Access Token.
-* Access Token không đúng format.
-* Access Token không hợp lệ hoặc đã hết hạn.
+- Không gửi Access Token.
+- Access Token không đúng format.
+- Access Token không hợp lệ hoặc đã hết hạn.
 
 **Response:**
 
@@ -281,8 +281,8 @@ Hoặc:
 
 **When:**
 
-* Người dùng đã đăng nhập nhưng không có role `ADMIN`.
-* Lecturer cố gắng tạo phòng.
+- Người dùng đã đăng nhập nhưng không có role `ADMIN`.
+- Lecturer cố gắng tạo phòng.
 
 **Response:**
 
@@ -299,7 +299,7 @@ Hoặc:
 
 **When:**
 
-* User có `status = INACTIVE`.
+- User có `status = INACTIVE`.
 
 **Response:**
 
@@ -316,7 +316,7 @@ Hoặc:
 
 **When:**
 
-* `locationId` không tồn tại trong bảng `locations`.
+- `locationId` không tồn tại trong bảng `locations`.
 
 **Response:**
 
@@ -333,7 +333,7 @@ Hoặc:
 
 **When:**
 
-* `floorId` được cung cấp nhưng không tồn tại trong bảng `floors`.
+- `floorId` được cung cấp nhưng không tồn tại trong bảng `floors`.
 
 **Response:**
 
@@ -350,7 +350,7 @@ Hoặc:
 
 **When:**
 
-* `floorId` tồn tại nhưng Floor không thuộc `locationId` được gửi trong request.
+- `floorId` tồn tại nhưng Floor không thuộc `locationId` được gửi trong request.
 
 **Response:**
 
@@ -367,7 +367,7 @@ Hoặc:
 
 **When:**
 
-* `code` đã tồn tại trong bảng `facilities`.
+- `code` đã tồn tại trong bảng `facilities`.
 
 **Response:**
 
@@ -384,7 +384,7 @@ Hoặc:
 
 **When:**
 
-* Request vi phạm database constraint trong quá trình tạo phòng.
+- Request vi phạm database constraint trong quá trình tạo phòng.
 
 **Response:**
 
@@ -401,9 +401,9 @@ Hoặc:
 
 **When:**
 
-* Database xảy ra lỗi.
-* Không thể tạo phòng.
-* Hệ thống xảy ra exception không được xử lý.
+- Database xảy ra lỗi.
+- Không thể tạo phòng.
+- Hệ thống xảy ra exception không được xử lý.
 
 **Response:**
 
@@ -414,101 +414,9 @@ Hoặc:
 }
 ```
 
-## 6. Database
+## 6. Diagrams
 
-### 6.1. Create Facility
-
-Khi request hợp lệ và không vi phạm business rules, hệ thống tạo một bản ghi trong bảng `facilities`.
-
-```text
-facilities
-
-------------------------------------------------
-
-id             = UUID tự động tạo
-
-location_id    = locationId từ request
-
-floor_id       = floorId từ request hoặc NULL
-
-code           = A101
-
-name           = Phòng học A101
-
-type           = CLASSROOM
-
-capacity       = 50
-
-booking_type   = APPROVAL
-
-status         = ACTIVE
-
-description    = Phòng học tầng 1
-
-created_at     = CURRENT_TIMESTAMP
-
-updated_at     = CURRENT_TIMESTAMP
-```
-
-> `status` mặc định là `ACTIVE` theo Prisma schema.
-
-> `booking_type` mặc định là `AUTO` nếu client không cung cấp.
-
-### 6.2. Database Relationships
-
-Phòng được liên kết với:
-
-```text
-Location
-   |
-   | 1:N
-   |
-Facility
-   |
-   | N:1
-   |
-Floor
-```
-
-Trong đó:
-
-* `facilities.location_id` tham chiếu `locations.id`.
-* `facilities.floor_id` tham chiếu `floors.id`.
-* `floor_id` có thể `NULL`.
-
-## 7. Transaction
-
-API tạo phòng chỉ tạo một bản ghi chính trong `facilities`, do đó không bắt buộc phải sử dụng transaction cho riêng thao tác INSERT.
-
-Tuy nhiên, trước khi tạo phòng hệ thống cần kiểm tra:
-
-```text
-1. Kiểm tra Location tồn tại
-
-2. Nếu có floorId:
-   Kiểm tra Floor tồn tại
-
-3. Nếu có floorId:
-   Kiểm tra Floor thuộc Location
-
-4. Tạo Facility
-
-5. Trả về kết quả
-```
-
-Đối với `code`, không nên chỉ dựa vào việc kiểm tra trước khi insert để đảm bảo uniqueness trong trường hợp có nhiều request đồng thời.
-
-Database constraint:
-
-```text
-facilities.code UNIQUE
-```
-
-phải được sử dụng như lớp bảo vệ cuối cùng và lỗi duplicate cần được chuyển thành `409 Conflict`.
-
-## 8. Diagrams
-
-### 8.1. Activity Diagram
+### 6.1. Activity Diagram
 
 ```mermaid
 flowchart TD
@@ -565,7 +473,7 @@ flowchart TD
     U --> V
 ```
 
-### 8.2. Sequence Diagram
+### 6.2. Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -573,9 +481,9 @@ sequenceDiagram
     actor Admin
     participant Client
     participant Route as Room Route
-    participant Auth as Auth Middleware
+    participant Auth as ProtectedRoute
     participant Role as Role Middleware
-    participant Validator as Room Validator
+    participant Validator as Auth Middleware
     participant Controller as Room Controller
     participant Service as Room Service
     participant Repository as Room Repository
