@@ -41,10 +41,8 @@ export const findRooms = async (
     },
   });
 };
-export const countRooms = async (
-  { keyword, status },
-  db = prisma,
-) => {
+
+export const countRooms = async ({ keyword, status }, db = prisma) => {
   const where = {};
 
   if (keyword) {
@@ -72,6 +70,7 @@ export const countRooms = async (
     where,
   });
 };
+
 export const findRoomDetailById = async (id) => {
   return prisma.facility.findUnique({
     where: {
@@ -121,6 +120,7 @@ export const findRoomDetailById = async (id) => {
     },
   });
 };
+
 export const findLocationById = async (id) => {
   return prisma.location.findUnique({
     where: {
@@ -131,6 +131,7 @@ export const findLocationById = async (id) => {
     },
   });
 };
+
 export const findFloorById = async (id) => {
   return prisma.floor.findUnique({
     where: {
@@ -142,6 +143,7 @@ export const findFloorById = async (id) => {
     },
   });
 };
+
 export const createFacility = async (data) => {
   return prisma.facility.create({
     data: {
@@ -170,6 +172,7 @@ export const createFacility = async (data) => {
     },
   });
 };
+
 export const findRoomById = async (id, db = prisma) => {
   return db.facility.findUnique({
     where: {
@@ -191,11 +194,8 @@ export const findRoomById = async (id, db = prisma) => {
     },
   });
 };
-export const findRoomByCode = async (
-  code,
-  excludeId,
-  db = prisma,
-) => {
+
+export const findRoomByCode = async (code, excludeId, db = prisma) => {
   return db.facility.findFirst({
     where: {
       code,
@@ -208,11 +208,8 @@ export const findRoomByCode = async (
     },
   });
 };
-export const updateFacility = async (
-  id,
-  data,
-  db = prisma,
-) => {
+
+export const updateFacility = async (id, data, db = prisma) => {
   return db.facility.update({
     where: {
       id,
@@ -272,6 +269,7 @@ export const updateFacility = async (
     },
   });
 };
+
 export const deactivateFacility = async (id) => {
   return prisma.facility.update({
     where: { id },
@@ -286,6 +284,7 @@ export const deactivateFacility = async (id) => {
     },
   });
 };
+
 export const findFacilityById = async (id) => {
   return prisma.facility.findUnique({
     where: { id },

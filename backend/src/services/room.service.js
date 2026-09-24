@@ -13,12 +13,7 @@ import {
 } from "../repositories/room.repository.js";
 import ApiError from "../errors/ApiError.js";
 
-export const getRooms = async ({
-  page,
-  limit,
-  keyword,
-  status,
-}) => {
+export const getRooms = async ({ page, limit, keyword, status }) => {
   const skip = (page - 1) * limit;
 
   const [rooms, total] = await Promise.all([
@@ -47,6 +42,7 @@ export const getRooms = async ({
     },
   };
 };
+
 export const getRoomDetail = async (id) => {
   const room = await findRoomDetailById(id);
 
@@ -130,9 +126,7 @@ export const updateRoom = async (id, data) => {
   }
 
   const finalLocationId =
-    data.locationId !== undefined
-      ? data.locationId
-      : currentRoom.locationId;
+    data.locationId !== undefined ? data.locationId : currentRoom.locationId;
 
   if (data.locationId !== undefined) {
     const location = await findLocationById(data.locationId);
@@ -143,9 +137,7 @@ export const updateRoom = async (id, data) => {
   }
 
   const finalFloorId =
-    data.floorId !== undefined
-      ? data.floorId
-      : currentRoom.floorId;
+    data.floorId !== undefined ? data.floorId : currentRoom.floorId;
 
   if (finalFloorId !== null) {
     const floor = await findFloorById(finalFloorId);
@@ -165,16 +157,10 @@ export const updateRoom = async (id, data) => {
   if (data.code !== undefined) {
     const normalizedCode = data.code.trim();
 
-    const existingRoom = await findRoomByCode(
-      normalizedCode,
-      id,
-    );
+    const existingRoom = await findRoomByCode(normalizedCode, id);
 
     if (existingRoom) {
-      throw new ApiError(
-        409,
-        "Room code already exists",
-      );
+      throw new ApiError(409, "Room code already exists");
     }
   }
 
@@ -220,10 +206,7 @@ export const updateRoom = async (id, data) => {
     return await updateFacility(id, updateData);
   } catch (error) {
     if (error?.code === "P2002") {
-      throw new ApiError(
-        409,
-        "Room code already exists",
-      );
+      throw new ApiError(409, "Room code already exists");
     }
 
     if (error?.code === "P2025") {
@@ -234,7 +217,6 @@ export const updateRoom = async (id, data) => {
   }
 };
 export const deleteRoom = async (id) => {
-
   const existingRoom = await findFacilityById(id);
 
   if (!existingRoom) {
@@ -242,10 +224,7 @@ export const deleteRoom = async (id) => {
   }
 
   if (existingRoom.status === "INACTIVE") {
-    throw new ApiError(
-      409,
-      "Room is already inactive",
-    );
+    throw new ApiError(409, "Room is already inactive");
   }
 
   try {
