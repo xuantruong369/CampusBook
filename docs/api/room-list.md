@@ -1,6 +1,6 @@
 # Room List API
 
-*> Cho phép người dùng xem danh sách các phòng học/phòng làm việc trong hệ thống và tìm kiếm phòng theo các điều kiện phù hợp.*
+_> Cho phép người dùng xem danh sách các phòng học/phòng làm việc trong hệ thống và tìm kiếm phòng theo các điều kiện phù hợp._
 
 ## 1. Overview (Tổng quan)
 
@@ -62,25 +62,25 @@ Các điều kiện lọc nếu được cung cấp phải có đúng kiểu d�
 
 #### `status`
 
-| Rule        | Requirement              |
-| ----------- | ------------------------ |
-| Type        | `string`                 |
-| Required    | No                       |
-| Description | Trạng thái phòng cần lọc |
+| Rule           | Requirement                      |
+| -------------- | -------------------------------- |
+| Type           | `string`                         |
+| Required       | No                               |
+| Allowed values | Các giá trị của `FacilityStatus` |
+| Description    | Trạng thái phòng cần lọc         |
 
 ### 3.2. Business Rules
 
 | ID          | Rule                                                                                     |
 | ----------- | ---------------------------------------------------------------------------------------- |
 | BR-ROOM-001 | Người dùng phải đăng nhập để xem danh sách phòng                                         |
-| BR-ROOM-002 | API chỉ trả về các phòng mà người dùng có quyền xem                                      |
-| BR-ROOM-003 | Nếu không truyền điều kiện lọc, hệ thống trả về danh sách phòng theo phân trang mặc định |
-| BR-ROOM-004 | `page` phải lớn hơn hoặc bằng `1`                                                        |
-| BR-ROOM-005 | `limit` phải là số nguyên dương                                                          |
-| BR-ROOM-006 | `keyword` được sử dụng để tìm kiếm phòng phù hợp                                         |
-| BR-ROOM-007 | `status` được sử dụng để lọc phòng theo trạng thái                                       |
-| BR-ROOM-008 | Nếu không tìm thấy phòng phù hợp, API trả về danh sách rỗng thay vì lỗi                  |
-| BR-ROOM-009 | Danh sách phòng phải được lấy từ database                                                |
+| BR-ROOM-002 | Nếu không truyền điều kiện lọc, hệ thống trả về danh sách phòng theo phân trang mặc định |
+| BR-ROOM-003 | `page` phải lớn hơn hoặc bằng `1`                                                        |
+| BR-ROOM-004 | `limit` phải là số nguyên dương                                                          |
+| BR-ROOM-005 | `keyword` được sử dụng để tìm kiếm phòng phù hợp                                         |
+| BR-ROOM-006 | `status` được sử dụng để lọc phòng theo trạng thái                                       |
+| BR-ROOM-007 | Nếu không tìm thấy phòng phù hợp, API trả về danh sách rỗng thay vì lỗi                  |
+| BR-ROOM-008 | Danh sách phòng phải được lấy từ database                                                |
 
 ## 4. API Specification
 
@@ -172,7 +172,7 @@ hệ thống sử dụng giá trị mặc định cho phân trang.
 | `pagination.total`      | integer | Tổng số phòng phù hợp                  |
 | `pagination.totalPages` | integer | Tổng số trang                          |
 
-*> Nếu không có phòng nào phù hợp với điều kiện tìm kiếm, `data.rooms` được trả về dưới dạng mảng rỗng.*
+_> Nếu không có phòng nào phù hợp với điều kiện tìm kiếm, `data.rooms` được trả về dưới dạng mảng rỗng._
 
 Ví dụ:
 
@@ -200,12 +200,12 @@ Ví dụ:
 
 **When:**
 
-* `page` không phải số nguyên.
-* `page` nhỏ hơn `1`.
-* `limit` không phải số nguyên.
-* `limit` nhỏ hơn `1`.
-* Query parameter có kiểu dữ liệu không hợp lệ.
-* `keyword` vượt quá độ dài cho phép.
+- `page` không phải số nguyên.
+- `page` nhỏ hơn `1`.
+- `limit` không phải số nguyên.
+- `limit` nhỏ hơn `1`.
+- Query parameter có kiểu dữ liệu không hợp lệ.
+- `keyword` vượt quá độ dài cho phép.
 
 **Response:**
 
@@ -222,11 +222,11 @@ Ví dụ:
 
 **When:**
 
-* Không có `Authorization` header.
-* `Authorization` không sử dụng `Bearer`.
-* Bearer Token bị thiếu hoặc rỗng.
-* Access Token không hợp lệ hoặc đã hết hạn.
-* User được xác thực không còn tồn tại.
+- Không có `Authorization` header.
+- `Authorization` không sử dụng `Bearer`.
+- Bearer Token bị thiếu hoặc rỗng.
+- Access Token không hợp lệ hoặc đã hết hạn.
+- User được xác thực không còn tồn tại.
 
 **Response:**
 
@@ -252,9 +252,9 @@ Ví dụ:
 
 **When:**
 
-* Database xảy ra lỗi.
-* Không thể truy vấn danh sách phòng.
-* Hệ thống xảy ra exception không được xử lý.
+- Database xảy ra lỗi.
+- Không thể truy vấn danh sách phòng.
+- Hệ thống xảy ra exception không được xử lý.
 
 **Response:**
 
@@ -355,8 +355,8 @@ sequenceDiagram
     actor User
     participant Client
     participant Route as Room Route
-    participant Middleware as Auth Middleware
-    participant Validators as Room Validators
+    participant Middleware as ProtectedRoute Middleware
+    participant Validators as Auth Middelware
     participant Controller as Room Controller
     participant Service as Room Service
     participant DB as Prisma / PostgreSQL
