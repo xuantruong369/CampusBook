@@ -5,7 +5,20 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5001/api/v1/rooms
+  url: "{{baseUrl}}/rooms?page=1&limit=3&keyword=A101    &status=ACTIVE"
+  params:
+    - name: page
+      value: "1"
+      type: query
+    - name: limit
+      value: "3"
+      type: query
+    - name: keyword
+      value: "A101    "
+      type: query
+    - name: status
+      value: ACTIVE
+      type: query
   auth: inherit
 
 settings:
