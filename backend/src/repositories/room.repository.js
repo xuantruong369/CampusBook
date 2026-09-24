@@ -121,29 +121,6 @@ export const findRoomDetailById = async (id) => {
   });
 };
 
-export const findLocationById = async (id) => {
-  return prisma.location.findUnique({
-    where: {
-      id,
-    },
-    select: {
-      id: true,
-    },
-  });
-};
-
-export const findFloorById = async (id) => {
-  return prisma.floor.findUnique({
-    where: {
-      id,
-    },
-    select: {
-      id: true,
-      locationId: true,
-    },
-  });
-};
-
 export const createFacility = async (data) => {
   return prisma.facility.create({
     data: {
@@ -209,67 +186,6 @@ export const findRoomByCode = async (code, excludeId, db = prisma) => {
   });
 };
 
-export const updateFacility = async (id, data, db = prisma) => {
-  return db.facility.update({
-    where: {
-      id,
-    },
-
-    data: {
-      ...(data.locationId !== undefined && {
-        locationId: data.locationId,
-      }),
-
-      ...(data.floorId !== undefined && {
-        floorId: data.floorId,
-      }),
-
-      ...(data.code !== undefined && {
-        code: data.code.trim(),
-      }),
-
-      ...(data.name !== undefined && {
-        name: data.name.trim(),
-      }),
-
-      ...(data.type !== undefined && {
-        type: data.type,
-      }),
-
-      ...(data.capacity !== undefined && {
-        capacity: data.capacity,
-      }),
-
-      ...(data.bookingType !== undefined && {
-        bookingType: data.bookingType,
-      }),
-
-      ...(data.status !== undefined && {
-        status: data.status,
-      }),
-
-      ...(data.description !== undefined && {
-        description: data.description,
-      }),
-    },
-
-    select: {
-      id: true,
-      locationId: true,
-      floorId: true,
-      code: true,
-      name: true,
-      type: true,
-      capacity: true,
-      bookingType: true,
-      status: true,
-      description: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-};
-
 export const deactivateFacility = async (id) => {
   return prisma.facility.update({
     where: { id },
@@ -285,8 +201,8 @@ export const deactivateFacility = async (id) => {
   });
 };
 
-export const findFacilityById = async (id) => {
-  return prisma.facility.findUnique({
+export const findFacilityById = (id, db = prisma) => {
+  return db.facility.findUnique({
     where: { id },
     select: {
       id: true,
@@ -302,5 +218,107 @@ export const findFacilityById = async (id) => {
       createdAt: true,
       updatedAt: true,
     },
+  });
+};
+
+export const findLocationById = (id, db = prisma) => {
+  return db.location.findUnique({
+    where: { id },
+    select: {
+      id: true,
+    },
+  });
+};
+
+export const findFloorById = (id, db = prisma) => {
+  return db.floor.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      locationId: true,
+    },
+  });
+};
+
+export const findFacilityByCode = (code, excludeId, db = prisma) => {
+  return db.facility.findFirst({
+    where: {
+      code,
+      NOT: {
+        id: excludeId,
+      },
+    },
+    select: {
+      id: true,
+    },
+  });
+};
+
+export const updateFacility = (id, data, db = prisma) => {
+  return db.facility.update({
+    where: { id },
+    data,
+    select: {
+      id: true,
+      locationId: true,
+      floorId: true,
+      code: true,
+      name: true,
+      type: true,
+      capacity: true,
+      bookingType: true,
+      status: true,
+      description: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+};
+
+export const findFutureBookingsForCancellation = (
+  facilityId,
+  now,
+  db = prisma,
+) => {
+  return db.booking.findMany({
+    where: {
+      facilityId,
+      startAt: {
+        gt: now,
+      },
+      status: {
+        in: ["PENDING", "CONFIRMED"],
+      },
+    },
+    select: {
+      id: true,
+      userId: true,
+      startAt: true,
+      endAt: true,
+    },
+  });
+};
+
+export const cancelBooking = (id, now, db = prisma) => {
+  return db.booking.updateMany({
+    where: {
+      id,
+      startAt: {
+        gt: now,
+      },
+      status: {
+        in: ["PENDING", "CONFIRMED"],
+      },
+    },
+    data: {
+      status: "CANCELLED",
+      cancelledAt: now,
+    },
+  });
+};
+
+export const createNotifications = (notifications, db = prisma) => {
+  return db.notification.createMany({
+    data: notifications,
   });
 };

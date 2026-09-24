@@ -10,8 +10,14 @@ import {
   updateFacility,
   deactivateFacility,
   findFacilityById,
+  findFacilityByCode,
+  findFutureBookingsForCancellation,
+  cancelBooking,
+  createNotifications,
 } from "../repositories/room.repository.js";
 import ApiError from "../errors/ApiError.js";
+import { FacilityStatus } from "@prisma/client";
+import prisma from "../config/database.js";
 
 export const getRooms = async ({ page, limit, keyword, status }) => {
   const skip = (page - 1) * limit;
@@ -86,6 +92,7 @@ export const getRoomDetail = async (id) => {
     })),
   };
 };
+
 export const createRoom = async (data) => {
   const location = await findLocationById(data.locationId);
 
@@ -118,15 +125,17 @@ export const createRoom = async (data) => {
     throw error;
   }
 };
-export const updateRoom = async (id, data) => {
-  const currentRoom = await findRoomById(id);
 
-  if (!currentRoom) {
+export const updateRoom = async (id, data) => {
+  const facility = await findFacilityById(id);
+
+  if (!facility) {
     throw new ApiError(404, "Room not found");
   }
 
-  const finalLocationId =
-    data.locationId !== undefined ? data.locationId : currentRoom.locationId;
+  const nextLocationId = data.locationId ?? facility.locationId;
+  const nextFloorId =
+    data.floorId !== undefined ? data.floorId : facility.floorId;
 
   if (data.locationId !== undefined) {
     const location = await findLocationById(data.locationId);
@@ -136,86 +145,79 @@ export const updateRoom = async (id, data) => {
     }
   }
 
-  const finalFloorId =
-    data.floorId !== undefined ? data.floorId : currentRoom.floorId;
-
-  if (finalFloorId !== null) {
-    const floor = await findFloorById(finalFloorId);
+  if (nextFloorId !== null) {
+    const floor = await findFloorById(nextFloorId);
 
     if (!floor) {
       throw new ApiError(404, "Floor not found");
     }
 
-    if (floor.locationId !== finalLocationId) {
-      throw new ApiError(
-        400,
-        "Floor does not belong to the specified location",
-      );
+    if (floor.locationId !== nextLocationId) {
+      throw new ApiError(400, "Floor does not belong to the selected location");
     }
   }
 
   if (data.code !== undefined) {
-    const normalizedCode = data.code.trim();
+    const duplicatedFacility = await findFacilityByCode(data.code, id);
 
-    const existingRoom = await findRoomByCode(normalizedCode, id);
-
-    if (existingRoom) {
+    if (duplicatedFacility) {
       throw new ApiError(409, "Room code already exists");
     }
   }
 
-  const updateData = {};
-
-  if (data.locationId !== undefined) {
-    updateData.locationId = data.locationId;
-  }
-
-  if (data.floorId !== undefined) {
-    updateData.floorId = data.floorId;
-  }
-
-  if (data.code !== undefined) {
-    updateData.code = data.code.trim();
-  }
-
-  if (data.name !== undefined) {
-    updateData.name = data.name.trim();
-  }
-
-  if (data.type !== undefined) {
-    updateData.type = data.type;
-  }
-
-  if (data.capacity !== undefined) {
-    updateData.capacity = data.capacity;
-  }
-
-  if (data.bookingType !== undefined) {
-    updateData.bookingType = data.bookingType;
-  }
-
-  if (data.status !== undefined) {
-    updateData.status = data.status;
-  }
-
-  if (data.description !== undefined) {
-    updateData.description = data.description;
-  }
+  const shouldCancelBookings =
+    facility.status === FacilityStatus.ACTIVE &&
+    [FacilityStatus.MAINTENANCE, FacilityStatus.INACTIVE].includes(data.status);
 
   try {
-    return await updateFacility(id, updateData);
+    return await prisma.$transaction(async (tx) => {
+      const updatedFacility = await updateFacility(id, data, tx);
+
+      if (!shouldCancelBookings) {
+        return updatedFacility;
+      }
+
+      const now = new Date();
+
+      const bookings = await findFutureBookingsForCancellation(id, now, tx);
+
+      const notifications = [];
+
+      for (const booking of bookings) {
+        const result = await cancelBooking(booking.id, now, tx);
+
+        if (result.count === 1) {
+          notifications.push({
+            userId: booking.userId,
+            type: "BOOKING_CANCELLED",
+            title: "Booking bị hủy",
+            message:
+              `Booking phòng ${updatedFacility.code} ` +
+              `vào ${booking.startAt.toISOString()} - ` +
+              `${booking.endAt.toISOString()} đã bị hủy ` +
+              `do phòng chuyển sang trạng thái ` +
+              `${updatedFacility.status}. ` +
+              `Vui lòng chọn phòng khác để đặt lại.`,
+            referenceId: booking.id,
+          });
+        }
+      }
+
+      if (notifications.length > 0) {
+        await createNotifications(notifications, tx);
+      }
+
+      return updatedFacility;
+    });
   } catch (error) {
     if (error?.code === "P2002") {
       throw new ApiError(409, "Room code already exists");
     }
 
-    if (error?.code === "P2025") {
-      throw new ApiError(404, "Room not found");
-    }
-
     throw error;
   }
 };
+
 export const deleteRoom = async (id) => {
   const existingRoom = await findFacilityById(id);
 
