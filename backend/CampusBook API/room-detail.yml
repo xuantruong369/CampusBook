@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5001/api/v1/rooms/f0ed6581-15b0-4297-a426-3d06f0671267
+  url: "{{baseUrl}}/rooms/:id"
+  params:
+    - name: id
+      value: f0ed6581-15b0-4297-a426-3d06f0671267
+      type: path
   auth: inherit
 
 settings:
