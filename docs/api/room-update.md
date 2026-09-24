@@ -119,24 +119,30 @@ API không cho phép thay đổi `id`, `createdAt` của Facility và không c�
 
 ### 3.2. Business Rules
 
-| ID         | Rule                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| BR-UPD-001 | Người dùng phải đăng nhập để sử dụng API.                                                    |
-| BR-UPD-002 | Chỉ user có role `ADMIN` được phép cập nhật Room.                                            |
-| BR-UPD-003 | User có status `INACTIVE` không được phép thực hiện API.                                     |
-| BR-UPD-004 | Room phải tồn tại trong bảng `facilities`.                                                   |
-| BR-UPD-005 | Nếu `locationId` được cập nhật, Location mới phải tồn tại.                                   |
-| BR-UPD-006 | Nếu `floorId` được cung cấp, Floor phải tồn tại.                                             |
-| BR-UPD-007 | `floorId` phải thuộc về `locationId` của Facility sau khi cập nhật. **Proposed**             |
-| BR-UPD-008 | `code` phải unique trong bảng `facilities`, ngoại trừ chính Facility đang được cập nhật.     |
-| BR-UPD-009 | `capacity`, nếu có giá trị, phải lớn hơn 0. **Proposed**                                     |
-| BR-UPD-010 | `id` của Facility không được thay đổi.                                                       |
-| BR-UPD-011 | `createdAt` của Facility không được thay đổi.                                                |
-| BR-UPD-012 | `updatedAt` được cập nhật khi Facility được thay đổi.                                        |
-| BR-UPD-013 | Thông tin `FacilityEquipment` không được cập nhật thông qua API này.                         |
-| BR-UPD-014 | Không được tự động tạo Location hoặc Floor nếu dữ liệu tham chiếu không tồn tại.             |
-| BR-UPD-015 | Nếu `floorId` được gửi là `null`, Facility sẽ không còn liên kết với Floor.                  |
-| BR-UPD-016 | Ảnh hưởng của việc thay đổi `status` đối với các Booking hiện có chưa được xác định. **TBD** |
+| ID         | Rule                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| BR-UPD-001 | Người dùng phải đăng nhập để sử dụng API.                                                                                                                          |
+| BR-UPD-002 | Chỉ user có role `ADMIN` được phép cập nhật Room.                                                                                                                  |
+| BR-UPD-003 | User có status `INACTIVE` không được phép thực hiện API.                                                                                                           |
+| BR-UPD-004 | Room phải tồn tại trong bảng `facilities`.                                                                                                                         |
+| BR-UPD-005 | Nếu `locationId` được cập nhật, Location mới phải tồn tại.                                                                                                         |
+| BR-UPD-006 | Nếu `floorId` được cung cấp, Floor phải tồn tại.                                                                                                                   |
+| BR-UPD-007 | `floorId` phải thuộc về `locationId` của Facility sau khi cập nhật.                                                                                                |
+| BR-UPD-008 | `code` phải unique trong bảng `facilities`, ngoại trừ chính Facility đang được cập nhật.                                                                           |
+| BR-UPD-009 | `capacity`, nếu có giá trị, phải lớn hơn 0.                                                                                                                        |
+| BR-UPD-010 | `id` của Facility không được thay đổi.                                                                                                                             |
+| BR-UPD-011 | `createdAt` của Facility không được thay đổi.                                                                                                                      |
+| BR-UPD-012 | `updatedAt` được cập nhật khi Facility được thay đổi.                                                                                                              |
+| BR-UPD-013 | Thông tin `FacilityEquipment` không được cập nhật thông qua API này.                                                                                               |
+| BR-UPD-014 | Không được tự động tạo Location hoặc Floor nếu dữ liệu tham chiếu không tồn tại.                                                                                   |
+| BR-UPD-015 | Nếu `floorId` được gửi là `null`, Facility sẽ không còn liên kết với Floor.                                                                                        |
+| BR-UPD-016 | Khi `status` được thay đổi từ `ACTIVE` sang `MAINTENANCE` hoặc `INACTIVE`, các Booking chưa bắt đầu của Facility đó phải được chuyển sang `CANCELLED`.             |
+| BR-UPD-017 | Booking được xem là chưa bắt đầu khi `start_at > NOW()`. Booking đã bắt đầu hoặc đã kết thúc không bị tự động hủy bởi việc thay đổi trạng thái Room.               |
+| BR-UPD-018 | Khi Booking bị tự động hủy do Room chuyển sang `MAINTENANCE` hoặc `INACTIVE`, hệ thống phải cập nhật `cancelled_at`.                                               |
+| BR-UPD-019 | Khi Booking bị tự động hủy do Room chuyển sang `MAINTENANCE` hoặc `INACTIVE`, hệ thống phải tạo Notification loại `BOOKING_CANCELLED` cho người đã đặt Booking đó. |
+| BR-UPD-020 | Nội dung Notification phải cho biết Booking bị hủy do Room chuyển sang trạng thái `MAINTENANCE` hoặc `INACTIVE` và yêu cầu người dùng đặt lại Room khác.           |
+| BR-UPD-021 | Việc cập nhật Facility, hủy các Booking chưa bắt đầu và tạo Notification phải được xử lý trong cùng một transaction.                                               |
+| BR-UPD-022 | Hệ thống không tự động chuyển Booking bị hủy sang một Room khác. Người dùng tự chọn và đặt lại Room phù hợp.                                                       |
 
 ---
 
@@ -168,7 +174,13 @@ PUT /api/v1/rooms/{id}
 
 ### 4.3. Body
 
-> **Proposed:** Các field được gửi trong Body sẽ được cập nhật; các field không gửi sẽ giữ nguyên giá trị hiện tại.
+> Các field được gửi trong Body sẽ được cập nhật; các field không gửi sẽ giữ nguyên giá trị hiện tại.
+>
+> **Status transition rule:** Nếu `status` được cập nhật từ `ACTIVE` sang `MAINTENANCE` hoặc `INACTIVE`, hệ thống phải xử lý các Booking chưa bắt đầu của Facility trong cùng transaction:
+>
+> 1. Chuyển Booking sang `CANCELLED`.
+> 2. Cập nhật `cancelledAt`.
+> 3. Tạo Notification `BOOKING_CANCELLED` cho từng người đặt.
 
 #### JSON Example
 
@@ -291,12 +303,12 @@ None
 
 **When:**
 
-* `id` không phải UUID hợp lệ.
-* Body chứa field không đúng kiểu dữ liệu.
-* `type`, `bookingType` hoặc `status` không thuộc allowed values.
-* `code` vượt quá 30 ký tự.
-* `name` vượt quá 100 ký tự.
-* `capacity` không phải integer hoặc nhỏ hơn hoặc bằng 0.
+- `id` không phải UUID hợp lệ.
+- Body chứa field không đúng kiểu dữ liệu.
+- `type`, `bookingType` hoặc `status` không thuộc allowed values.
+- `code` vượt quá 30 ký tự.
+- `name` vượt quá 100 ký tự.
+- `capacity` không phải integer hoặc nhỏ hơn hoặc bằng 0.
 
 **Response:**
 
@@ -317,9 +329,9 @@ None
 
 **When:**
 
-* Không gửi Authorization header.
-* Authorization header không đúng format.
-* Access token không hợp lệ hoặc đã hết hạn.
+- Không gửi Authorization header.
+- Authorization header không đúng format.
+- Access token không hợp lệ hoặc đã hết hạn.
 
 **Response:**
 
@@ -347,7 +359,7 @@ Hoặc:
 
 **When:**
 
-* User đã đăng nhập nhưng không có role `ADMIN`.
+- User đã đăng nhập nhưng không có role `ADMIN`.
 
 **Response:**
 
@@ -366,7 +378,7 @@ Hoặc:
 
 **When:**
 
-* User có `status = INACTIVE`.
+- User có `status = INACTIVE`.
 
 **Response:**
 
@@ -385,7 +397,7 @@ Hoặc:
 
 **When:**
 
-* Không tìm thấy Facility với `id` được cung cấp.
+- Không tìm thấy Facility với `id` được cung cấp.
 
 **Response:**
 
@@ -405,7 +417,7 @@ Hoặc:
 
 **When:**
 
-* `locationId` được gửi nhưng Location tương ứng không tồn tại.
+- `locationId` được gửi nhưng Location tương ứng không tồn tại.
 
 **Response:**
 
@@ -425,7 +437,7 @@ Hoặc:
 
 **When:**
 
-* `floorId` được gửi nhưng Floor tương ứng không tồn tại.
+- `floorId` được gửi nhưng Floor tương ứng không tồn tại.
 
 **Response:**
 
@@ -445,7 +457,7 @@ Hoặc:
 
 **When:**
 
-* `floorId` tồn tại nhưng Floor không thuộc Location được chọn.
+- `floorId` tồn tại nhưng Floor không thuộc Location được chọn.
 
 **Response:**
 
@@ -467,7 +479,7 @@ Hoặc:
 
 **When:**
 
-* `code` mới đã được sử dụng bởi một Facility khác.
+- `code` mới đã được sử dụng bởi một Facility khác.
 
 **Response:**
 
@@ -489,8 +501,8 @@ Hoặc:
 
 **When:**
 
-* Database từ chối thao tác update do foreign key hoặc constraint.
-* Có conflict dữ liệu trong quá trình cập nhật.
+- Database từ chối thao tác update do foreign key hoặc constraint.
+- Có conflict dữ liệu trong quá trình cập nhật.
 
 **Response:**
 
@@ -510,8 +522,8 @@ Hoặc:
 
 **When:**
 
-* Database error không thuộc các trường hợp đã xác định.
-* Unexpected server error.
+- Database error không thuộc các trường hợp đã xác định.
+- Unexpected server error.
 
 **Response:**
 
@@ -542,32 +554,43 @@ flowchart TD
     G -->|Invalid| H[Return 400]
     G -->|Valid| I[Find Facility]
 
-    I -->|Not Found| J[Return 404 Room Not Found]
-    I -->|Found| K[Validate Location/Floor]
+    I -->|Not Found| J[Return 404 Facility Not Found]
+    I -->|Found| K[Validate Location and Floor]
 
     K -->|Location Not Found| L[Return 404]
     K -->|Floor Not Found| M[Return 404]
     K -->|Invalid Floor Location| N[Return 400]
-    K -->|Valid| O[Check Room Code]
+    K -->|Valid| O[Check Facility Code]
 
     O -->|Duplicate Code| P[Return 409]
-    O -->|Unique| Q[Update Facility]
+    O -->|Unique| Q{Status changes to MAINTENANCE or INACTIVE?}
 
-    Q -->|Conflict| R[Return 409]
-    Q -->|Unexpected Error| S[Return 500]
-    Q -->|Success| T[Return 200]
+    Q -->|No| R[Update Facility]
 
-    D --> U([End])
-    F --> U
-    H --> U
-    J --> U
-    L --> U
-    M --> U
-    N --> U
-    P --> U
-    R --> U
-    S --> U
-    T --> U
+    Q -->|Yes| S[Begin Transaction]
+    S --> T[Update Facility Status]
+    T --> U[Find future bookings]
+    U --> V[Cancel affected bookings]
+    V --> W[Update cancelled_at]
+    W --> X[Create BOOKING_CANCELLED notifications]
+    X --> Y[Commit Transaction]
+
+    R --> Z[Return 200]
+    Y --> AB[Return 200]
+
+    S -->|Conflict or Error| AC[Rollback and Return 409 or 500]
+
+    D --> AD([End])
+    F --> AD
+    H --> AD
+    J --> AD
+    L --> AD
+    M --> AD
+    N --> AD
+    P --> AD
+    Z --> AD
+    AB --> AD
+    AC --> AD
 ```
 
 ---
@@ -584,6 +607,7 @@ sequenceDiagram
     participant Service
     participant Repository
     participant Database
+    participant NotificationService
 
     Admin->>Route: PUT /api/v1/rooms/:id
     Route->>AuthMiddleware: Verify access token
@@ -608,7 +632,6 @@ sequenceDiagram
                 Repository-->>Service: null
                 Service-->>Controller: ROOM_NOT_FOUND
                 Controller-->>Admin: 404 Not Found
-
             else Facility found
                 Service->>Repository: Validate Location/Floor
                 Repository->>Database: SELECT Location/Floor
@@ -618,7 +641,6 @@ sequenceDiagram
                     Repository-->>Service: Error
                     Service-->>Controller: 404/400 Error
                     Controller-->>Admin: Error Response
-
                 else References valid
                     Service->>Repository: Check Room Code
                     Repository->>Database: Find duplicate code
@@ -628,22 +650,43 @@ sequenceDiagram
                         Repository-->>Service: Duplicate
                         Service-->>Controller: ROOM_CODE_ALREADY_EXISTS
                         Controller-->>Admin: 409 Conflict
-
                     else Code available
-                        Service->>Repository: updateFacility(id, data)
-                        Repository->>Database: UPDATE facilities
+                        Service->>Service: Check status transition
 
-                        alt Update conflict
-                            Database-->>Repository: Constraint error
-                            Repository-->>Service: Update conflict
-                            Service-->>Controller: ROOM_UPDATE_CONFLICT
-                            Controller-->>Admin: 409 Conflict
+                        alt ACTIVE -> MAINTENANCE/INACTIVE
+                            Service->>Repository: Begin transaction
+                            Service->>Repository: Update Facility status
+                            Repository->>Database: UPDATE facilities
 
-                        else Update successful
-                            Database-->>Repository: Updated Facility
-                            Repository-->>Service: Updated Facility
+                            Service->>Repository: Find future bookings
+                            Repository->>Database: SELECT bookings WHERE start_at > NOW()
+
+                            Service->>Repository: Cancel affected bookings
+                            Repository->>Database: UPDATE bookings SET status=CANCELLED, cancelled_at=NOW()
+
+                            Service->>NotificationService: Create BOOKING_CANCELLED notifications
+                            NotificationService->>Database: INSERT notifications
+
+                            Service->>Repository: Commit transaction
+                            Repository-->>Service: Transaction committed
                             Service-->>Controller: Updated Facility
                             Controller-->>Admin: 200 OK
+
+                        else Other update
+                            Service->>Repository: updateFacility(id, data)
+                            Repository->>Database: UPDATE facilities
+
+                            alt Update conflict
+                                Database-->>Repository: Constraint error
+                                Repository-->>Service: Update conflict
+                                Service-->>Controller: ROOM_UPDATE_CONFLICT
+                                Controller-->>Admin: 409 Conflict
+                            else Update successful
+                                Database-->>Repository: Updated Facility
+                                Repository-->>Service: Updated Facility
+                                Service-->>Controller: Updated Facility
+                                Controller-->>Admin: 200 OK
+                            end
                         end
                     end
                 end
