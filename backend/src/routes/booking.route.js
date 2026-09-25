@@ -2,10 +2,14 @@ import { Router } from "express";
 import { UserRole } from "@prisma/client";
 import { protectedRoute } from "../middleware/protectedRoute.js";
 import { authorize } from "../middleware/role.middleware.js";
-import { rejectBookingController } from "../controllers/booking.controller.js";
+import {
+  rejectBookingController,
+  cancelBookingController,
+} from "../controllers/booking.controller.js";
 import {
   rejectBookingParamsSchema,
   rejectBookingBodySchema,
+  cancelBookingParamsSchema,
 } from "../validators/booking.validator.js";
 import { validate } from "../middleware/auth.middleware.js";
 
@@ -18,6 +22,14 @@ router.patch(
   validate(rejectBookingParamsSchema, "params"),
   validate(rejectBookingBodySchema),
   rejectBookingController,
+);
+
+router.patch(
+  "/:id/cancel",
+  protectedRoute,
+  authorize(UserRole.LECTURER),
+  validate(cancelBookingParamsSchema, "params"),
+  cancelBookingController,
 );
 
 export default router;
