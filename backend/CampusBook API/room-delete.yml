@@ -5,8 +5,14 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:5001/api/v1/rooms/2f1e4176-7b7e-4cbb-8379-c789c9c9bb4a
-  auth: inherit
+  url: "{{baseUrl}}/rooms/:id"
+  params:
+    - name: id
+      value: 0d3481d2-e5ab-44bb-8b85-deabeded04a7
+      type: path
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTAzMjAzMTgsImV4cCI6MTc5MDMyMTIxOH0.GomrVYmoLxXq_CIG9nG7Ze3ZClRaqd0EUW76GgtaE4w
 
 settings:
   encodeUrl: true
