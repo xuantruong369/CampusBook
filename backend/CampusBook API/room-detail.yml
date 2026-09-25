@@ -1,0 +1,19 @@
+info:
+  name: room-detail
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/rooms/:id"
+  params:
+    - name: id
+      value: f0ed6581-15b0-4297-a426-3d06f0671267
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
