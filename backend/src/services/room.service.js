@@ -14,6 +14,9 @@ import {
   findFutureBookingsForCancellation,
   cancelBooking,
   createNotifications,
+  findFacilityForDelete,
+  cancelBookings,
+  createBookingCancelledNotifications,
 } from "../repositories/room.repository.js";
 import ApiError from "../errors/ApiError.js";
 import { FacilityStatus } from "@prisma/client";
@@ -219,23 +222,55 @@ export const updateRoom = async (id, data) => {
 };
 
 export const deleteRoom = async (id) => {
-  const existingRoom = await findFacilityById(id);
+  const facility = await findFacilityForDelete(id);
 
-  if (!existingRoom) {
+  if (!facility) {
     throw new ApiError(404, "Room not found");
   }
 
-  if (existingRoom.status === "INACTIVE") {
-    throw new ApiError(409, "Room is already inactive");
+  if (facility.status !== "ACTIVE") {
+    throw new ApiError(409, "Room is not active");
   }
 
-  try {
-    return await deactivateFacility(id);
-  } catch (error) {
-    if (error?.code === "P2025") {
-      throw new ApiError(404, "Room not found");
+  return prisma.$transaction(async (tx) => {
+    const now = new Date();
+
+    const bookings = await findFutureBookingsForCancellation(id, now, tx);
+
+    const updatedFacility = await deactivateFacility(id, tx);
+
+    if (updatedFacility.count !== 1) {
+      throw new ApiError(409, "Room status could not be updated");
     }
 
-    throw error;
-  }
+    const bookingIds = bookings.map((booking) => booking.id);
+
+    if (bookingIds.length > 0) {
+      await cancelBookings(bookingIds, tx);
+
+      console.log("Booking cancel =========================================");
+
+      const notifications = bookings.map((booking) => ({
+        userId: booking.userId,
+        type: "BOOKING_CANCELLED",
+        title: "Booking cancelled",
+        message:
+          "Your booking has been cancelled because the room is no longer available.",
+        referenceId: booking.id,
+        isRead: false,
+      }));
+
+      await createBookingCancelledNotifications(notifications, tx);
+
+      console.log(
+        "Tao bao cao ================================================",
+      );
+    }
+
+    return {
+      roomId: id,
+      status: "INACTIVE",
+      cancelledBookingCount: bookingIds.length,
+    };
+  });
 };

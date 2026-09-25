@@ -1,9 +1,10 @@
-import { 
+import {
   getRooms,
   getRoomDetail as getRoomDetailService,
   createRoom as createRoomService,
   updateRoom as updateRoomService,
-  deleteRoom as deleteRoomService } from "../services/room.service.js";
+  deleteRoom as deleteRoomService,
+} from "../services/room.service.js";
 
 export const getRoomList = async (req, res, next) => {
   try {
@@ -46,10 +47,7 @@ export const createRoom = async (req, res, next) => {
 };
 export const updateRoom = async (req, res, next) => {
   try {
-    const room = await updateRoomService(
-      req.params.id,
-      req.body,
-    );
+    const room = await updateRoomService(req.params.id, req.body);
 
     return res.status(200).json({
       success: true,
@@ -62,16 +60,12 @@ export const updateRoom = async (req, res, next) => {
 };
 export const deleteRoom = async (req, res, next) => {
   try {
-    const room = await deleteRoomService(
-      req.params.id,
-    );
+    const result = await deleteRoomService(req.params.id);
 
     return res.status(200).json({
       success: true,
-      message: "Room deleted successfully",
-      data: {
-        id: room.id,
-      },
+      message: "Room deactivated successfully",
+      data: result,
     });
   } catch (error) {
     next(error);
