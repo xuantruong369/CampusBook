@@ -1169,9 +1169,9 @@ Priority thể hiện mức độ ưu tiên thực hiện Test Case.
 Chỉ sử dụng:
 
 ```text
-High
-Medium
-Low
+Cao
+Trung bình
+Thấp
 ```
 
 Đánh giá dựa trên:
@@ -1187,7 +1187,7 @@ Low
 
 Thông thường:
 
-### High
+### Cao
 
 - Core functionality.
 - Authentication.
@@ -1196,14 +1196,14 @@ Thông thường:
 - Security requirement quan trọng.
 - Critical API flow.
 
-### Medium
+### Trung bình
 
 - Validation thông thường.
 - Error handling thông thường.
 - Response validation.
 - Boundary case quan trọng nhưng không phải core flow.
 
-### Low
+### Thấp
 
 - Edge case ít ảnh hưởng.
 - Minor response behavior.
@@ -1220,12 +1220,12 @@ Severity thể hiện mức độ nghiêm trọng tiềm năng nếu Test Case b
 Chỉ sử dụng:
 
 ```text
-Critical
-Major
-Minor
+Nghiêm trọng
+Trung bình
+Nhẹ
 ```
 
-### Critical
+### Nghiêm trọng
 
 Lỗi có thể:
 
@@ -1236,7 +1236,7 @@ Lỗi có thể:
 - Gây lộ dữ liệu bảo mật nghiêm trọng.
 - Làm chức năng chính hoàn toàn không hoạt động.
 
-### Major
+### Trung bình
 
 Lỗi ảnh hưởng đáng kể đến chức năng nhưng hệ thống vẫn còn khả năng hoạt động.
 
@@ -1247,7 +1247,7 @@ Ví dụ:
 - Response contract quan trọng bị sai.
 - Một flow chính không hoạt động đúng.
 
-### Minor
+### Nhẹ
 
 Lỗi có tác động hạn chế.
 
@@ -1543,6 +1543,8 @@ Ví dụ:
 ---
 
 # 50. Output Schema
+
+**Ngôn ngữ**: tiếng việt
 
 Output phải sử dụng **đúng 14 cột** sau:
 

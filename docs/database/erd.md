@@ -40,7 +40,7 @@ Tên thuộc tính trong ERD và tên field được sử dụng trong code có 
 
 Ví dụ:
 
-````prisma
+```prisma
 enum UserRole {
   LECTURER
   ADMIN
@@ -78,7 +78,7 @@ model User {
 
   @@map("users")
 }
-}
+```
 
 ## 4. Entity Relationship Diagram (Biểu đồ)
 
@@ -207,7 +207,7 @@ users ||--o{ bookings : "approves"
 users ||--o{ account_requests : "reviews"
 users ||--o{ notifications : "receives"
 users ||--o{ sessions : "has"
-````
+```
 
 ## 5. Entity Description (Mô tả thực thể)
 
@@ -275,13 +275,15 @@ Lưu yêu cầu xin cấp tài khoản của người chưa có tài khoản.
 
 #### Index
 
-| Index                          | Ý nghĩa                                           |
-| ------------------------------ | ------------------------------------------------- |
-| PRIMARY KEY(id)                | Tìm yêu cầu theo ID                               |
-| Index(status, created_at DESC) | Admin lọc yêu cầu PENDING                         |
-| Index(reviewed_by)             | Xem yêu cầu một Admin đã xử lý                    |
-| Index(employeeCode, status)    | Kiểm tra đã có yêu cầu PENDING trùng employeeCode |
-| Index(email, status)           | Kiểm tra đã có yêu cầu PENDING trùng email        |
+| Index                                                | Ý nghĩa                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| PRIMARY KEY(id)                                      | Tìm yêu cầu theo ID                                              |
+| Index(status, created_at DESC)                       | Admin lọc yêu cầu PENDING                                        |
+| Index(reviewed_by)                                   | Xem yêu cầu một Admin đã xử lý                                   |
+| Index(employeeCode, status)                          | Hỗ trợ kiểm tra/truy vấn yêu cầu theo employee_code và status    |
+| Index(email, status)                                 | Hỗ trợ kiểm tra/truy vấn yêu cầu theo email và status            |
+| UNIQUE INDEX(employee_code) WHERE status = 'PENDING' | Đảm bảo chỉ có tối đa một request PENDING với cùng employee_code |
+| UNIQUE INDEX(email) WHERE status = 'PENDING'         | Đảm bảo chỉ có tối đa một request PENDING với cùng email         |
 
 ### 5.3. Bảng locations
 
@@ -548,7 +550,7 @@ Lưu phiên đăng nhập của người dùng và hash của refresh token. M�
 | ------------------ | ------------ | ---------------------------------- | ------------------------------- |
 | id                 | UUID         | PK, DEFAULT                        | ID phiên đăng nhập              |
 | user_id            | UUID         | FK --> users.id, NOTNULL           | Người dùng sở hữu session       |
-| refresh_token_hash | VARCHAR(25)  | NOTNULL                            | Hash của refresh token          |
+| refresh_token_hash | VARCHAR(255) | NOTNULL                            | Hash của refresh token          |
 | expires_at         | TIMESTAMP    | NOTNULL                            | Thời điểm refresh token hết hạn |
 | created_at         | TIMESTAMP    | NOTNULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo session           |
 | revoked_at         | TIMESTAMP    | NULL                               | Thời điểm thu hồi session       |

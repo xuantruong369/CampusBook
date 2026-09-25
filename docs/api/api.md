@@ -26,7 +26,7 @@ Authorization: Bearer <access_token>
 | ------ | --------------------- | ------------------------------------ |
 | POST   | /auth/login           | Đăng nhập hệ thống                   |
 | POST   | /auth/request-account | Giảng viên gửi yêu cầu cấp tài khoản |
-| POST   | /auth/change-password | Đổi mật khẩu                         |
+| PATCH  | /auth/change-password | Đổi mật khẩu                         |
 | POST   | /auth/refresh         | Cấp access token mới                 |
 | POST   | /auth/logout          | Đăng xuất                            |
 
