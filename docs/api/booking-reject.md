@@ -4,14 +4,14 @@
 
 ## 1. Overview
 
-| Field      | Value                          |
-| ---------- | ------------------------------ |
-| Feature ID | UC-12                          |
-| Module     | Booking Management             |
-| API        | Reject Booking                 |
-| Actor      | Admin                          |
-| Priority   | High                           |
-| Status     | TODO                           |
+| Field      | Value              |
+| ---------- | ------------------ |
+| Feature ID | UC-12              |
+| Module     | Booking Management |
+| API        | Reject Booking     |
+| Actor      | Admin              |
+| Priority   | High               |
+| Status     | TODO               |
 
 ---
 
@@ -37,36 +37,37 @@ Khi từ chối thành công, hệ thống:
 
 #### `id`
 
-| Rule       | Requirement |
-| ---------- | ----------- |
-| Type       | `string`    |
-| Required   | Yes         |
-| Format     | UUID hợp lệ |
+| Rule     | Requirement |
+| -------- | ----------- |
+| Type     | `string`    |
+| Required | Yes         |
+| Format   | UUID hợp lệ |
 
 #### `reason`
 
-| Rule       | Requirement                                      |
-| ---------- | ------------------------------------------------ |
-| Type       | `string`                                         |
-| Required   | Yes                                              |
-| Other Rules| Không được rỗng hoặc chỉ chứa khoảng trắng       |
+| Rule        | Requirement                                |
+| ----------- | ------------------------------------------ |
+| Type        | `string`                                   |
+| Required    | Yes                                        |
+| Min length  | 1                                          |
+| Other Rules | Không được rỗng hoặc chỉ chứa khoảng trắng |
 
 ---
 
 ### 3.2. Business Rules
 
-| ID             | Rule |
-| -------------- | ---- |
-| BR-BOOKING-001 | Chỉ người dùng có role `ADMIN` được phép từ chối booking. |
-| BR-BOOKING-002 | Booking cần từ chối phải tồn tại trong hệ thống. |
-| BR-BOOKING-003 | Chỉ booking có `status = PENDING` mới được phép chuyển sang `REJECTED`. |
-| BR-BOOKING-004 | Khi từ chối booking, hệ thống phải lưu lý do từ chối vào `rejectionReason`. |
-| BR-BOOKING-005 | Sau khi từ chối thành công, booking phải có `status = REJECTED`. |
-| BR-BOOKING-006 | Booking đã ở trạng thái `CONFIRMED`, `REJECTED` hoặc `CANCELLED` không được từ chối lại. |
-| BR-BOOKING-007 | Khi booking bị từ chối thành công, hệ thống phải tạo notification cho người đã tạo booking. |
-| BR-BOOKING-008 | Notification phải có `type = BOOKING_REJECTED`. |
-| BR-BOOKING-009 | Notification phải có `referenceId` bằng `bookings.id`. |
-| BR-BOOKING-010 | Notification mới phải có `isRead = FALSE`. |
+| ID             | Rule                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| BR-BOOKING-001 | Chỉ người dùng có role `ADMIN` được phép từ chối booking.                                                                                   |
+| BR-BOOKING-002 | Booking cần từ chối phải tồn tại trong hệ thống.                                                                                            |
+| BR-BOOKING-003 | Chỉ booking có `status = PENDING` mới được phép chuyển sang `REJECTED`.                                                                     |
+| BR-BOOKING-004 | Khi từ chối booking, hệ thống phải lưu lý do từ chối vào `rejectionReason`.                                                                 |
+| BR-BOOKING-005 | Sau khi từ chối thành công, booking phải có `status = REJECTED`.                                                                            |
+| BR-BOOKING-006 | Booking đã ở trạng thái `CONFIRMED`, `REJECTED` hoặc `CANCELLED` không được từ chối lại.                                                    |
+| BR-BOOKING-007 | Khi booking bị từ chối thành công, hệ thống phải tạo notification cho người đã tạo booking.                                                 |
+| BR-BOOKING-008 | Notification phải có `type = BOOKING_REJECTED`.                                                                                             |
+| BR-BOOKING-009 | Notification phải có `referenceId` bằng `bookings.id`.                                                                                      |
+| BR-BOOKING-010 | Notification mới phải có `isRead = FALSE`.                                                                                                  |
 | BR-BOOKING-011 | Việc cập nhật booking và tạo notification phải được xử lý nhất quán; không được trả kết quả thành công nếu một trong hai thao tác thất bại. |
 
 ---
@@ -87,11 +88,11 @@ PATCH /api/v1/bookings/{id}/reject
 
 ### 4.2. Required Configuration
 
-| Requirement   | Required | Value                         | Description |
-| ------------- | -------- | ----------------------------- | ----------- |
-| Authorization | Yes      | `Bearer <access_token>`       | Access Token của người dùng đã đăng nhập |
-| Bearer Token  | Yes      | JWT hợp lệ                    | Token phải thuộc tài khoản có role `ADMIN` |
-| Content-Type  | Yes      | `application/json`            | Định dạng request body |
+| Requirement   | Required | Value                   | Description                                |
+| ------------- | -------- | ----------------------- | ------------------------------------------ |
+| Authorization | Yes      | `Bearer <access_token>` | Access Token của người dùng đã đăng nhập   |
+| Bearer Token  | Yes      | JWT hợp lệ              | Token phải thuộc tài khoản có role `ADMIN` |
+| Content-Type  | Yes      | `application/json`      | Định dạng request body                     |
 
 ---
 
@@ -107,8 +108,8 @@ PATCH /api/v1/bookings/{id}/reject
 
 #### Fields
 
-| Field    | Type   | Required | Description |
-| -------- | ------ | -------- | ----------- |
+| Field    | Type   | Required | Description                           |
+| -------- | ------ | -------- | ------------------------------------- |
 | `reason` | string | Yes      | Lý do Admin từ chối yêu cầu đặt phòng |
 
 ---
@@ -121,8 +122,8 @@ PATCH /api/v1/bookings/{id}/reject
 
 #### Parameters
 
-| Parameter | Type   | Required | Description |
-| --------- | ------ | -------- | ----------- |
+| Parameter | Type   | Required | Description                  |
+| --------- | ------ | -------- | ---------------------------- |
 | `id`      | string | Yes      | UUID của booking cần từ chối |
 
 ---
@@ -153,14 +154,14 @@ None.
 
 #### Response Fields
 
-| Field                  | Type    | Description |
-| ---------------------- | ------- | ----------- |
-| `success`              | boolean | Cho biết request được xử lý thành công |
-| `message`              | string  | Thông báo kết quả xử lý |
-| `data`                 | object  | Thông tin booking sau khi bị từ chối |
-| `data.id`              | string  | UUID của booking |
+| Field                  | Type    | Description                                    |
+| ---------------------- | ------- | ---------------------------------------------- |
+| `success`              | boolean | Cho biết request được xử lý thành công         |
+| `message`              | string  | Thông báo kết quả xử lý                        |
+| `data`                 | object  | Thông tin booking sau khi bị từ chối           |
+| `data.id`              | string  | UUID của booking                               |
 | `data.status`          | string  | Trạng thái mới của booking, luôn là `REJECTED` |
-| `data.rejectionReason` | string  | Lý do từ chối booking |
+| `data.rejectionReason` | string  | Lý do từ chối booking                          |
 
 ---
 
@@ -182,9 +183,7 @@ None.
 ```json
 {
   "success": false,
-  "code": "VALIDATION_ERROR",
-  "message": "Validation failed",
-  "errors": {}
+  "message": "Validation failed"
 }
 ```
 
@@ -192,20 +191,70 @@ None.
 
 ### 5.2. Unauthorized
 
-**Status Code:** `401 Unauthorized`
+**HTTP Status:** `401 Unauthorized`
 
 **When:**
 
-- Request không có Access Token.
-- Access Token không hợp lệ hoặc đã hết hạn.
+- Không có `Authorization` header.
+- `Authorization` header không bắt đầu bằng `Bearer `.
+- Bearer token bị thiếu hoặc rỗng.
 
 **Response:**
 
 ```json
 {
   "success": false,
-  "code": "UNAUTHORIZED",
-  "message": "Authentication required"
+  "message": "Authentication token is required"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- Access token không hợp lệ.
+- Access token đã hết hạn.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Invalid or expired access token"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- Access token hợp lệ nhưng user tương ứng không còn tồn tại.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Authenticated user no longer exists"
+}
+```
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- `req.user` không tồn tại, nghĩa là request chưa được xác thực.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized"
 }
 ```
 
@@ -213,7 +262,7 @@ None.
 
 ### 5.3. Forbidden
 
-**Status Code:** `403 Forbidden`
+**HTTP Status:** `403 Forbidden`
 
 **When:**
 
@@ -224,14 +273,32 @@ None.
 ```json
 {
   "success": false,
-  "code": "FORBIDDEN",
-  "message": "You do not have permission to reject bookings"
+  "message": "You do not have permission to access this resource"
 }
 ```
 
 ---
 
-### 5.4. Booking Not Found
+### 5.4. Inactive Account
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- User đã xác thực thành công nhưng tài khoản có trạng thái `INACTIVE`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "User account is inactive"
+}
+```
+
+---
+
+### 5.5. Booking Not Found
 
 **Status Code:** `404 Not Found`
 
@@ -244,7 +311,6 @@ None.
 ```json
 {
   "success": false,
-  "code": "BOOKING_NOT_FOUND",
   "message": "Booking not found"
 }
 ```
@@ -265,7 +331,6 @@ None.
 ```json
 {
   "success": false,
-  "code": "INVALID_BOOKING_STATUS",
   "message": "Only pending bookings can be rejected"
 }
 ```
@@ -287,7 +352,6 @@ None.
 ```json
 {
   "success": false,
-  "code": "INTERNAL_SERVER_ERROR",
   "message": "Internal server error"
 }
 ```
