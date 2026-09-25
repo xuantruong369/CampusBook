@@ -122,13 +122,12 @@ None.
 }
 ```
 
-| Field        | Type   | Description                        |
-| ------------ | ------ | ---------------------------------- |
-| accessToken  | string | Token dùng để xác thực API         |
-| refreshToken | string | Token dùng để cấp Access Token mới |
-| user.id      | string | ID người dùng                      |
-| user.email   | string | Email đăng nhập                    |
-| user.role    | string | Vai trò người dùng                 |
+| Field       | Type   | Description                |
+| ----------- | ------ | -------------------------- |
+| accessToken | string | Token dùng để xác thực API |
+| user.id     | string | ID người dùng              |
+| user.email  | string | Email đăng nhập            |
+| user.role   | string | Vai trò người dùng         |
 
 ## 5. Error Responses
 

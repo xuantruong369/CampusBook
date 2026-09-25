@@ -1,4 +1,3 @@
-import { success } from "zod";
 import * as authService from "../services/auth.service.js";
 import { env } from "../config/env.js";
 import ms from "ms";
@@ -45,4 +44,57 @@ export const requestAccount = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    await authService.changePassword({
+      user: req.user,
+      currentPassword,
+      newPassword,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const refreshAccessToken = async (req, res, next) => {
+  try {
+    const { refreshToken } = req.cookies;
+
+    const data = await authService.refreshAccessToken(refreshToken);
+
+    return res.status(200).json({
+      success: true,
+      message: "Access token refreshed successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logout = async (req, res, next) => {
+  const { refreshToken } = req.cookies;
+
+  await authService.logout(refreshToken);
+
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Logout successful",
+  });
 };

@@ -10,6 +10,7 @@ import { env } from "../config/env.js";
 import bcrypt from "bcrypt";
 import prisma from "../config/database.js";
 import { assignAdminId } from "../utils/assignAdminId.js";
+import { verifyRefreshToken } from "../utils/verifyRefreshToken.js";
 
 export const login = async ({ email, password }) => {
   const user = await authRepo.findUserByEmail(email);
@@ -73,27 +74,146 @@ export const requestAccount = async ({
     throw new ApiError(409, "Account request is already pending");
   }
 
-  return prisma.$transaction(async (tx) => {
-    const accountRequest = await authRepo.createAccountRequests({
-      employeeCode,
-      fullName,
-      email,
-      phone,
-      department,
-      db: tx,
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const accountRequest = await authRepo.createAccountRequests({
+        employeeCode,
+        fullName,
+        email,
+        phone,
+        department,
+        db: tx,
+      });
+
+      await authRepo.createNotification(
+        {
+          userId: assignAdminId(),
+          type: NotificationType.ACCOUNT_REQUESTED,
+          title: "Có yêu cầu cấp tài khoản mới",
+          message: `${fullName} đã gửi yêu cầu cấp tài khoản.`,
+          referenceId: accountRequest.id,
+        },
+        tx,
+      );
+
+      return accountRequest;
     });
+  } catch (error) {
+    if (error.code === "P2002") {
+      throw new ApiError(409, "Account request is already pending");
+    }
 
-    await authRepo.createNotification(
-      {
-        userId: assignAdminId(),
-        type: NotificationType.ACCOUNT_REQUESTED,
-        title: "Có yêu cầu cấp tài khoản mới",
-        message: `${fullName} đã gửi yêu cầu cấp tài khoản.`,
-        referenceId: accountRequest.id,
-      },
-      tx,
-    );
+    throw error;
+  }
+};
 
-    return accountRequest;
-  });
+export const changePassword = async ({
+  user,
+  currentPassword,
+  newPassword,
+}) => {
+  const isCurrentPasswordValid = await bcrypt.compare(
+    currentPassword,
+    user.passwordHash,
+  );
+
+  if (!isCurrentPasswordValid) {
+    throw new ApiError(401, "Current password is incorrect");
+  }
+
+  const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+  await authRepo.updatePasswordHash(user.id, newPasswordHash);
+};
+
+export const refreshAccessToken = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new ApiError(401, "Refresh token is required");
+  }
+
+  let payload;
+
+  try {
+    payload = verifyRefreshToken(refreshToken);
+  } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      throw new ApiError(401, "Refresh token expired");
+    }
+
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const { sub: userId, sessionId } = payload;
+
+  if (!userId || !sessionId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const session = await authRepo.findSessionByIdWithUser(sessionId);
+
+  if (!session || session.userId !== userId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (session.revokedAt !== null) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (session.expiresAt <= new Date()) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const hashedRefreshToken = hashToken(refreshToken);
+
+  if (hashedRefreshToken !== session.refreshTokenHash) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (session.user.status === UserStatus.INACTIVE) {
+    throw new ApiError(403, "Account is inactive");
+  }
+
+  const accessToken = generateAccessToken(session.user);
+
+  return {
+    accessToken,
+  };
+};
+
+export const logout = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new ApiError(401, "Refresh token is required");
+  }
+
+  let payload;
+
+  try {
+    payload = verifyRefreshToken(refreshToken);
+  } catch (error) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const { sessionId } = payload;
+
+  if (!sessionId) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  const session = await authRepo.findSessionById(sessionId);
+
+  if (!session) {
+    throw new ApiError(401, "Invalid session");
+  }
+
+  if (session.revokedAt) {
+    throw new ApiError(401, "Session has been revoked");
+  }
+
+  const hashedRefreshToken = hashToken(refreshToken);
+
+  if (hashedRefreshToken !== session.refreshTokenHash) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  await authRepo.revokeSessionById(session.id);
 };

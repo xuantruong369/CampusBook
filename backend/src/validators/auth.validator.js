@@ -1,18 +1,20 @@
 import z from "zod";
 
+const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(100, "Password must not exceed 100 characters")
+  .regex(
+    /^[a-zA-Z0-9_]+$/,
+    "Password can only contain letters, numbers, and underscores",
+  );
+
 export const loginSchema = z.object({
   email: z
     .email()
     .toLowerCase()
     .max(255, "Email must not exceed 255 characters"),
-  password: z
-    .string()
-    .min(8)
-    .max(100)
-    .regex(
-      /^[a-zA-Z0-9_]+$/,
-      "password chỉ được chứa chữ cái, chữ số và dấu gạch dưới",
-    ),
+  password: passwordSchema,
 });
 
 export const requestAccountSchema = z.object({
@@ -53,3 +55,18 @@ export const requestAccountSchema = z.object({
     .optional()
     .nullable(),
 });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: passwordSchema,
+    newPassword: passwordSchema,
+    confirmPassword: passwordSchema,
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "New password must be different from current password",
+    path: ["newPassword"],
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });

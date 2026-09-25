@@ -175,9 +175,8 @@ None.
 
 **When:**
 
-- `id` không phải UUID hợp lệ.
-- `id` bị thiếu trong path theo route được định nghĩa.
-- `id` có giá trị nhưng không đúng định dạng UUID.
+- `id` có giá trị nhưng không phải UUID hợp lệ.
+- `id` không đúng định dạng theo validation schema.
 
 **Response:**
 
@@ -290,6 +289,31 @@ None.
 {
   "success": false,
   "message": "User account is inactive"
+}
+```
+
+### 5.8. Route Not Found
+
+**HTTP Status:** `404 Not Found`
+
+**When:**
+
+- `id` bị thiếu trong path.
+- URL không match với route `/api/v1/account-requests/:id`.
+- Endpoint không tồn tại.
+
+**Example:**
+
+```http
+GET /api/v1/account-requests/
+```
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Route not found"
 }
 ```
 
