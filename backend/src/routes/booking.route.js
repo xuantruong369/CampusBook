@@ -15,9 +15,10 @@ import { validate } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
+router.use(protectedRoute);
+
 router.patch(
   "/:id/reject",
-  protectedRoute,
   authorize(UserRole.ADMIN),
   validate(rejectBookingParamsSchema, "params"),
   validate(rejectBookingBodySchema),
@@ -26,7 +27,6 @@ router.patch(
 
 router.patch(
   "/:id/cancel",
-  protectedRoute,
   authorize(UserRole.LECTURER),
   validate(cancelBookingParamsSchema, "params"),
   cancelBookingController,
