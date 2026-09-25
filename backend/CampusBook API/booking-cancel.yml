@@ -8,11 +8,11 @@ http:
   url: http://localhost:5001/api/v1/bookings/:id/cancel
   params:
     - name: id
-      value: 09b217ee-9f9a-46d9-8066-e616b8fbdc01
+      value: 00247c8d-51f2-47b6-ac4e-a283fd170425
       type: path
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJub25jZSI6InMyazg2YnZxcWYiLCJpYXQiOjE3ODk4NDkwMjcsImV4cCI6MTc4OTg0OTkyN30.FDLkJLe5Ak1p9ajMm_xDFNSOFfaVaw4jiB38gCi8u9c
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJub25jZSI6Im9pdmRvMHBoZzR0IiwiaWF0IjoxNzkwMzUzMDM0LCJleHAiOjE3OTAzNTM5MzR9.55cNU2yB48zQZfDZccaz-ugsXNblK5cLKNqffahSkik
 
 settings:
   encodeUrl: true
