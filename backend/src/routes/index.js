@@ -2,7 +2,7 @@ import { Router } from "express";
 import authRoutes from "./auth.route.js";
 import lecturerRoute from "./lecturer.route.js";
 import accountRequestRoutes from "./account-request.route.js";
-import scheduleAvailableRoutes from "./schedule-available.routes.js";
+import scheduleAvailableRoutes from "./schedule.route.js";
 
 const router = Router();
 
