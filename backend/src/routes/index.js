@@ -4,7 +4,7 @@ import lecturerRoute from "./lecturer.route.js";
 import accountRequestRoutes from "./account-request.route.js";
 import roomRoutes from "./room.route.js";
 import bookingRoutes from "./booking.route.js";
-import scheduleAvailableRoutes from "./schedule.route.js";
+import scheduleRoutes from "./schedule.route.js";
 
 const router = Router();
 
@@ -13,6 +13,6 @@ router.use("/lecturers", lecturerRoute);
 router.use("/account-requests", accountRequestRoutes);
 router.use("/rooms", roomRoutes);
 router.use("/bookings", bookingRoutes);
-router.use("/schedule/available", scheduleAvailableRoutes);
+router.use("/schedule", scheduleRoutes);
 
 export default router;

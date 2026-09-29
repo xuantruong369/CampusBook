@@ -9,7 +9,7 @@ const router = Router();
 router.use(protectedRoute);
 
 router.get(
-  "/",
+  "/available",
   protectedRoute,
   validate(availablesScheduleSchema, "query"),
   getAvailableScheduleController,
