@@ -1,57 +1,104 @@
 # In-Use Schedule API
 
-> Cho phép cán bộ quản lý xem danh sách các phòng đang được sử dụng tại thời điểm hiện tại.
+> Cho phép quản trị viên tìm các phòng đã được sử dụng trong một khoảng thời gian cụ thể.
 
 ## 1. Overview (Tổng quan)
 
-| Field | Value |
-| --- | --- |
-| Feature ID | UC-13 |
-| Feature | Schedule Management |
-| API | In-Use Schedule |
-| Priority | High |
-| Actor | Admin |
-| Method | GET |
-| Endpoint | `/api/v1/schedule/in-use` |
-| Status | TODO |
+| Field      | Value                     |
+| ---------- | ------------------------- |
+| Feature ID | UC-13                     |
+| Feature    | Schedule Management       |
+| API        | In-Use Schedule           |
+| Priority   | High                      |
+| Actor      | Admin                     |
+| Method     | GET                       |
+| Endpoint   | `/api/v1/schedule/in-use` |
+| Status     | TODO                      |
 
 ## 2. Purpose (Mục đích)
 
-Cho phép Admin kiểm tra các facility đang được sử dụng tại thời điểm gọi API.
+Cho phép `ADMIN` kiểm tra các facility đã được sử dụng trong khoảng thời gian được yêu cầu.
 
-API sử dụng dữ liệu `bookings` và `facilities` để xác định các facility đang có booking hợp lệ và thời gian sử dụng bao phủ thời điểm hiện tại.
+API sử dụng dữ liệu `facilities`, `bookings` và `users` để xác định các facility có booking đã được xác nhận và có thời gian giao với khoảng thời gian cần kiểm tra.
 
-Chức năng này thuộc UC-13 – Quản lý lịch phòng, cụ thể là **Kiểm tra phòng nào đang được sử dụng**.
+Chỉ booking có status `CONFIRMED` mới được tính là booking đã được xác nhận và được sử dụng để xác định facility đã được sử dụng.
+
+Booking có status `PENDING`, `REJECTED` hoặc `CANCELLED` không được tính vào kết quả.
+
+Chức năng này thuộc UC-13 – Quản lý lịch phòng, cụ thể là **Kiểm tra các phòng đã được sử dụng**.
+
+API chỉ có nhiệm vụ kiểm tra và trả về các facility có booking `CONFIRMED` giao với khoảng thời gian được yêu cầu. API này không tạo, cập nhật hoặc thay đổi booking hoặc facility.
 
 ## 3. Requirements
 
 ### 3.1. Input Validation
 
-Không có Request Body, Path Parameter hoặc Query Parameter bắt buộc.
+#### `startAt`
 
-Thời điểm kiểm tra được xác định bằng thời điểm hiện tại của hệ thống khi API được xử lý.
+| Rule        | Requirement              |
+| ----------- | ------------------------ |
+| Type        | `string`                 |
+| Required    | No                       |
+| Format      | ISO 8601 DateTime hợp lệ |
+| Default     | Thời điểm hiện tại       |
+| Other Rules | Phải nhỏ hơn `endAt`     |
+
+#### `endAt`
+
+| Rule        | Requirement                                              |
+| ----------- | -------------------------------------------------------- |
+| Type        | `string`                                                 |
+| Required    | No                                                       |
+| Format      | ISO 8601 DateTime hợp lệ                                 |
+| Default     | `startAt + 2 hours`                                      |
+| Other Rules | Phải lớn hơn `startAt` và khoảng thời gian tối đa 24 giờ |
 
 ### 3.2. Business Rules
 
-| ID | Rule |
-| --- | --- |
-| BR-SCHEDULE-016 | Chỉ người dùng có role `ADMIN` được sử dụng API này. |
-| BR-SCHEDULE-017 | Facility được xem là đang sử dụng khi có booking `CONFIRMED` tại thời điểm hiện tại. |
-| BR-SCHEDULE-018 | Thời điểm hiện tại phải thỏa `startAt <= currentTime < endAt`. |
-| BR-SCHEDULE-019 | Booking `PENDING`, `REJECTED` hoặc `CANCELLED` không làm facility được xem là đang sử dụng. |
-| BR-SCHEDULE-020 | Kết quả cung cấp thông tin facility và booking đang sử dụng facility đó. |
-| BR-SCHEDULE-021 | Nếu không có facility đang sử dụng, API trả danh sách rỗng. |
-| BR-SCHEDULE-022 | API chỉ đọc dữ liệu và không thay đổi facility hoặc booking. |
+| ID              | Rule                                                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| BR-SCHEDULE-016 | Chỉ người dùng có role `ADMIN` được phép sử dụng API kiểm tra phòng đã được sử dụng.                                                |
+| BR-SCHEDULE-017 | `startAt` và `endAt` không bắt buộc phải được truyền từ client.                                                                     |
+| BR-SCHEDULE-018 | Nếu không truyền `startAt`, hệ thống sử dụng thời điểm hiện tại làm thời điểm bắt đầu kiểm tra.                                     |
+| BR-SCHEDULE-019 | Nếu không truyền `endAt`, hệ thống sử dụng thời điểm `startAt + 2 hours` làm thời điểm kết thúc kiểm tra.                           |
+| BR-SCHEDULE-020 | Nếu chỉ truyền `endAt`, hệ thống sử dụng thời điểm `endAt - 2 hours` làm `startAt`.                                                 |
+| BR-SCHEDULE-021 | `startAt` phải nhỏ hơn `endAt`.                                                                                                     |
+| BR-SCHEDULE-022 | Khoảng thời gian kiểm tra không được vượt quá 24 giờ.                                                                               |
+| BR-SCHEDULE-023 | Facility được xem là đã được sử dụng nếu tồn tại booking có status `CONFIRMED` và có thời gian giao với khoảng `startAt` - `endAt`. |
+| BR-SCHEDULE-024 | Booking `PENDING`, `REJECTED` hoặc `CANCELLED` không được tính là booking đã sử dụng facility.                                      |
+| BR-SCHEDULE-025 | Kết quả chỉ trả các facility có booking `CONFIRMED` giao với toàn bộ hoặc một phần khoảng thời gian yêu cầu.                        |
+| BR-SCHEDULE-026 | API chỉ đọc dữ liệu và không thay đổi facility hoặc booking.                                                                        |
+| BR-SCHEDULE-027 | Hai khoảng thời gian được xem là giao nhau khi `booking.startAt < requested.endAt` và `booking.endAt > requested.startAt`.          |
 
-> **Proposed Rules:** Việc xác định “đang sử dụng” bằng booking `CONFIRMED` với `startAt <= currentTime < endAt` được đề xuất từ cấu trúc `bookings` và mục tiêu của UC-13. Tài liệu nguồn chưa quy định chi tiết thuật toán của API này.
+> **Rules**
+>
+> Giá trị mặc định của `startAt` là thời điểm hiện tại.
+>
+> Nếu không truyền `endAt`, giá trị mặc định của `endAt` là `startAt + 2 hours`.
+>
+> Nếu chỉ truyền `endAt`, hệ thống sử dụng `endAt - 2 hours` làm `startAt`.
+>
+> Khoảng thời gian kiểm tra tối đa là 24 giờ.
+>
+> Facility được xem là đã được sử dụng nếu tồn tại booking có status `CONFIRMED` và có thời gian giao với khoảng thời gian yêu cầu.
+>
+> Booking `PENDING`, `REJECTED` hoặc `CANCELLED` không được tính là booking đã sử dụng facility.
+>
+> Hai khoảng thời gian được xem là giao nhau khi:
+>
+> `booking.startAt < requested.endAt`
+>
+> và
+>
+> `booking.endAt > requested.startAt`.
 
 ## 4. API Specification
 
 ### 4.1. Endpoint
 
-| Method | URL |
-| --- | --- |
-| GET | `/api/v1/schedule/in-use` |
+| Method | URL                       |
+| ------ | ------------------------- |
+| GET    | `/api/v1/schedule/in-use` |
 
 ```http
 GET /api/v1/schedule/in-use
@@ -59,10 +106,10 @@ GET /api/v1/schedule/in-use
 
 ### 4.2. Required Configuration
 
-| Requirement | Required | Value | Description |
-| --- | --- | --- | --- |
-| Authorization | Yes | `Bearer <access_token>` | Access Token của người dùng |
-| Bearer Token | Yes | JWT hợp lệ | Token phải thuộc tài khoản có role `ADMIN` |
+| Requirement   | Required | Value                   | Description                                |
+| ------------- | -------- | ----------------------- | ------------------------------------------ |
+| Authorization | Yes      | `Bearer <access_token>` | Access Token của người dùng                |
+| Bearer Token  | Yes      | JWT hợp lệ              | Token phải thuộc tài khoản có role `ADMIN` |
 
 ### 4.3. Body
 
@@ -74,7 +121,64 @@ None.
 
 ### 4.5. Query
 
-None.
+`startAt` và `endAt` đều **không bắt buộc** vì hệ thống có giá trị mặc định.
+
+#### Example 1: Không truyền query
+
+```http
+GET /api/v1/schedule/in-use
+```
+
+Hệ thống sử dụng:
+
+```text
+startAt = current time
+endAt   = startAt + 2 hours
+```
+
+#### Example 2: Chỉ truyền `startAt`
+
+```http
+GET /api/v1/schedule/in-use?startAt=2026-09-20T08:00:00Z
+```
+
+Hệ thống sử dụng:
+
+```text
+startAt = 2026-09-20T08:00:00Z
+endAt   = 2026-09-20T10:00:00Z
+```
+
+#### Example 3: Chỉ truyền `endAt`
+
+```http
+GET /api/v1/schedule/in-use?endAt=2026-09-20T10:00:00Z
+```
+
+Hệ thống sử dụng:
+
+```text
+startAt = 2026-09-20T08:00:00Z
+endAt   = 2026-09-20T10:00:00Z
+```
+
+#### Example 4: Truyền cả hai
+
+```http
+GET /api/v1/schedule/in-use?startAt=2026-09-20T08:00:00Z&endAt=2026-09-20T10:00:00Z
+```
+
+Hệ thống sử dụng đúng giá trị:
+
+```text
+startAt = 2026-09-20T08:00:00Z
+endAt   = 2026-09-20T10:00:00Z
+```
+
+| Parameter | Type   | Required | Description                              |
+| --------- | ------ | -------- | ---------------------------------------- |
+| `startAt` | string | No       | Thời điểm bắt đầu cần kiểm tra facility  |
+| `endAt`   | string | No       | Thời điểm kết thúc cần kiểm tra facility |
 
 ### 4.6. Success Response
 
@@ -105,7 +209,9 @@ None.
 }
 ```
 
-Nếu không có facility đang được sử dụng:
+Chỉ booking có status `CONFIRMED` mới xuất hiện trong response.
+
+Nếu không có facility nào có booking `CONFIRMED` giao với khoảng thời gian yêu cầu, trả `200 OK` với `data: []`.
 
 ```json
 {
@@ -117,11 +223,33 @@ Nếu không có facility đang được sử dụng:
 
 ## 5. Error Responses
 
-### 5.1. Unauthorized
+### 5.1. Validation Error
+
+**HTTP Status:** `400 Bad Request`
+
+**When:**
+
+- `startAt` sai định dạng ISO 8601.
+- `endAt` sai định dạng ISO 8601.
+- `startAt >= endAt`.
+- Khoảng thời gian kiểm tra vượt quá 24 giờ.
+
+```json
+{
+  "success": false,
+  "message": "Validation failed"
+}
+```
+
+### 5.2. Unauthorized
 
 **HTTP Status:** `401 Unauthorized`
 
-**When:** Thiếu Access Token, token không hợp lệ hoặc hết hạn.
+**When:**
+
+- Thiếu Access Token.
+- Token không hợp lệ.
+- Token hết hạn.
 
 ```json
 {
@@ -130,7 +258,7 @@ Nếu không có facility đang được sử dụng:
 }
 ```
 
-### 5.2. Forbidden
+### 5.3. Forbidden
 
 **HTTP Status:** `403 Forbidden`
 
@@ -143,7 +271,7 @@ Nếu không có facility đang được sử dụng:
 }
 ```
 
-### 5.3. Account Inactive
+### 5.4. Account Inactive
 
 **HTTP Status:** `403 Forbidden`
 
@@ -156,11 +284,11 @@ Nếu không có facility đang được sử dụng:
 }
 ```
 
-### 5.4. Internal Server Error
+### 5.5. Internal Server Error
 
 **HTTP Status:** `500 Internal Server Error`
 
-**When:** Database hoặc quá trình truy vấn booking/facility xảy ra lỗi.
+**When:** Database hoặc quá trình truy vấn facility/booking/user xảy ra lỗi.
 
 ```json
 {
@@ -175,38 +303,85 @@ Nếu không có facility đang được sử dụng:
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Admin GET /schedule/in-use]
+
+    A([Start]) --> B[ADMIN GET /schedule/in-use]
+
     B --> C[Authenticate]
-    C -->|Invalid| D[401 Unauthorized]
-    C -->|Valid| E{Role ADMIN?}
-    E -->|No| F[403 Forbidden]
-    E -->|Yes| G[Get current system time]
-    G --> H[Find CONFIRMED bookings]
-    H --> I[Filter startAt <= now < endAt]
-    I --> J[Load Facility and User]
-    J --> K[Build in-use list]
-    K --> L[200 OK]
-    L --> M([End])
+
+    C -->|Invalid| D[Return 401 Unauthorized]
+
+    C -->|Valid| E{Account ACTIVE?}
+
+    E -->|No| F[Return 403 Forbidden]
+
+    E -->|Yes| G{Role ADMIN?}
+
+    G -->|No| H[Return 403 Forbidden]
+
+    G -->|Yes| I[Validate query parameters]
+
+    I -->|Invalid| J[Return 400 Bad Request]
+
+    I -->|Valid| K[Apply default startAt/endAt]
+
+    K --> L[Find CONFIRMED bookings]
+
+    L --> M[Check booking time overlap]
+
+    M --> N[Load Facility and User]
+
+    N --> O[Build in-use facility list]
+
+    O --> P[Return 200 In-use Facilities]
+
+    P --> Q([End])
 ```
 
 ### 6.2. Sequence Diagram
 
 ```mermaid
 sequenceDiagram
+
     actor Admin
     participant Route as Schedule Route
-    participant Auth as Auth Middleware
+    participant Auth as Middleware
+    participant Validator as Schedule Validator
     participant Controller as Schedule Controller
     participant Service as Schedule Service
     participant DB as Prisma / PostgreSQL
 
-    Admin->>Route: GET /api/v1/schedule/in-use
-    Route->>Auth: Verify token and ADMIN role
-    Auth->>Controller: Authorized request
-    Controller->>Service: getInUseFacilities()
-    Service->>Service: Get current system time
-    Service->>DB: Find CONFIRMED bookings where startAt <= now < endAt
-    DB-->>Service: Active bookings + facility + user
-    Service-->>Controller: In-use facilities
-    Controller-->>Admin: 200 OK
+    Admin->>Route: GET /api/v1/schedule/in-use?startAt&endAt
+
+    Route->>Auth: Verify token, account status and ADMIN role
+
+    alt Invalid or expired token
+        Auth-->>Admin: 401 Unauthorized
+    else Inactive account
+        Auth-->>Admin: 403 Forbidden
+    else Non-ADMIN role
+        Auth-->>Admin: 403 Forbidden
+    else Authorized
+        Auth-->>Route: Authenticated ADMIN
+
+        Route->>Validator: Validate and transform query
+
+        Validator->>Validator: Apply default startAt/endAt
+
+        alt Invalid query
+            Validator-->>Route: Validation error
+            Route-->>Admin: 400 Bad Request
+        else Valid query
+            Validator-->>Controller: Validated startAt/endAt
+
+            Controller->>Service: getInUseFacilities(startAt, endAt)
+
+            Service->>DB: Find CONFIRMED bookings with overlapping time
+
+            DB-->>Service: Confirmed bookings + facility + user
+
+            Service-->>Controller: In-use facilities
+
+            Controller-->>Admin: 200 OK
+        end
+    end
 ```
