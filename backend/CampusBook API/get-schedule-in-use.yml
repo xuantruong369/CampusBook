@@ -5,10 +5,17 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5001/api/v1/schedule/in-use
+  url: "{{baseUrl}}/schedule/in-use?startAt=2026-09-14T08:00:00.000Z&endAt=2026-09-15T08:00:00.000Z"
+  params:
+    - name: startAt
+      value: 2026-09-14T08:00:00.000Z
+      type: query
+    - name: endAt
+      value: 2026-09-15T08:00:00.000Z
+      type: query
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6IjI4NHlrejc5Ynh3aSIsImlhdCI6MTc4OTg1OTAzMSwiZXhwIjoxNzg5ODU5OTMxfQ.hesUA24aWPI1GN9_WNeLh-Gftsn9jiprrR35e158YN4
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6Imx6bnJ6dmhsemxyIiwiaWF0IjoxNzkwNjk5OTgzLCJleHAiOjE3OTA3MDA4ODN9.1nVM5FkiyqeqF_YxsbZ2pebJplqJhbKf_OkWAaroRtw
 
 settings:
   encodeUrl: true
