@@ -1,4 +1,7 @@
-import { getAvailableSchedules } from "../services/schedule.service.js";
+import {
+  getAvailableSchedules,
+  getInUseFacilities,
+} from "../services/schedule.service.js";
 
 export const getAvailableScheduleController = async (req, res, next) => {
   try {
@@ -10,5 +13,19 @@ export const getAvailableScheduleController = async (req, res, next) => {
     });
   } catch (error) {
     return next(error);
+  }
+};
+
+export const getInUseFacilitiesController = async (req, res, next) => {
+  try {
+    const data = await getInUseFacilities(req.query);
+
+    return res.status(200).json({
+      success: true,
+      message: "In-use facilities retrieved successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
   }
 };
