@@ -5,81 +5,132 @@ import {
   BookingStatus,
   FacilityStatus,
   NotificationType,
+  FacilityBookingType,
 } from "@prisma/client";
 
 import * as bookingRepo from "../repositories/booking.repository.js";
 import { assignAdminId } from "../utils/assignAdminId.js";
 
-export const createBooking = async ({
-  userId,
-  facilityId,
-  startAt,
-  endAt,
-  purpose,
-}) => {
-  // BR-002
-  const facility = await bookingRepo.findFacilityById(facilityId);
+export const createBooking = async (data, userId) => {
+  const facility = await bookingRepo.findFacilityById(data.facilityId);
 
-  if (!facility) {
+  if (!facility || facility.status !== FacilityStatus.ACTIVE) {
     throw new ApiError(404, "Facility not found");
   }
 
-  // BR-003
-  if (facility.status !== FacilityStatus.ACTIVE) {
-    throw new ApiError(
-      400,
-      "Facility is not available for booking",
-    );
-  }
+  return prisma.$transaction(
+    async (tx) => {
+      const currentFacility = await bookingRepo.findFacilityById(
+        data.facilityId,
+        tx,
+      );
 
-  // BR-004
-  const conflict = await bookingRepo.findOverlappingBooking({
-    facilityId,
-    startAt,
-    endAt,
-  });
+      if (
+        !currentFacility ||
+        currentFacility.status !== FacilityStatus.ACTIVE
+      ) {
+        throw new ApiError(404, "Facility not found");
+      }
 
-  if (conflict) {
-    throw new ApiError(
-      409,
-      "Facility is already booked for the selected time",
-    );
-  }
+      const conflict = await bookingRepo.findConflictingBooking(
+        data.facilityId,
+        data.startAt,
+        data.endAt,
+        tx,
+      );
 
- return prisma.$transaction(async (tx) => {
-  const booking = await bookingRepo.createBooking(
-    {
-      userId,
-      facilityId,
-      startAt,
-      endAt,
-      purpose,
-      status: BookingStatus.PENDING,
+      if (conflict) {
+        throw new ApiError(
+          409,
+          "Facility is already booked for the selected time",
+        );
+      }
+
+      if (currentFacility.bookingType === FacilityBookingType.AUTO) {
+        const booking = await bookingRepo.createBooking(
+          {
+            facilityId: data.facilityId,
+            userId,
+            startAt: data.startAt,
+            endAt: data.endAt,
+            purpose: data.purpose,
+            status: "CONFIRMED",
+          },
+          tx,
+        );
+
+        await bookingRepo.createNotification(
+          {
+            userId,
+            type: "BOOKING_APPROVED",
+            title: "Booking approved",
+            message: "Your booking has been automatically approved.",
+            referenceId: booking.id,
+            isRead: false,
+          },
+          tx,
+        );
+
+        return booking;
+      }
+
+      if (currentFacility.bookingType === FacilityBookingType.APPROVAL) {
+        const admin = await bookingRepo.findActiveAdmin(tx);
+
+        if (!admin) {
+          throw new ApiError(
+            503,
+            "No active administrator is available to process the booking",
+          );
+        }
+
+        const booking = await bookingRepo.createBooking(
+          {
+            facilityId: data.facilityId,
+            userId,
+            startAt: data.startAt,
+            endAt: data.endAt,
+            purpose: data.purpose,
+            status: "PENDING",
+          },
+          tx,
+        );
+
+        await bookingRepo.createNotification(
+          {
+            userId: admin.id,
+            type: "BOOKING_REQUESTED",
+            title: "New booking request",
+            message: "A new booking request requires your approval.",
+            referenceId: booking.id,
+            isRead: false,
+          },
+          tx,
+        );
+
+        return booking;
+      }
+
+      throw new ApiError(500, "Invalid facility booking type");
     },
-    tx,
+    {
+      isolationLevel: "Serializable",
+    },
   );
-
-  return booking;
-});
 };
 
 export const getMyBookings = async (userId) => {
   return await bookingRepo.findBookingsByUserId(userId);
 };
 
-export const getBookingList = async ({
-  status,
-  page,
-  limit,
-}) => {
+export const getBookingList = async ({ status, page, limit }) => {
   const skip = (page - 1) * limit;
 
-  const { items, totalItems } =
-    await bookingRepo.findAllBookings({
-      status,
-      skip,
-      limit,
-    });
+  const { items, totalItems } = await bookingRepo.findAllBookings({
+    status,
+    skip,
+    limit,
+  });
 
   return {
     items,
@@ -110,10 +161,7 @@ export const approveBooking = async (bookingId, approverId) => {
   }
 
   if (booking.status !== BookingStatus.PENDING) {
-    throw new ApiError(
-      409,
-      "Only pending bookings can be approved",
-    );
+    throw new ApiError(409, "Only pending bookings can be approved");
   }
 
   return prisma.$transaction(async (tx) => {

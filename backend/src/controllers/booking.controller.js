@@ -2,14 +2,18 @@ import * as bookingService from "../services/booking.service.js";
 
 export const createBooking = async (req, res, next) => {
   try {
-    const booking = await bookingService.createBooking({
-      userId: req.user.id,
-      ...req.body,
-    });
+    const booking = await bookingService.createBooking(
+      {
+        facilityId: req.body.facilityId,
+        startAt: req.body.startAt,
+        endAt: req.body.endAt,
+        purpose: req.body.purpose,
+      },
+      req.user.id,
+    );
 
     return res.status(201).json({
       success: true,
-      message: "Booking request created successfully",
       data: booking,
     });
   } catch (error) {

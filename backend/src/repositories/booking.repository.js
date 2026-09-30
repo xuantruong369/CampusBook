@@ -1,16 +1,12 @@
 import prisma from "../config/database.js";
 
-export const findFacilityById = (facilityId) => {
-  return prisma.facility.findUnique({
+export const findFacilityById = (facilityId, db = prisma) => {
+  return db.facility.findUnique({
     where: { id: facilityId },
   });
 };
 
-export const findOverlappingBooking = ({
-  facilityId,
-  startAt,
-  endAt,
-}) => {
+export const findOverlappingBooking = ({ facilityId, startAt, endAt }) => {
   return prisma.booking.findFirst({
     where: {
       facilityId,
@@ -60,11 +56,7 @@ export const findBookingsByUserId = (userId) => {
   });
 };
 
-export const findAllBookings = async ({
-  status,
-  skip,
-  limit,
-}) => {
+export const findAllBookings = async ({ status, skip, limit }) => {
   const where = status ? { status } : {};
 
   const [items, totalItems] = await Promise.all([
@@ -137,11 +129,7 @@ export const findBookingById = (bookingId) => {
   });
 };
 
-export const updateBookingApproval = (
-  bookingId,
-  approvedBy,
-  db = prisma,
-) => {
+export const updateBookingApproval = (bookingId, approvedBy, db = prisma) => {
   return db.booking.update({
     where: {
       id: bookingId,
@@ -156,6 +144,51 @@ export const updateBookingApproval = (
       status: true,
       approvedBy: true,
       approvedAt: true,
+    },
+  });
+};
+
+export const findConflictingBooking = (
+  facilityId,
+  startAt,
+  endAt,
+  db = prisma,
+) => {
+  return db.booking.findFirst({
+    where: {
+      facilityId,
+      status: {
+        in: ["PENDING", "CONFIRMED"],
+      },
+      startAt: {
+        lt: endAt,
+      },
+      endAt: {
+        gt: startAt,
+      },
+    },
+    select: {
+      id: true,
+    },
+  });
+};
+
+export const findActiveAdmin = (db = prisma) => {
+  return db.user.findFirst({
+    where: {
+      role: "ADMIN",
+      status: "ACTIVE",
+    },
+    orderBy: [
+      {
+        createdAt: "asc",
+      },
+      {
+        id: "asc",
+      },
+    ],
+    select: {
+      id: true,
     },
   });
 };
