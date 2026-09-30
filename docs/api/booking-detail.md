@@ -4,16 +4,16 @@
 
 ## 1. Overview (Tổng quan)
 
-| Field | Value |
-|------|------|
-| Feature ID | UC-12 |
-| Feature | Booking Management |
-| API | Booking Detail |
-| Priority | High |
-| Actor | Admin |
-| Method | GET |
-| Endpoint | `/api/v1/bookings/{id}` |
-| Status | TODO |
+| Field      | Value                   |
+| ---------- | ----------------------- |
+| Feature ID | UC-12                   |
+| Feature    | Booking Management      |
+| API        | Booking Detail          |
+| Priority   | High                    |
+| Actor      | Admin                   |
+| Method     | GET                     |
+| Endpoint   | `/api/v1/bookings/{id}` |
+| Status     | TODO                    |
 
 ---
 
@@ -31,23 +31,23 @@ API trả về thông tin người đặt, phòng, thời gian sử dụng, mụ
 
 #### `id`
 
-| Rule | Requirement |
-|------|-------------|
-| Type | `UUID` |
-| Required | Yes |
-| Format | UUID hợp lệ |
+| Rule     | Requirement |
+| -------- | ----------- |
+| Type     | `UUID`      |
+| Required | Yes         |
+| Format   | UUID hợp lệ |
 
 ---
 
 ### 3.2. Business Rules
 
-| ID | Rule |
-|----|------|
-| BR-BOOK-301 | Chỉ Admin được phép truy cập API |
-| BR-BOOK-302 | Booking phải tồn tại trong hệ thống |
-| BR-BOOK-303 | Trả về đầy đủ thông tin người đặt và phòng |
+| ID          | Rule                                                                   |
+| ----------- | ---------------------------------------------------------------------- |
+| BR-BOOK-301 | Chỉ Admin được phép truy cập API                                       |
+| BR-BOOK-302 | Booking phải tồn tại trong hệ thống                                    |
+| BR-BOOK-303 | Trả về đầy đủ thông tin người đặt và phòng                             |
 | BR-BOOK-304 | Nếu booking chưa được duyệt thì `approvedBy` và `approvedAt` là `null` |
-| BR-BOOK-305 | Nếu booking chưa bị từ chối thì `rejectionReason` là `null` |
+| BR-BOOK-305 | Nếu booking chưa bị từ chối thì `rejectionReason` là `null`            |
 
 ---
 
@@ -63,9 +63,9 @@ GET /api/v1/bookings/{id}
 
 ### 4.2. Required Configuration
 
-| Requirement | Required | Value | Description |
-|------------|----------|-------|-------------|
-| Authorization | Yes | `Bearer <access_token>` | Access Token của Admin |
+| Requirement   | Required | Value                   | Description            |
+| ------------- | -------- | ----------------------- | ---------------------- |
+| Authorization | Yes      | `Bearer <access_token>` | Access Token của Admin |
 
 ---
 
@@ -85,9 +85,9 @@ GET /api/v1/bookings/7cb5c8c9-b4a8-46df-8a91-97c812345678
 
 #### Parameters
 
-| Parameter | Type | Required | Description |
-|----------|------|----------|-------------|
-| `id` | UUID | Yes | ID của booking |
+| Parameter | Type | Required | Description    |
+| --------- | ---- | -------- | -------------- |
+| `id`      | UUID | Yes      | ID của booking |
 
 ---
 
@@ -137,27 +137,27 @@ None.
 
 #### Response Fields
 
-| Field | Type | Description |
-|------|------|-------------|
-| `id` | string | ID booking |
-| `status` | string | Trạng thái hiện tại |
-| `purpose` | string | Mục đích sử dụng |
-| `startAt` | string | Thời gian bắt đầu |
-| `endAt` | string | Thời gian kết thúc |
-| `createdAt` | string | Thời điểm tạo |
-| `approvedAt` | string/null | Thời điểm duyệt |
-| `rejectionReason` | string/null | Lý do từ chối |
-| `user.id` | string | ID người đặt |
-| `user.employeeCode` | string | Mã giảng viên |
-| `user.fullName` | string | Họ tên |
-| `user.email` | string | Email |
-| `user.department` | string | Khoa/Bộ môn |
-| `facility.id` | string | ID phòng |
-| `facility.code` | string | Mã phòng |
-| `facility.name` | string | Tên phòng |
-| `facility.capacity` | integer | Sức chứa |
-| `facility.type` | string | Loại phòng |
-| `approvedBy` | string/null | ID Admin đã duyệt |
+| Field               | Type        | Description         |
+| ------------------- | ----------- | ------------------- |
+| `id`                | string      | ID booking          |
+| `status`            | string      | Trạng thái hiện tại |
+| `purpose`           | string      | Mục đích sử dụng    |
+| `startAt`           | string      | Thời gian bắt đầu   |
+| `endAt`             | string      | Thời gian kết thúc  |
+| `createdAt`         | string      | Thời điểm tạo       |
+| `approvedAt`        | string/null | Thời điểm duyệt     |
+| `rejectionReason`   | string/null | Lý do từ chối       |
+| `user.id`           | string      | ID người đặt        |
+| `user.employeeCode` | string      | Mã giảng viên       |
+| `user.fullName`     | string      | Họ tên              |
+| `user.email`        | string      | Email               |
+| `user.department`   | string      | Khoa/Bộ môn         |
+| `facility.id`       | string      | ID phòng            |
+| `facility.code`     | string      | Mã phòng            |
+| `facility.name`     | string      | Tên phòng           |
+| `facility.capacity` | integer     | Sức chứa            |
+| `facility.type`     | string      | Loại phòng          |
+| `approvedBy`        | string/null | ID Admin đã duyệt   |
 
 ---
 
@@ -171,7 +171,7 @@ None.
 
 - `id` không đúng định dạng UUID.
 
-**Response**
+**Response:**
 
 ```json
 {
@@ -182,60 +182,114 @@ None.
 
 ---
 
-## 5.2. Input Validation
+### 5.2. Unauthorized
 
-Hệ thống kiểm tra Path Parameter `id` trước khi truy vấn dữ liệu.
+**HTTP Status:** `401 Unauthorized`
 
-### Validation Rule
+**When:**
 
-| Parameter | Type | Required | Validation |
-|-----------|------|----------|------------|
-| `id` | UUID | Yes | Phải đúng định dạng UUID |
+- Không có `Authorization` header.
+- `Authorization` header không bắt đầu bằng `Bearer `.
+- Bearer token bị thiếu hoặc rỗng.
 
-### Validation Process
-
-1. Nhận `id` từ Path Parameter.
-2. Kiểm tra `id` có đúng định dạng UUID.
-3. Nếu không hợp lệ, trả về `400 Bad Request`.
-4. Nếu hợp lệ, tiếp tục xử lý truy vấn.
-
-### Validation Error Response
-
-**HTTP Status:** `400 Bad Request`
+**Response:**
 
 ```json
 {
   "success": false,
-  "message": "Validation failed"
+  "message": "Authentication token is required"
 }
 ```
 
 ---
 
-## 5.3. Input Processing
+**HTTP Status:** `401 Unauthorized`
 
-Sau khi `id` hợp lệ, hệ thống xử lý theo các bước sau:
+**When:**
 
-1. Nhận `bookingId` từ request.
-2. Truy vấn Booking theo `id`.
-3. Kết hợp thông tin **User** và **Facility**.
-4. Nếu không tìm thấy dữ liệu, trả về `404 Not Found`.
-5. Nếu tồn tại, trả về đầy đủ thông tin chi tiết của Booking.
+- Access token không hợp lệ.
+- Access token đã hết hạn.
 
-### Booking Not Found
-
-**HTTP Status:** `404 Not Found`
+**Response:**
 
 ```json
 {
   "success": false,
-  "message": "Booking not found"
+  "message": "Invalid or expired access token"
 }
 ```
 
 ---
 
-### 5.4. Booking Not Found
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- Access token hợp lệ nhưng user tương ứng không còn tồn tại.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Authenticated user no longer exists"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- `req.user` không tồn tại, nghĩa là request chưa được xác thực.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized"
+}
+```
+
+### 5.3. Forbidden
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- Người dùng đã đăng nhập nhưng không có role `Admin`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "You do not have permission to access this resource"
+}
+```
+
+### 5.4. Account Inactive
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- User đã xác thực thành công nhưng tài khoản có trạng thái `INACTIVE`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "User account is inactive"
+}
+```
+
+---
+
+### 5.5. Booking Not Found
 
 **HTTP Status:** `404 Not Found`
 
@@ -243,7 +297,7 @@ Sau khi `id` hợp lệ, hệ thống xử lý theo các bước sau:
 
 - Không tồn tại booking với ID được truyền.
 
-**Response**
+**Response:**
 
 ```json
 {
@@ -260,35 +314,24 @@ Sau khi `id` hợp lệ, hệ thống xử lý theo các bước sau:
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[User gửi yêu cầu]
-
+    A([Start]) --> B[Admin gửi yêu cầu]
     B --> C[Xác thực Access Token]
-
     C --> D{Token hợp lệ?}
-
     D -- No --> E[Return 401]
-
-    D -- Yes --> F[Validate bookingId]
-
-    F --> G{UUID hợp lệ?}
-
-    G -- No --> H[Return 400]
-
-    G -- Yes --> I[Tìm booking theo ID]
-
-    I --> J{Tồn tại?}
-
-    J -- No --> K[Return 404]
-
-    J -- Yes --> L[Trả về Booking Detail]
-
-    E --> M([End])
-
-    H --> M
-
-    K --> M
-
-    L --> M
+    D -- Yes --> F{Role = ADMIN?}
+    F -- No --> G[Return 403]
+    F -- Yes --> H[Validate bookingId]
+    H --> I{UUID hợp lệ?}
+    I -- No --> J[Return 400]
+    I -- Yes --> K[Tìm booking theo ID]
+    K --> L{Tồn tại?}
+    L -- No --> M[Return 404]
+    L -- Yes --> N[Trả về Booking Detail]
+    E --> O([End])
+    G --> O
+    J --> O
+    M --> O
+    N --> O
 ```
 
 ---
@@ -301,7 +344,7 @@ sequenceDiagram
     actor Admin
     participant Client
     participant Route as Booking Route
-    participant Middleware as Auth Middleware
+    participant Middleware as Middleware
     participant Validator
     participant Controller
     participant Service
