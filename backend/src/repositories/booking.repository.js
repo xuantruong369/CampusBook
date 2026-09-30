@@ -111,7 +111,16 @@ export const findBookingDetailById = (bookingId) => {
       id: bookingId,
     },
 
-    include: {
+    select: {
+      id: true,
+      status: true,
+      purpose: true,
+      startAt: true,
+      endAt: true,
+      createdAt: true,
+      approvedAt: true,
+      rejectionReason: true,
+
       user: {
         select: {
           id: true,
@@ -131,6 +140,8 @@ export const findBookingDetailById = (bookingId) => {
           type: true,
         },
       },
+
+      approvedBy: true,
     },
   });
 };
