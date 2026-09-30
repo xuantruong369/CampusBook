@@ -13,3 +13,19 @@ export const getBookingStatistics = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getRoomUsageStatistics = async (req, res, next) => {
+  try {
+    const { startAt, endAt } = req.query;
+
+    const data = await statisticsService.getRoomUsageStatistics(startAt, endAt);
+
+    return res.status(200).json({
+      success: true,
+      message: "Room usage statistics retrieved successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

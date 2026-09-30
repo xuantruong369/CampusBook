@@ -43,3 +43,38 @@ export const getBookingStatistics = async (db = prisma) => {
 
   return statistics;
 };
+
+export const getRoomUsageStatistics = async (startAt, endAt, db = prisma) => {
+  const facilities = await db.facility.findMany({
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      _count: {
+        select: {
+          bookings: {
+            where: {
+              status: "CONFIRMED",
+              startAt: {
+                lt: endAt,
+              },
+              endAt: {
+                gt: startAt,
+              },
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      code: "asc",
+    },
+  });
+
+  return facilities.map((facility) => ({
+    facilityId: facility.id,
+    code: facility.code,
+    name: facility.name,
+    bookingCount: facility._count.bookings,
+  }));
+};
