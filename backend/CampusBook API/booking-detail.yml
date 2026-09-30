@@ -5,10 +5,14 @@ info:
 
 http:
   method: GET
-  url: http://localhost:5001/api/v1/bookings/17bb15fa-46d4-4af6-b3d0-130b75b2e31e
+  url: "{{baseUrl}}/bookings/:id"
+  params:
+    - name: id
+      value: 17bb15fa-46d4-4af6-b3d0-130b75b2e31e
+      type: path
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODkzMTEwNDUsImV4cCI6MTc4OTMxMTk0NX0.63hWy1trOG27uWfn1GkIoq-XOqH8aiWGl9Xt_dAoQYU
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTA3NjMwNjIsImV4cCI6MTc5MDc2Mzk2Mn0.ZKvMEIurLm8-GqKhGeO9aPhPyJJ1pM1oT7zqzPmzcKc
 
 settings:
   encodeUrl: true
