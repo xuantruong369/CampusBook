@@ -11,11 +11,6 @@ import {
   getBookingDetail,
   approveBooking,
 } from "../controllers/booking.controller.js";
-import {
-  rejectBookingParamsSchema,
-  rejectBookingBodySchema,
-  cancelBookingParamsSchema,
-} from "../validators/booking.validator.js";
 import * as schema from "../validators/booking.validator.js";
 import { validate } from "../middleware/auth.middleware.js";
 
@@ -26,15 +21,15 @@ router.use(protectedRoute);
 router.patch(
   "/:id/reject",
   authorize(UserRole.ADMIN),
-  validate(rejectBookingParamsSchema, "params"),
-  validate(rejectBookingBodySchema),
+  validate(schema.rejectBookingParamsSchema, "params"),
+  validate(schema.rejectBookingBodySchema),
   rejectBookingController,
 );
 
 router.patch(
   "/:id/cancel",
   authorize(UserRole.LECTURER),
-  validate(cancelBookingParamsSchema, "params"),
+  validate(schema.cancelBookingParamsSchema, "params"),
   cancelBookingController,
 );
 

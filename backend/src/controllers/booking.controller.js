@@ -1,4 +1,3 @@
-import { rejectBooking, cancelBooking } from "../services/booking.service.js";
 import * as bookingService from "../services/booking.service.js";
 
 export const rejectBookingController = async (req, res, next) => {
@@ -6,7 +5,7 @@ export const rejectBookingController = async (req, res, next) => {
     const { id } = req.params;
     const { reason } = req.body;
 
-    const data = await rejectBooking(id, reason);
+    const data = await bookingService.rejectBooking(id, reason);
     return res.status(200).json({
       success: true,
       message: "Booking rejected successfully",
@@ -22,7 +21,7 @@ export const cancelBookingController = async (req, res, next) => {
     const { id } = req.params;
     const userId = req.user.id;
 
-    const data = await cancelBooking(id, userId);
+    const data = await bookingService.cancelBooking(id, userId);
 
     return res.status(200).json({
       success: true,

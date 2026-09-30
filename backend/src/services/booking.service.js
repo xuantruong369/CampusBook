@@ -7,21 +7,10 @@ import {
   FacilityBookingType,
 } from "@prisma/client";
 import ApiError from "../errors/ApiError.js";
-
-import {
-  findBookingForRejection,
-  rejectPendingBooking,
-  createRejectionNotification,
-  findBookingForCancellation,
-  cancelCancellableBooking,
-  createCancellationNotification,
-} from "../repositories/booking.repository.js";
-
 import * as bookingRepo from "../repositories/booking.repository.js";
-import { assignAdminId } from "../utils/assignAdminId.js";
 
 export const rejectBooking = async (id, reason) => {
-  const booking = await findBookingForRejection(id);
+  const booking = await bookingRepo.findBookingForRejection(id);
 
   if (!booking) {
     throw new ApiError(404, "Booking not found");
@@ -33,13 +22,13 @@ export const rejectBooking = async (id, reason) => {
 
   return prisma.$transaction(
     async (tx) => {
-      const result = await rejectPendingBooking(id, reason, tx);
+      const result = await bookingRepo.rejectPendingBooking(id, reason, tx);
 
       if (result.count !== 1) {
         throw new ApiError(409, "Only pending bookings can be rejected");
       }
 
-      await createRejectionNotification(booking, reason, tx);
+      await bookingRepo.createRejectionNotification(booking, reason, tx);
 
       return {
         id: booking.id,
@@ -54,7 +43,7 @@ export const rejectBooking = async (id, reason) => {
 };
 
 export const cancelBooking = async (id, userId) => {
-  const booking = await findBookingForCancellation(id);
+  const booking = await bookingRepo.findBookingForCancellation(id);
 
   if (!booking) {
     throw new ApiError(404, "Booking not found");
@@ -87,7 +76,11 @@ export const cancelBooking = async (id, userId) => {
 
   return prisma.$transaction(
     async (tx) => {
-      const result = await cancelCancellableBooking(id, cancelledAt, tx);
+      const result = await bookingRepo.cancelCancellableBooking(
+        id,
+        cancelledAt,
+        tx,
+      );
 
       if (result.count !== 1) {
         // Request khác đã thay đổi trạng thái hoặc xóa booking đồng thời.
@@ -97,7 +90,7 @@ export const cancelBooking = async (id, userId) => {
         );
       }
 
-      await createCancellationNotification(booking, tx);
+      await bookingRepo.createCancellationNotification(booking, tx);
 
       return {
         id: booking.id,
