@@ -41,7 +41,8 @@ export const createNotification = (data, db = prisma) => {
 export const findBookingsByUserId = (userId) => {
   return prisma.booking.findMany({
     where: { userId },
-    include: {
+    select: {
+      id: true,
       facility: {
         select: {
           id: true,
@@ -49,6 +50,11 @@ export const findBookingsByUserId = (userId) => {
           name: true,
         },
       },
+      startAt: true,
+      endAt: true,
+      purpose: true,
+      status: true,
+      createdAt: true,
     },
     orderBy: {
       createdAt: "desc",
