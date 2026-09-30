@@ -73,7 +73,14 @@ export const findAllBookings = async ({ status, skip, limit }) => {
       orderBy: {
         createdAt: "desc",
       },
-      include: {
+      select: {
+        id: true,
+        status: true,
+        purpose: true,
+        startAt: true,
+        endAt: true,
+        createdAt: true,
+
         user: {
           select: {
             id: true,
@@ -81,6 +88,7 @@ export const findAllBookings = async ({ status, skip, limit }) => {
             email: true,
           },
         },
+
         facility: {
           select: {
             id: true,
