@@ -5,6 +5,7 @@ import accountRequestRoutes from "./account-request.route.js";
 import roomRoutes from "./room.route.js";
 import bookingRoutes from "./booking.route.js";
 import scheduleRoutes from "./schedule.route.js";
+import notificationRoutes from "./notification.route.js";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use("/account-requests", accountRequestRoutes);
 router.use("/rooms", roomRoutes);
 router.use("/bookings", bookingRoutes);
 router.use("/schedule", scheduleRoutes);
+router.use("/notifications", notificationRoutes);
 
 export default router;
