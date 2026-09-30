@@ -1,0 +1,27 @@
+info:
+  name: booking-list
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/bookings?status=CONFIRMED&page=1&limit=5"
+  params:
+    - name: status
+      value: CONFIRMED
+      type: query
+    - name: page
+      value: "1"
+      type: query
+    - name: limit
+      value: "5"
+      type: query
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTA3NjE3MTcsImV4cCI6MTc5MDc2MjYxN30.FlrluPHeqWOtgEuyGjj6naaA7xGlOv7Kfg452O71CYE
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

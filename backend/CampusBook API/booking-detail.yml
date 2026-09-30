@@ -1,0 +1,21 @@
+info:
+  name: booking-detail
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/bookings/:id"
+  params:
+    - name: id
+      value: 17bb15fa-46d4-4af6-b3d0-130b75b2e31e
+      type: path
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTA3NjMwNjIsImV4cCI6MTc5MDc2Mzk2Mn0.ZKvMEIurLm8-GqKhGeO9aPhPyJJ1pM1oT7zqzPmzcKc
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
