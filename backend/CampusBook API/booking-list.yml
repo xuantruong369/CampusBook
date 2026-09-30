@@ -5,10 +5,20 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/bookings"
+  url: "{{baseUrl}}/bookings?status=CONFIRMED&page=1&limit=5"
+  params:
+    - name: status
+      value: CONFIRMED
+      type: query
+    - name: page
+      value: "1"
+      type: query
+    - name: limit
+      value: "5"
+      type: query
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3ODkxNDA4MzMsImV4cCI6MTc4OTE0MTczM30.MgWPSjALrnhLLvBt8SdfeqdbfBhMwL7Z4aU42OgDjbY
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTA3NjE3MTcsImV4cCI6MTc5MDc2MjYxN30.FlrluPHeqWOtgEuyGjj6naaA7xGlOv7Kfg452O71CYE
 
 settings:
   encodeUrl: true
