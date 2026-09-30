@@ -4,16 +4,16 @@
 
 ## 1. Overview (Tổng quan)
 
-| Field | Value |
-|------|------|
-| Feature ID | UC-12 |
-| Feature | Booking Management |
-| API | Booking List |
-| Priority | High |
-| Actor | Admin |
-| Method | GET |
-| Endpoint | `/api/v1/bookings` |
-| Status | TODO |
+| Field      | Value              |
+| ---------- | ------------------ |
+| Feature ID | UC-12              |
+| Feature    | Booking Management |
+| API        | Booking List       |
+| Priority   | High               |
+| Actor      | Admin              |
+| Method     | GET                |
+| Endpoint   | `/api/v1/bookings` |
+| Status     | TODO               |
 
 ---
 
@@ -31,41 +31,41 @@ API hỗ trợ lọc theo trạng thái và phân trang để tối ưu việc h
 
 #### `status`
 
-| Rule | Requirement |
-|------|-------------|
-| Type | `string` |
-| Required | No |
+| Rule           | Requirement                                     |
+| -------------- | ----------------------------------------------- |
+| Type           | `string`                                        |
+| Required       | No                                              |
 | Allowed Values | `PENDING`, `CONFIRMED`, `REJECTED`, `CANCELLED` |
 
 #### `page`
 
-| Rule | Requirement |
-|------|-------------|
-| Type | `integer` |
-| Required | No |
-| Default | `1` |
-| Min Value | `1` |
+| Rule      | Requirement |
+| --------- | ----------- |
+| Type      | `integer`   |
+| Required  | No          |
+| Default   | `1`         |
+| Min Value | `1`         |
 
 #### `limit`
 
-| Rule | Requirement |
-|------|-------------|
-| Type | `integer` |
-| Required | No |
-| Default | `10` |
-| Min Value | `1` |
-| Max Value | `100` |
+| Rule      | Requirement |
+| --------- | ----------- |
+| Type      | `integer`   |
+| Required  | No          |
+| Default   | `10`        |
+| Min Value | `1`         |
+| Max Value | `100`       |
 
 ---
 
 ### 3.2. Business Rules
 
-| ID | Rule |
-|----|------|
-| BR-BOOK-201 | Chỉ Admin mới được truy cập API |
-| BR-BOOK-202 | Nếu không truyền `status`, trả về tất cả booking |
-| BR-BOOK-203 | Kết quả được sắp xếp theo `createdAt` giảm dần |
-| BR-BOOK-204 | Hỗ trợ phân trang bằng `page` và `limit` |
+| ID          | Rule                                               |
+| ----------- | -------------------------------------------------- |
+| BR-BOOK-201 | Chỉ Admin mới được truy cập API                    |
+| BR-BOOK-202 | Nếu không truyền `status`, trả về tất cả booking   |
+| BR-BOOK-203 | Kết quả được sắp xếp theo `createdAt` giảm dần     |
+| BR-BOOK-204 | Hỗ trợ phân trang bằng `page` và `limit`           |
 | BR-BOOK-205 | Response phải bao gồm thông tin người đặt và phòng |
 
 ---
@@ -82,9 +82,9 @@ GET /api/v1/bookings
 
 ### 4.2. Required Configuration
 
-| Requirement | Required | Value | Description |
-|------------|----------|-------|-------------|
-| Authorization | Yes | `Bearer <access_token>` | Access Token của Admin |
+| Requirement   | Required | Value                   | Description            |
+| ------------- | -------- | ----------------------- | ---------------------- |
+| Authorization | Yes      | `Bearer <access_token>` | Access Token của Admin |
 
 ---
 
@@ -110,11 +110,11 @@ GET /api/v1/bookings?status=PENDING&page=1&limit=10
 
 #### Parameters
 
-| Parameter | Type | Required | Default | Description |
-|----------|------|----------|---------|-------------|
-| `status` | string | No | All | Lọc theo trạng thái |
-| `page` | integer | No | `1` | Trang hiện tại |
-| `limit` | integer | No | `10` | Số bản ghi mỗi trang |
+| Parameter | Type    | Required | Default | Description          |
+| --------- | ------- | -------- | ------- | -------------------- |
+| `status`  | string  | No       | All     | Lọc theo trạng thái  |
+| `page`    | integer | No       | `1`     | Trang hiện tại       |
+| `limit`   | integer | No       | `10`    | Số bản ghi mỗi trang |
 
 ---
 
@@ -161,25 +161,25 @@ GET /api/v1/bookings?status=PENDING&page=1&limit=10
 
 #### Response Fields
 
-| Field | Type | Description |
-|------|------|-------------|
-| `items` | array | Danh sách booking |
-| `items.id` | string | ID booking |
-| `items.status` | string | Trạng thái |
-| `items.purpose` | string | Mục đích sử dụng |
-| `items.startAt` | string | Thời gian bắt đầu |
-| `items.endAt` | string | Thời gian kết thúc |
-| `items.createdAt` | string | Ngày tạo |
-| `user.id` | string | ID giảng viên |
-| `user.fullName` | string | Họ tên người đặt |
-| `user.email` | string | Email người đặt |
-| `facility.id` | string | ID phòng |
-| `facility.code` | string | Mã phòng |
-| `facility.name` | string | Tên phòng |
-| `pagination.page` | integer | Trang hiện tại |
-| `pagination.limit` | integer | Số bản ghi/trang |
-| `pagination.totalItems` | integer | Tổng số booking |
-| `pagination.totalPages` | integer | Tổng số trang |
+| Field                   | Type    | Description        |
+| ----------------------- | ------- | ------------------ |
+| `items`                 | array   | Danh sách booking  |
+| `items.id`              | string  | ID booking         |
+| `items.status`          | string  | Trạng thái         |
+| `items.purpose`         | string  | Mục đích sử dụng   |
+| `items.startAt`         | string  | Thời gian bắt đầu  |
+| `items.endAt`           | string  | Thời gian kết thúc |
+| `items.createdAt`       | string  | Ngày tạo           |
+| `user.id`               | string  | ID giảng viên      |
+| `user.fullName`         | string  | Họ tên người đặt   |
+| `user.email`            | string  | Email người đặt    |
+| `facility.id`           | string  | ID phòng           |
+| `facility.code`         | string  | Mã phòng           |
+| `facility.name`         | string  | Tên phòng          |
+| `pagination.page`       | integer | Trang hiện tại     |
+| `pagination.limit`      | integer | Số bản ghi/trang   |
+| `pagination.totalItems` | integer | Tổng số booking    |
+| `pagination.totalPages` | integer | Tổng số trang      |
 
 ---
 
@@ -207,62 +207,110 @@ GET /api/v1/bookings?status=PENDING&page=1&limit=10
 
 ---
 
-## 5.2. Input Validation
+### 5.2. Unauthorized
 
-Hệ thống kiểm tra các query parameters trước khi thực hiện truy vấn dữ liệu.
+**HTTP Status:** `401 Unauthorized`
 
-| Parameter | Type | Required | Validation Rule |
-|----------|------|----------|-----------------|
-| `status` | string | No | Chỉ chấp nhận `PENDING`, `CONFIRMED`, `REJECTED`, `CANCELLED` |
-| `page` | integer | No | Số nguyên ≥ `1` (mặc định `1`) |
-| `limit` | integer | No | Số nguyên từ `1` đến `100` (mặc định `10`) |
+**When:**
 
-### Validation Process
+- Không có `Authorization` header.
+- `Authorization` header không bắt đầu bằng `Bearer `.
+- Bearer token bị thiếu hoặc rỗng.
 
-1. Đọc các query parameters từ request.
-2. Gán giá trị mặc định cho `page` và `limit` nếu không được truyền.
-3. Kiểm tra kiểu dữ liệu của từng tham số.
-4. Kiểm tra `status` có thuộc danh sách Enum hợp lệ.
-5. Nếu dữ liệu không hợp lệ, trả về `400 Bad Request`.
-
-### Invalid Request Example
-
-**Request**
-
-```http
-GET /api/v1/bookings?status=WAITING&page=0&limit=200
-```
-
-**Response — 400 Bad Request**
+**Response:**
 
 ```json
 {
   "success": false,
-  "message": "Validation failed"
+  "message": "Authentication token is required"
 }
 ```
 
 ---
 
-## 5.3. Input Processing
+**HTTP Status:** `401 Unauthorized`
 
-Sau khi dữ liệu đầu vào hợp lệ, hệ thống xử lý theo trình tự sau:
+**When:**
 
-1. Nhận các query parameters `status`, `page`, `limit`.
-2. Tính giá trị phân trang (`offset`) từ `page` và `limit`.
-3. Nếu có `status`, áp dụng điều kiện lọc theo trạng thái.
-4. Truy vấn dữ liệu booking kèm thông tin **User** và **Facility**.
-5. Sắp xếp kết quả theo `createdAt` giảm dần.
-6. Trả về danh sách booking và thông tin phân trang.
+- Access token không hợp lệ.
+- Access token đã hết hạn.
 
-### Processing Result
+**Response:**
 
-| Input | Output |
-|------|--------|
-| `status=PENDING` | Trả về các booking có trạng thái `PENDING` |
-| Không truyền `status` | Trả về toàn bộ booking |
-| `page=2&limit=10` | Trả về 10 bản ghi của trang 2 |
-| `page=1&limit=20` | Trả về 20 bản ghi đầu tiên |
+```json
+{
+  "success": false,
+  "message": "Invalid or expired access token"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- Access token hợp lệ nhưng user tương ứng không còn tồn tại.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Authenticated user no longer exists"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- `req.user` không tồn tại, nghĩa là request chưa được xác thực.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized"
+}
+```
+
+### 5.3. Forbidden
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- Người dùng đã đăng nhập nhưng không có role `Admin`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "You do not have permission to access this resource"
+}
+```
+
+### 5.4. Account Inactive
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- User đã xác thực thành công nhưng tài khoản có trạng thái `INACTIVE`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "User account is inactive"
+}
+```
 
 ---
 
@@ -272,32 +320,24 @@ Sau khi dữ liệu đầu vào hợp lệ, hệ thống xử lý theo trình t�
 
 ```mermaid
 flowchart TD
-
     A([Start]) --> B[Admin gửi yêu cầu]
     B --> C[Xác thực Access Token]
-
     C --> D{Token hợp lệ?}
-
     D -- No --> E[Return 401]
-
     D -- Yes --> F{Role = ADMIN?}
-
     F -- No --> G[Return 403]
-
     F -- Yes --> H[Validate Query]
-
     H --> I{Valid?}
-
     I -- No --> J[Return 400]
-
     I -- Yes --> K[Query Bookings]
-    K --> L[Filter + Pagination]
-    L --> M[Return 200]
-
-    E --> N([End])
-    G --> N
-    J --> N
-    M --> N
+    K --> L[Filter theo status]
+    L --> M[Sort theo createdAt DESC]
+    M --> N[Apply Pagination]
+    N --> O[Return 200]
+    E --> P([End])
+    G --> P
+    J --> P
+    O --> P
 ```
 
 ---
@@ -306,11 +346,10 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
-
     actor Admin
     participant Client
     participant Route as Booking Route
-    participant Middleware as Auth Middleware
+    participant Middleware as Middleware
     participant Validator
     participant Controller
     participant Service
@@ -319,7 +358,6 @@ sequenceDiagram
 
     Admin->>Client: Xem danh sách booking
     Client->>Route: GET /api/v1/bookings
-
     Route->>Middleware: verifyAccessToken
 
     alt Token không hợp lệ
@@ -336,19 +374,12 @@ sequenceDiagram
                 Validator-->>Client: 400 Bad Request
             else Hợp lệ
                 Validator->>Controller: next()
-
-                Controller->>Service: getBookingList()
-
-                Service->>Repository: findAll(status,page,limit)
-
-                Repository->>DB: SELECT bookings JOIN users JOIN facilities
-
-                DB-->>Repository: Booking List
-
-                Repository-->>Service: Result
-
+                Controller->>Service: getBookingList({ status, page, limit })
+                Service->>Repository: findAll({ status, page, limit })
+                Repository->>DB: Query bookings + users + facilities
+                DB-->>Repository: Booking List + Total Count
+                Repository-->>Service: Items + totalItems
                 Service-->>Controller: Data + Pagination
-
                 Controller-->>Client: 200 OK
             end
         end
