@@ -10,8 +10,8 @@ http:
     type: json
     data: |-
       {
-        "email": "admin@test.com",
-        "password": "Admin_123"
+        "email": "an.nguyen@test.com",
+        "password": "Password123"
       }
   auth: inherit
 
