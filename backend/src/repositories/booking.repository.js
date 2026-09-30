@@ -1,3 +1,4 @@
+import { BookingStatus } from "@prisma/client";
 import prisma from "../config/database.js";
 
 export const findFacilityById = (facilityId, db = prisma) => {
@@ -160,7 +161,7 @@ export const updateBookingApproval = (bookingId, approvedBy, db = prisma) => {
       id: bookingId,
     },
     data: {
-      status: "CONFIRMED",
+      status: BookingStatus.CONFIRMED,
       approvedBy,
       approvedAt: new Date(),
     },

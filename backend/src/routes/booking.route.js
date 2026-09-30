@@ -16,19 +16,19 @@ import * as schema from "../validators/booking.validator.js";
 
 const router = Router();
 
+router.use(protectedRoute);
+
 router.post(
   "/",
-  protectedRoute,
   authorize(UserRole.LECTURER),
   validate(schema.createBookingSchema),
   createBooking,
 );
 
-router.get("/my", protectedRoute, authorize(UserRole.LECTURER), getMyBookings);
+router.get("/my", authorize(UserRole.LECTURER), getMyBookings);
 
 router.get(
   "/",
-  protectedRoute,
   authorize(UserRole.ADMIN),
   validate(schema.bookingListQuerySchema, "query"),
   getBookingList,
@@ -36,7 +36,6 @@ router.get(
 
 router.get(
   "/:id",
-  protectedRoute,
   authorize(UserRole.ADMIN),
   validate(schema.bookingDetailParamSchema, "params"),
   getBookingDetail,
@@ -44,7 +43,6 @@ router.get(
 
 router.patch(
   "/:id/approve",
-  protectedRoute,
   authorize(UserRole.ADMIN),
   validate(schema.bookingDetailParamSchema, "params"),
   approveBooking,
