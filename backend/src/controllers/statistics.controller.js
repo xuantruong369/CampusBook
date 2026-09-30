@@ -29,3 +29,17 @@ export const getRoomUsageStatistics = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getUsageStatisticsController = async (req, res, next) => {
+  try {
+    const result = await statisticsService.getUsageStatistics(req.query);
+
+    return res.status(200).json({
+      success: true,
+      message: "Usage statistics retrieved successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -54,7 +54,7 @@ export const getRoomUsageStatistics = async (startAt, endAt, db = prisma) => {
         select: {
           bookings: {
             where: {
-              status: "CONFIRMED",
+              status: BookingStatus.CONFIRMED,
               startAt: {
                 lt: endAt,
               },
@@ -77,4 +77,26 @@ export const getRoomUsageStatistics = async (startAt, endAt, db = prisma) => {
     name: facility.name,
     bookingCount: facility._count.bookings,
   }));
+};
+
+export const findConfirmedBookingsForUsageStatistics = (
+  startAt,
+  endAt,
+  db = prisma,
+) => {
+  return db.booking.findMany({
+    where: {
+      status: BookingStatus.CONFIRMED,
+      startAt: {
+        gte: startAt,
+        lt: endAt,
+      },
+    },
+    select: {
+      startAt: true,
+    },
+    orderBy: {
+      startAt: "asc",
+    },
+  });
 };
