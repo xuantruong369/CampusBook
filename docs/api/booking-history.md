@@ -4,16 +4,16 @@
 
 ## 1. Overview (Tổng quan)
 
-| Field | Value |
-|------|------|
-| Feature ID | UC-09 |
-| Feature | Booking |
-| API | My Booking History |
-| Priority | High |
-| Actor | Lecturer |
-| Method | GET |
-| Endpoint | `/api/v1/bookings/my` |
-| Status | TODO |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Feature ID | UC-09                 |
+| Feature    | Booking               |
+| API        | My Booking History    |
+| Priority   | High                  |
+| Actor      | Lecturer              |
+| Method     | GET                   |
+| Endpoint   | `/api/v1/bookings/my` |
+| Status     | TODO                  |
 
 ---
 
@@ -35,13 +35,13 @@ Yêu cầu duy nhất là Access Token hợp lệ.
 
 ### 3.2. Business Rules
 
-| ID | Rule |
-|----|------|
-| BR-BOOK-101 | Chỉ người dùng đã đăng nhập mới được xem lịch sử |
-| BR-BOOK-102 | Chỉ trả về booking của chính người đang đăng nhập |
-| BR-BOOK-103 | Kết quả được sắp xếp theo `createdAt` giảm dần |
+| ID          | Rule                                                                 |
+| ----------- | -------------------------------------------------------------------- |
+| BR-BOOK-101 | Chỉ người dùng đã đăng nhập mới được xem lịch sử                     |
+| BR-BOOK-102 | Chỉ trả về booking của chính người đang đăng nhập                    |
+| BR-BOOK-103 | Kết quả được sắp xếp theo `createdAt` giảm dần                       |
 | BR-BOOK-104 | Bao gồm cả booking `PENDING`, `CONFIRMED`, `REJECTED` và `CANCELLED` |
-| BR-BOOK-105 | Nếu chưa từng đặt phòng thì trả về mảng rỗng |
+| BR-BOOK-105 | Nếu chưa từng đặt phòng thì trả về mảng rỗng                         |
 
 ---
 
@@ -55,9 +55,9 @@ GET /api/v1/bookings/my
 
 ### 4.2. Required Configuration
 
-| Requirement | Required | Value | Description |
-|------------|----------|-------|-------------|
-| Authorization | Yes | `Bearer <access_token>` | Access Token của giảng viên |
+| Requirement   | Required | Value                   | Description                 |
+| ------------- | -------- | ----------------------- | --------------------------- |
+| Authorization | Yes      | `Bearer <access_token>` | Access Token của giảng viên |
 
 ### 4.3. Body
 
@@ -101,52 +101,124 @@ None.
 
 #### Response Fields
 
-| Field | Type | Description |
-|------|------|-------------|
-| `id` | string | ID booking |
-| `facility.id` | string | ID phòng |
-| `facility.code` | string | Mã phòng |
-| `facility.name` | string | Tên phòng |
-| `startAt` | string | Thời gian bắt đầu |
-| `endAt` | string | Thời gian kết thúc |
-| `purpose` | string | Mục đích sử dụng |
-| `status` | string | Trạng thái booking |
-| `createdAt` | string | Thời điểm tạo |
+| Field           | Type   | Description        |
+| --------------- | ------ | ------------------ |
+| `id`            | string | ID booking         |
+| `facility.id`   | string | ID phòng           |
+| `facility.code` | string | Mã phòng           |
+| `facility.name` | string | Tên phòng          |
+| `startAt`       | string | Thời gian bắt đầu  |
+| `endAt`         | string | Thời gian kết thúc |
+| `purpose`       | string | Mục đích sử dụng   |
+| `status`        | string | Trạng thái booking |
+| `createdAt`     | string | Thời điểm tạo      |
 
 ---
 
 ## 5. Error Responses
 
-## 5.1. Unauthorized
-
-Hệ thống kiểm tra Access Token trước khi xử lý yêu cầu lấy lịch sử đặt phòng.
-
-### Authentication Validation
-
-| Item | Validation Rule |
-|------|------------------|
-| Authorization Header | Bắt buộc có `Bearer <access_token>` |
-| Access Token | Phải hợp lệ và chưa hết hạn |
-| User Identity | Phải lấy được `userId` từ token |
-
-### Validation Process
-
-1. Kiểm tra sự tồn tại của `Authorization` header.
-2. Xác thực định dạng `Bearer <access_token>`.
-3. Kiểm tra tính hợp lệ và thời hạn của Access Token.
-4. Nếu xác thực thất bại, trả về `401 Unauthorized`.
-5. Nếu hợp lệ, lấy `userId` từ token và tiếp tục xử lý.
-
-### Unauthorized Response
+### 5.2. Unauthorized
 
 **HTTP Status:** `401 Unauthorized`
 
-**Response**
+**When:**
+
+- Không có `Authorization` header.
+- `Authorization` header không bắt đầu bằng `Bearer `.
+- Bearer token bị thiếu hoặc rỗng.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Authentication token is required"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- Access token không hợp lệ.
+- Access token đã hết hạn.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Invalid or expired access token"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- Access token hợp lệ nhưng user tương ứng không còn tồn tại.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "Authenticated user no longer exists"
+}
+```
+
+---
+
+**HTTP Status:** `401 Unauthorized`
+
+**When:**
+
+- `req.user` không tồn tại, nghĩa là request chưa được xác thực.
+
+**Response:**
 
 ```json
 {
   "success": false,
   "message": "Unauthorized"
+}
+```
+
+### 5.3. Forbidden
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- Người dùng đã đăng nhập nhưng không có role `Lecturer`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "You do not have permission to access this resource"
+}
+```
+
+### 5.4. Account Inactive
+
+**HTTP Status:** `403 Forbidden`
+
+**When:**
+
+- User đã xác thực thành công nhưng tài khoản có trạng thái `INACTIVE`.
+
+**Response:**
+
+```json
+{
+  "success": false,
+  "message": "User account is inactive"
 }
 ```
 
@@ -158,21 +230,19 @@ Hệ thống kiểm tra Access Token trước khi xử lý yêu cầu lấy lị
 
 ```mermaid
 flowchart TD
-
     A([Start]) --> B[Lecturer gửi yêu cầu xem lịch sử]
     B --> C[Xác thực Access Token]
-
     C --> D{Token hợp lệ?}
-
     D -- No --> E[Return 401 Unauthorized]
-
-    D -- Yes --> F[Lấy userId từ Token]
-    F --> G[Truy vấn bookings theo userId]
-    G --> H[Sắp xếp createdAt giảm dần]
-    H --> I[Return 200 + Danh sách booking]
-
-    E --> J([End])
-    I --> J
+    D -- Yes --> F{User role là Lecturer?}
+    F -- No --> G[Return 403 Forbidden]
+    F -- Yes --> H[Lấy userId từ Token]
+    H --> I[Truy vấn bookings theo userId]
+    I --> J[Sắp xếp createdAt giảm dần]
+    J --> K[Return 200 + Danh sách booking]
+    E --> L([End])
+    G --> L
+    K --> L
 ```
 
 ---
@@ -181,11 +251,10 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
-
     actor Lecturer
     participant Client
     participant Route as Booking Route
-    participant Middleware as Auth Middleware
+    participant Middleware as Middleware
     participant Controller
     participant Service
     participant Repository
@@ -193,26 +262,18 @@ sequenceDiagram
 
     Lecturer->>Client: Xem lịch sử đặt phòng
     Client->>Route: GET /api/v1/bookings/my
-
     Route->>Middleware: verifyAccessToken
 
     alt Token không hợp lệ
         Middleware-->>Client: 401 Unauthorized
     else Token hợp lệ
-        Middleware->>Controller: userId
-
+        Middleware->>Controller: req.user
         Controller->>Service: getMyBookings(userId)
-
         Service->>Repository: findByUserId(userId)
-
-        Repository->>DB: SELECT bookings WHERE user_id
-
+        Repository->>DB: SELECT bookings WHERE user_id ORDER BY created_at DESC
         DB-->>Repository: Booking List
-
         Repository-->>Service: Result
-
         Service-->>Controller: Booking History
-
         Controller-->>Client: 200 OK
     end
 ```
