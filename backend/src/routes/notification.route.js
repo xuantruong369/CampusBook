@@ -3,8 +3,14 @@ import { Router } from "express";
 import { protectedRoute } from "../middleware/protectedRoute.js";
 import { validate } from "../middleware/auth.middleware.js";
 
-import { getNotificationsSchema } from "../validators/notification.validator.js";
-import { getNotificationsController } from "../controllers/notification.controller.js";
+import {
+  getNotificationsSchema,
+  markNotificationAsReadSchema,
+} from "../validators/notification.validator.js";
+import {
+  getNotificationsController,
+  markAsRead,
+} from "../controllers/notification.controller.js";
 
 const router = Router();
 
@@ -14,6 +20,12 @@ router.get(
   "/",
   validate(getNotificationsSchema, "query"),
   getNotificationsController,
+);
+
+router.patch(
+  "/:id/read",
+  validate(markNotificationAsReadSchema, "params"),
+  markAsRead,
 );
 
 export default router;
