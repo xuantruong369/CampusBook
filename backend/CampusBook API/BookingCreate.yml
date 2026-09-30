@@ -1,0 +1,26 @@
+info:
+  name: BookingCreate
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/bookings"
+  body:
+    type: json
+    data: |-
+      {
+        "facilityId": "6af2e664-c1a3-48af-bb4c-6083cae4b5b7",
+        "startAt": "2026-10-02T08:00:00Z",
+        "endAt": "2026-10-02T10:00:00Z",
+        "purpose": "Dạy bù môn Cơ sở dữ liệu"
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2N2E3MTM4NC1kZGU3LTQ5ZDgtYjg3ZC01OTJhOTczOGU3YWMiLCJyb2xlIjoiTEVDVFVSRVIiLCJpYXQiOjE3OTA3NTU1OTEsImV4cCI6MTc5MDc1NjQ5MX0.lQ0DndSv1YqcdD1H6hdrRTss7Vcs405fI9uDAztXpkQ
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
