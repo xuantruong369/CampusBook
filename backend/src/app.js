@@ -7,11 +7,6 @@ import ApiError from "./errors/ApiError.js";
 
 const app = express();
 
-app.use((req, res, next) => {
-  console.log(`[REQUEST] ${req.method} ${req.originalUrl}`);
-  next();
-});
-
 // Middlewares
 app.use(express.json());
 app.use(cors());
