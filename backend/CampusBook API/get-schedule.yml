@@ -1,0 +1,30 @@
+info:
+  name: get-schedule
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/schedule?status=CONFIRMED&from =2026-09-20T08:00:00+07:00&to=2026-09-21T17:00:00+07:00&facilityId=03f013e5-b1fb-401f-a9e8-6b1950da3d03"
+  params:
+    - name: status
+      value: CONFIRMED
+      type: query
+    - name: "from "
+      value: 2026-09-20T08:00:00+07:00
+      type: query
+    - name: to
+      value: 2026-09-21T17:00:00+07:00
+      type: query
+    - name: facilityId
+      value: 03f013e5-b1fb-401f-a9e8-6b1950da3d03
+      type: query
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6InA1NGRnOGg2N2NyIiwiaWF0IjoxNzkwODQ3MDUzLCJleHAiOjE3OTA4NDc5NTN9.VGygv3OxRbHi_OXQAL0B_QrPLx3OwtVjMdRz0pufut8
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
