@@ -1,0 +1,25 @@
+info:
+  name: RequestAccount
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/request-account"
+  body:
+    type: json
+    data: |
+      {
+        "employeeCode": "GV004",
+        "fullName": "Nguyễn Văn A",
+        "email": "nguyenvana@utc.edu.vn",
+        "phone": "0901234567",
+        "department": "Khoa Công nghệ thông tin"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
