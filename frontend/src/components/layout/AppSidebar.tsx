@@ -60,13 +60,11 @@ export function AppSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem
                   key={item.title}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 w-full"
                 >
-                  <SidebarMenuButton>
-                    <Link to={item.title}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
+                  <SidebarMenuButton render={<Link to={item.url} />}>
+                    <item.icon />
+                    <span>{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

@@ -28,3 +28,7 @@
 | **Avatar**         | Người dùng                   | Lecturer/Admin                       |
 | **Separator**      | Phân cách                    | Sidebar/header                       |
 | **Breadcrumb**     | Điều hướng                   | Dashboard → Rooms → Room Detail      |
+
+```bash
+npx shadcn@latest add calendar
+```
