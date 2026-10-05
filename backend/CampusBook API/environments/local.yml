@@ -2,3 +2,5 @@ name: local
 variables:
   - name: baseUrl
     value: http://localhost:5001/api/v1
+  - name: renderBaseUrl
+    value: https://campusbook-backend-09k7.onrender.com/api/v1
