@@ -1,7 +1,21 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+
 import { loginSchema, type LoginFormData } from "@/schemas";
 import { useLogin } from "@/hooks/useLogin";
+import LoginImage from "@/assets/images/Login.svg";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Link } from "react-router-dom";
+import { ROUTES } from "@/constants";
 
 export function LoginForm() {
   const { login, isLoading, error } = useLogin();
@@ -19,24 +33,117 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <div>
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" {...register("email")} />
-        {errors.email && <p>{errors.email.message}</p>}
-      </div>
+    <div className="flex flex-col gap-6">
+      <Card className="overflow-hidden p-0">
+        <CardContent className="grid p-0 md:grid-cols-2">
+          {/* Login form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="p-6 md:p-8">
+            <FieldGroup>
+              {/* Title */}
+              <div className="flex flex-col items-center gap-2 text-center">
+                <h1 className="text-2xl font-bold">Chào mừng trở lại</h1>
 
-      <div>
-        <label htmlFor="password">Mật khẩu</label>
-        <input id="password" type="password" {...register("password")} />
-        {errors.password && <p>{errors.password.message}</p>}
-      </div>
+                <p className="text-balance text-muted-foreground">
+                  Đăng nhập vào tài khoản CampusBook của bạn
+                </p>
+              </div>
 
-      {error && <p>{error}</p>}
+              {/* Email */}
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
 
-      <button type="submit" disabled={isLoading}>
-        {isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
-      </button>
-    </form>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  {...register("email")}
+                  disabled={isLoading}
+                />
+
+                {errors.email && (
+                  <FieldDescription className="text-destructive">
+                    {errors.email.message}
+                  </FieldDescription>
+                )}
+              </Field>
+
+              {/* Password */}
+              <Field>
+                <div className="flex items-center">
+                  <FieldLabel htmlFor="password">Mật khẩu</FieldLabel>
+
+                  <a
+                    href="#"
+                    className="ml-auto text-sm underline-offset-2 hover:underline"
+                  >
+                    Quên mật khẩu?
+                  </a>
+                </div>
+
+                <Input
+                  id="password"
+                  type="password"
+                  {...register("password")}
+                  disabled={isLoading}
+                />
+
+                {errors.password && (
+                  <FieldDescription className="text-destructive">
+                    {errors.password.message}
+                  </FieldDescription>
+                )}
+              </Field>
+
+              {/* API error */}
+              {error && (
+                <FieldDescription className="text-center text-destructive">
+                  {error}
+                </FieldDescription>
+              )}
+
+              {/* Login button */}
+              <Field>
+                <Button type="submit" disabled={isLoading} className="w-full">
+                  {isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
+                </Button>
+              </Field>
+
+              {/* Register */}
+              <FieldDescription className="text-center">
+                Chưa có tài khoản?{" "}
+                <Link
+                  to={ROUTES.REQUEST_ACCOUNT}
+                  className="underline underline-offset-4"
+                >
+                  Đăng ký
+                </Link>
+              </FieldDescription>
+            </FieldGroup>
+          </form>
+
+          {/* Image */}
+          <div className="relative hidden bg-muted md:block">
+            <img
+              src={LoginImage}
+              alt="CampusBook"
+              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Terms */}
+      <FieldDescription className="px-6 text-center">
+        Bằng việc tiếp tục, bạn đồng ý với{" "}
+        <a href="#" className="underline underline-offset-4">
+          Điều khoản dịch vụ
+        </a>{" "}
+        và{" "}
+        <a href="#" className="underline underline-offset-4">
+          Chính sách bảo mật
+        </a>
+        .
+      </FieldDescription>
+    </div>
   );
 }

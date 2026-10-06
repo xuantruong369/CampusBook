@@ -2,9 +2,10 @@ import { LoginForm } from "@/components/features/auth/LoginForm";
 
 export function LoginPage() {
   return (
-    <main>
-      <h1>Đăng nhập</h1>
-      <LoginForm />
-    </main>
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <div className="w-full max-w-sm md:max-w-5xl">
+        <LoginForm />
+      </div>
+    </div>
   );
 }
