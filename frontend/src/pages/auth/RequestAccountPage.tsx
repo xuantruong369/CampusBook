@@ -1,7 +1,10 @@
+import { RequestAccountForm } from "@/components/features/auth/RequestAccountForm";
 export function RequestAccountPage() {
   return (
-    <main>
-      <h1>RequestAccountPage</h1>
-    </main>
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <div className="w-full max-w-sm md:max-w-5xl">
+        <RequestAccountForm />
+      </div>
+    </div>
   );
 }
