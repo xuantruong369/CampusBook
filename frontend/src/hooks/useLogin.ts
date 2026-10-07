@@ -4,6 +4,8 @@ import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { getAuthErrorMessage } from "@/utils/getAuthErrorMessage";
 
 export function useLogin() {
   const navigate = useNavigate();
@@ -32,9 +34,11 @@ export function useLogin() {
         return;
       }
     } catch (error) {
-      console.log(error);
-      setError("Đăng nhập thất bại");
-      throw error;
+      if (axios.isAxiosError(error)) {
+        setError(getAuthErrorMessage(error.response?.data?.message));
+      } else {
+        setError("Đã xảy ra lỗi, Vui lòng thử lại");
+      }
     } finally {
       setIsLoading(false);
     }
