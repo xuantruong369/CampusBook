@@ -1,7 +1,10 @@
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset } from "@/components/ui/sidebar";
+
 export function AdminStatisticsPage() {
   return (
-    <main>
-      <h1>AdminStatisticsPage</h1>
-    </main>
+    <SidebarInset>
+      <SiteHeader title="Thống kê" />
+    </SidebarInset>
   );
 }

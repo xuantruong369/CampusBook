@@ -1,5 +1,6 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { LECTURER_NAVIGATION } from "@/config/navigation";
 import { Outlet } from "react-router-dom";
 
 export function LecturerLayout() {
@@ -12,7 +13,7 @@ export function LecturerLayout() {
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar variant="inset" navigationItems={LECTURER_NAVIGATION} />
       <Outlet />
     </SidebarProvider>
   );

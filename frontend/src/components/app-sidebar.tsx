@@ -11,59 +11,26 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import {
-  Home,
-  BedDouble,
-  CalendarRange,
-  Hotel,
-  Bell,
-  User,
-  GraduationCap,
-  ClipboardCheck,
-} from "lucide-react";
-import { ROUTES } from "@/constants";
+import { GraduationCap } from "lucide-react";
 import { Separator } from "./ui/separator";
 
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
-    {
-      title: "Trang chủ",
-      url: ROUTES.LECTURER.HOME,
-      icon: <Home />,
-    },
-    {
-      title: "Đặt phòng",
-      url: ROUTES.LECTURER.BOOKINGS.CREATE,
-      icon: <BedDouble />,
-    },
-    {
-      title: "Lịch đặt của tôi",
-      url: ROUTES.LECTURER.BOOKINGS.LIST,
-      icon: <CalendarRange />,
-    },
-    {
-      title: "Danh sách phòng",
-      url: ROUTES.LECTURER.ROOMS.LIST,
-      icon: <Hotel />,
-    },
-    {
-      title: "Phê duyệt yêu cầu",
-      url: ROUTES.LECTURER.NOTIFICATIONS,
-      icon: <ClipboardCheck />,
-    },
-    {
-      title: "Tài khoản",
-      url: ROUTES.LECTURER.SETTINGS.PASSWORD,
-      icon: <User />,
-    },
-  ],
+export interface NavItem {
+  title: string;
+  url: string;
+  icon: React.ReactNode;
+}
+
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+  navigationItems: NavItem[];
+}
+
+const mockUser = {
+  name: "shadcn",
+  email: "m@example.com",
+  avatar: "/avatars/shadcn.jpg",
 };
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+
+export function AppSidebar({ navigationItems, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -81,10 +48,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <Separator />
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navigationItems} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={mockUser} />
       </SidebarFooter>
     </Sidebar>
   );

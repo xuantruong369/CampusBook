@@ -6,29 +6,20 @@ import { AdminLayout } from "@/layouts/AdminLayout";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { LecturerLayout } from "@/layouts/LecturerLayout";
 import { RootLayout } from "@/layouts/RootLayout";
-import { AdminAccountRequestDetailPage } from "@/pages/admin/AdminAccountRequestDetailPage";
-import { AdminAccountRequestsPage } from "@/pages/admin/AdminAccountRequestsPage";
-import { AdminBookingDetailPage } from "@/pages/admin/AdminBookingDetailPage";
-import { AdminBookingsPage } from "@/pages/admin/AdminBookingsPage";
-import { AdminChangePasswordPage } from "@/pages/admin/AdminChangePasswordPage";
-import { AdminHomePage } from "@/pages/admin/AdminHomePage";
-import { AdminLecturersPage } from "@/pages/admin/AdminLecturersPage";
-import { AdminNotificationsPage } from "@/pages/admin/AdminNotificationsPage";
-import { AdminRoomCreatePage } from "@/pages/admin/AdminRoomCreatePage";
-import { AdminRoomDetailPage } from "@/pages/admin/AdminRoomDetailPage";
-import { AdminRoomEditPage } from "@/pages/admin/AdminRoomEditPage";
-import { AdminRoomsPage } from "@/pages/admin/AdminRoomsPage";
+import { AdminAccountRequestListPage } from "@/pages/admin/AdminAccountRequestListPage";
+import { AdminBookingListPage } from "@/pages/admin/AdminBookingListPage";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminLecturerListPage } from "@/pages/admin/AdminLecturerListPage";
+import { AdminNotificationListPage } from "@/pages/admin/AdminNotificationListPage";
+import { AdminRoomListPage } from "@/pages/admin/AdminRoomListPage";
 import { AdminSchedulePage } from "@/pages/admin/AdminSchedulePage";
 import { AdminStatisticsPage } from "@/pages/admin/AdminStatisticsPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RequestAccountPage } from "@/pages/auth/RequestAccountPage";
 import { LecturerBookingCreatePage } from "@/pages/lecturer/LecturerBookingCreatePage";
-import { LecturerBookingPage } from "@/pages/lecturer/LecturerBookingPage";
-import { LecturerChangePasswordPage } from "@/pages/lecturer/LecturerChangePasswordPage";
-import { LecturerHomePage } from "@/pages/lecturer/LecturerHomePage";
+import { LecturerDashboardPage } from "@/pages/lecturer/LecturerDashboardPage";
+import { MyBookingListPage } from "@/pages/lecturer/LecturerMyBookingListPage";
 import { LecturerNotificationsPage } from "@/pages/lecturer/LecturerNotificationsPage";
-import { LecturerRoomDetailPage } from "@/pages/lecturer/LecturerRoomDetailPage";
-import { LecturerRoomsPage } from "@/pages/lecturer/LecturerRoomsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { createBrowserRouter } from "react-router-dom";
 
@@ -66,31 +57,19 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: ROUTES.LECTURER.HOME,
-                    element: <LecturerHomePage />,
-                  },
-                  {
-                    path: ROUTES.LECTURER.BOOKINGS.LIST,
-                    element: <LecturerBookingPage />,
+                    element: <LecturerDashboardPage />,
                   },
                   {
                     path: ROUTES.LECTURER.BOOKINGS.CREATE,
                     element: <LecturerBookingCreatePage />,
                   },
                   {
-                    path: ROUTES.LECTURER.ROOMS.LIST,
-                    element: <LecturerRoomsPage />,
-                  },
-                  {
-                    path: ROUTES.LECTURER.ROOMS.DETAIL(":roomId"),
-                    element: <LecturerRoomDetailPage />,
+                    path: ROUTES.LECTURER.BOOKINGS.LIST,
+                    element: <MyBookingListPage />,
                   },
                   {
                     path: ROUTES.LECTURER.NOTIFICATIONS,
                     element: <LecturerNotificationsPage />,
-                  },
-                  {
-                    path: ROUTES.LECTURER.SETTINGS.PASSWORD,
-                    element: <LecturerChangePasswordPage />,
                   },
                 ],
               },
@@ -105,47 +84,27 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: ROUTES.ADMIN.HOME,
-                    element: <AdminHomePage />,
+                    element: <AdminDashboardPage />,
                   },
                   {
                     path: ROUTES.ADMIN.ACCOUNT_REQUESTS.LIST,
-                    element: <AdminAccountRequestsPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.ACCOUNT_REQUESTS.DETAIL(":requestId"),
-                    element: <AdminAccountRequestDetailPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.BOOKINGS.LIST,
-                    element: <AdminBookingsPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.BOOKINGS.DETAIL(":bookingId"),
-                    element: <AdminBookingDetailPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.ROOMS.LIST,
-                    element: <AdminRoomsPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.ROOMS.CREATE,
-                    element: <AdminRoomCreatePage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.ROOMS.DETAIL(":roomId"),
-                    element: <AdminRoomDetailPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.ROOMS.EDIT(":roomId"),
-                    element: <AdminRoomEditPage />,
+                    element: <AdminAccountRequestListPage />,
                   },
                   {
                     path: ROUTES.ADMIN.LECTURERS,
-                    element: <AdminLecturersPage />,
+                    element: <AdminLecturerListPage />,
+                  },
+                  {
+                    path: ROUTES.ADMIN.BOOKINGS.LIST,
+                    element: <AdminBookingListPage />,
                   },
                   {
                     path: ROUTES.ADMIN.SCHEDULE,
                     element: <AdminSchedulePage />,
+                  },
+                  {
+                    path: ROUTES.ADMIN.ROOMS.LIST,
+                    element: <AdminRoomListPage />,
                   },
                   {
                     path: ROUTES.ADMIN.STATISTICS,
@@ -153,11 +112,7 @@ export const router = createBrowserRouter([
                   },
                   {
                     path: ROUTES.ADMIN.NOTIFICATIONS,
-                    element: <AdminNotificationsPage />,
-                  },
-                  {
-                    path: ROUTES.ADMIN.SETTINGS.PASSWORD,
-                    element: <AdminChangePasswordPage />,
+                    element: <AdminNotificationListPage />,
                   },
                 ],
               },

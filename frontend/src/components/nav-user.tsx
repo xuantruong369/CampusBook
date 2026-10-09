@@ -17,8 +17,6 @@ import {
 import {
   EllipsisVerticalIcon,
   CircleUserRoundIcon,
-  CreditCardIcon,
-  BellIcon,
   LogOutIcon,
   Settings,
 } from "lucide-react";
@@ -85,10 +83,6 @@ export function NavUser({
               <DropdownMenuItem>
                 <Settings />
                 Cài đặt
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <BellIcon />
-                Thông báo
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
