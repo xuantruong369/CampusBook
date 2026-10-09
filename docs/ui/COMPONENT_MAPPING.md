@@ -28,3 +28,7 @@
 | **Avatar**         | Người dùng                   | Lecturer/Admin                       |
 | **Separator**      | Phân cách                    | Sidebar/header                       |
 | **Breadcrumb**     | Điều hướng                   | Dashboard → Rooms → Room Detail      |
+
+```http
+npx shadcn@latest add [tên-component]
+```

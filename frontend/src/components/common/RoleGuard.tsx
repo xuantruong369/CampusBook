@@ -8,15 +8,15 @@ interface RoleGuardProps {
 }
 
 export function RoleGuard({ allowedRole }: RoleGuardProps) {
-  const user = useAuthStore((state) => state.user);
+  // const user = useAuthStore((state) => state.user);
 
-  if (!user) {
-    return <Navigate to={ROUTES.LOGIN} replace />;
-  }
+  // if (!user) {
+  //   return <Navigate to={ROUTES.LOGIN} replace />;
+  // }
 
-  if (user.role !== allowedRole) {
-    return <Navigate to={ROUTES.FORBIDDEN} replace />;
-  }
+  // if (user.role !== allowedRole) {
+  //   return <Navigate to={ROUTES.FORBIDDEN} replace />;
+  // }
 
   return <Outlet />;
 }

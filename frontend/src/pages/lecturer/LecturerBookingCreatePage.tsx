@@ -1,7 +1,10 @@
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset } from "@/components/ui/sidebar";
+
 export function LecturerBookingCreatePage() {
   return (
-    <main>
-      <h1>LecturerBookingCreatePage</h1>
-    </main>
+    <SidebarInset>
+      <SiteHeader title="Đặt phòng" />
+    </SidebarInset>
   );
 }

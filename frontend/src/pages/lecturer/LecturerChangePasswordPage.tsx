@@ -1,7 +1,10 @@
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset } from "@/components/ui/sidebar";
+
 export function LecturerChangePasswordPage() {
   return (
-    <main>
-      <h1>LecturerChangePasswordPage</h1>
-    </main>
+    <SidebarInset>
+      <SiteHeader title="Tài khoản" />
+    </SidebarInset>
   );
 }
