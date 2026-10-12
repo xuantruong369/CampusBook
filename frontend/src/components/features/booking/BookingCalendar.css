@@ -1,0 +1,34 @@
+.booking-calendar {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--background);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-neutral-text-color: var(--muted-foreground);
+  --fc-today-bg-color: color-mix(in oklab, var(--muted) 65%, transparent);
+  --fc-now-indicator-color: var(--primary);
+}
+
+.booking-calendar .fc {
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.booking-calendar .fc .fc-col-header-cell {
+  background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+  font-weight: 500;
+}
+
+.booking-calendar .fc .fc-col-header-cell-cushion,
+.booking-calendar .fc .fc-daygrid-day-number {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.booking-calendar .fc .fc-timegrid-slot-label,
+.booking-calendar .fc .fc-daygrid-day-bottom {
+  color: var(--muted-foreground);
+}
+
+.booking-calendar .fc .fc-event {
+  border-radius: calc(var(--radius) * 0.6);
+  padding: 1px 2px;
+}
