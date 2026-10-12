@@ -9,7 +9,7 @@ import { getAuthErrorMessage } from "@/utils/getAuthErrorMessage";
 
 export function useLogin() {
   const navigate = useNavigate();
-  const setUser = useAuthStore((state) => state.setUser);
+  const setAuth = useAuthStore((state) => state.setAuth);
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function useLogin() {
       const response = await authService.login(data);
       const user = response.data.user;
 
-      setUser(user);
+      setAuth(user, response.data.accessToken);
 
       if (user.role === USER_ROLE.LECTURER) {
         navigate(ROUTES.LECTURER.HOME, { replace: true });
@@ -38,6 +38,7 @@ export function useLogin() {
         setError(getAuthErrorMessage(error.response?.data?.message));
       } else {
         setError("Đã xảy ra lỗi, Vui lòng thử lại");
+        console.log(error);
       }
     } finally {
       setIsLoading(false);

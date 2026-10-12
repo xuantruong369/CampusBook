@@ -1,19 +1,11 @@
 import { api } from "@/lib/api";
 import type { LoginFormData } from "@/schemas/auth.schema";
 import type {
+  LoginResponse,
   RequestAccountRequest,
   RequestAccountResponse,
-} from "@/types/auth";
-import type { User } from "@/types/user";
-
-interface LoginResponse {
-  success: boolean;
-  message: string;
-  data: {
-    accessToken: string;
-    user: User;
-  };
-}
+  UserMeResponse,
+} from "@/types/api/auth";
 
 export const authService = {
   async login(data: LoginFormData): Promise<LoginResponse> {
@@ -37,9 +29,15 @@ export const authService = {
     await api.post("/auth/logout");
   },
 
-  async me(): Promise<User> {
-    const response = await api.get("/auth/me");
+  async me(): Promise<UserMeResponse> {
+    const response = await api.get("/users/me");
 
     return response.data;
+  },
+
+  async refresh(): Promise<string> {
+    const response = await api.post("/auth/refresh");
+
+    return response.data.data.accessToken;
   },
 };

@@ -7,17 +7,15 @@ export function useFetchMe() {
   const setUser = useAuthStore((state) => state.setUser);
 
   const fetchMe = async () => {
-    try {
-      setLoading(true);
+    setLoading(true);
 
-      const dataUser = await authService.me();
-      setUser(dataUser.data);
-      console.log(
-        "fetchMe----------------------: " +
-          JSON.stringify(dataUser.data, null, 2),
-      );
-    } catch (error) {
-      console.log(error);
+    try {
+      const response = await authService.me();
+      const user = response.data;
+
+      setUser(user);
+
+      return user;
     } finally {
       setLoading(false);
     }

@@ -4,18 +4,17 @@ import { useState } from "react";
 
 export function useRefresh() {
   const [loading, setLoading] = useState(false);
-  const { setAccessToken } = useAuthStore();
+  const setAccessToken = useAuthStore((state) => state.setAccessToken);
 
-  const refresh = async () => {
+  const refresh = async (): Promise<string> => {
+    setLoading(true);
+
     try {
-      setLoading(true);
-
       const accessToken = await authService.refresh();
 
-      console.log(`UseRefresh: ${accessToken}`);
-
       setAccessToken(accessToken);
-    } catch (error) {
+
+      return accessToken;
     } finally {
       setLoading(false);
     }

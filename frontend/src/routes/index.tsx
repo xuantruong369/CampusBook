@@ -21,6 +21,7 @@ import { LecturerDashboardPage } from "@/pages/lecturer/LecturerDashboardPage";
 import { MyBookingListPage } from "@/pages/lecturer/LecturerMyBookingListPage";
 import { LecturerNotificationsPage } from "@/pages/lecturer/LecturerNotificationsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { Page } from "@/test/page";
 import { createBrowserRouter } from "react-router-dom";
 
 export const router = createBrowserRouter([
@@ -70,6 +71,10 @@ export const router = createBrowserRouter([
                   {
                     path: ROUTES.LECTURER.NOTIFICATIONS,
                     element: <LecturerNotificationsPage />,
+                  },
+                  {
+                    path: "/table",
+                    element: <Page />,
                   },
                 ],
               },
