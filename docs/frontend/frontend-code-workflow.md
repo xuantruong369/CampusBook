@@ -722,6 +722,15 @@ types/
 └── user.ts
 ```
 
+```text
+src/
+└── types/
+    ├── user.ts          # Chứa các interface cốt lõi của đối tượng (User, Product...)
+    └── api/
+        ├── common.ts    # Các type chung của hệ thống API (Pagination, BaseResponse...)
+        └── user.ts      # Type dành riêng cho API của module User (Request/Response)
+```
+
 Ví dụ:
 
 ```ts

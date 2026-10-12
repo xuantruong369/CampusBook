@@ -114,20 +114,36 @@ None.
   "data": {
     "accessToken": "eyJ...",
     "user": {
-      "id": "uuid",
+      "id": "6d8a4e67-93bd-4a77-93bd-0e5d4c9b3a12",
+      "employeeCode": "GV001",
+      "fullName": "Nguyen Van A",
       "email": "lecturer01@utc.edu.vn",
-      "role": "LECTURER"
+      "phone": "0901234567",
+      "department": "Information Technology",
+      "role": "LECTURER",
+      "status": "ACTIVE",
+      "mustChangePassword": true,
+      "createdAt": "2026-10-11T08:00:00.000Z",
+      "updatedAt": "2026-10-11T08:00:00.000Z"
     }
   }
 }
 ```
 
-| Field       | Type   | Description                |
-| ----------- | ------ | -------------------------- |
-| accessToken | string | Token dùng để xác thực API |
-| user.id     | string | ID người dùng              |
-| user.email  | string | Email đăng nhập            |
-| user.role   | string | Vai trò người dùng         |
+| Field                          | Type              | Description                |
+| ------------------------------ | ----------------- | -------------------------- | ------------------------------------------------------ |
+| `accessToken`                  | string            | Token dùng để xác thực API |
+| `data.user.id`                 | string (UUID)     | No                         | ID tài khoản                                           |
+| `data.user.employeeCode`       | string            | No                         | Mã giảng viên/cán bộ                                   |
+| `data.user.fullName`           | string            | No                         | Họ và tên                                              |
+| `data.user.email`              | string            | No                         | Email tài khoản                                        |
+| `data.user.phone`              | string\| null     | Yes                        | Số điện thoại                                          |
+| `data.user.department`         | string\| null     | Yes                        | Khoa/bộ môn                                            |
+| `data.user.role`               | string            | No                         | `LECTURER` hoặc `ADMIN`                                |
+| `data.user.status`             | string            | No                         | `ACTIVE` hoặc `INACTIVE`                               |
+| `data.user.mustChangePassword` | boolean           | No                         | Cho biết người dùng có bắt buộc đổi mật khẩu hay không |
+| `data.user.createdAt`          | string (ISO 8601) | No                         | Thời điểm tạo tài khoản                                |
+| `data.user.updatedAt`          | string (ISO 8601) | No                         | Thời điểm cập nhật tài khoản gần nhất                  |
 
 ## 5. Error Responses
 
