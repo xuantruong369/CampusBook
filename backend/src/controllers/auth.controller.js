@@ -23,8 +23,16 @@ export const login = async (req, res, next) => {
         accessToken: result.accessToken,
         user: {
           id: result.user.id,
+          employeeCode: result.user.employeeCode,
+          fullName: result.user.fullName,
           email: result.user.email,
+          phone: result.user.phone,
+          department: result.user.department,
           role: result.user.role,
+          status: result.user.status,
+          mustChangePassword: result.user.mustChangePassword,
+          createdAt: result.user.createdAt,
+          updatedAt: result.user.updatedAt,
         },
       },
     });

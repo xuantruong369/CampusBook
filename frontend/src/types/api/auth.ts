@@ -1,0 +1,23 @@
+import type { ApiResponse } from "../api";
+import type { User } from "../user";
+
+export interface RequestAccountRequest {
+  employeeCode: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  department?: string;
+}
+
+export interface RequestAccountResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface LoginData {
+  accessToken: string;
+  user: User;
+}
+
+export type LoginResponse = ApiResponse<LoginData>;
+export type UserMeResponse = ApiResponse<User>;
