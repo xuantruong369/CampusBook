@@ -20,6 +20,9 @@ import {
   LogOutIcon,
   Settings,
 } from "lucide-react";
+import { useState } from "react";
+import { AccountDialog } from "./features/user/AccountDialog";
+import { SettingsDialog } from "./features/user/SettingsDialog";
 
 export function NavUser({
   user,
@@ -31,6 +34,8 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -76,11 +81,11 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setAccountOpen(true)}>
                 <CircleUserRoundIcon />
                 Tài khoản
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
                 <Settings />
                 Cài đặt
               </DropdownMenuItem>
@@ -92,6 +97,9 @@ export function NavUser({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} />
+        <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       </SidebarMenuItem>
     </SidebarMenu>
   );

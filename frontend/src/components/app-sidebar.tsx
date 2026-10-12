@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/sidebar";
 import { GraduationCap } from "lucide-react";
 import { Separator } from "./ui/separator";
+import { useAuthStore } from "@/stores/auth.store";
 
 export interface NavItem {
   title: string;
@@ -24,13 +25,14 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   navigationItems: NavItem[];
 }
 
-const mockUser = {
-  name: "shadcn",
-  email: "m@example.com",
-  avatar: "/avatars/shadcn.jpg",
-};
-
 export function AppSidebar({ navigationItems, ...props }: AppSidebarProps) {
+  const currentUser = useAuthStore((state) => state.user);
+  const mockUser = {
+    name: currentUser?.fullName ?? "shadcn",
+    email: currentUser?.email ?? "m@example.com",
+    avatar: "/avatars/shadcn.jpg",
+  };
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
