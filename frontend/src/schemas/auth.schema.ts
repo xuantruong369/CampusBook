@@ -57,3 +57,29 @@ export const requestAccountSchema = z.object({
 });
 
 export type RequestAccountFormValues = z.infer<typeof requestAccountSchema>;
+
+const passwordSchema = z
+  .string()
+  .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
+  .max(100, "Mật khẩu không được vượt quá 100 ký tự")
+  .regex(
+    /^[a-zA-Z0-9_]+$/,
+    "Mật khẩu chỉ được chứa chữ cái, chữ số và dấu gạch dưới (_)",
+  );
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: passwordSchema,
+    newPassword: passwordSchema,
+    confirmPassword: passwordSchema,
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "Mật khẩu mới phải khác với mật khẩu hiện tại",
+    path: ["newPassword"],
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Mật khẩu xác nhận không trùng khớp",
+    path: ["confirmPassword"],
+  });
+
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;

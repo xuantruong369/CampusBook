@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UserRound, LockKeyhole } from "lucide-react";
 import { ProfileSection } from "./ProfileSection";
-import { ChangePasswordSection } from "./ChangePasswordSection";
+import { ChangePasswordForm } from "../auth/ChangePasswordForm";
 
 type AccountSection = "profile" | "password";
 
@@ -56,7 +56,7 @@ export function AccountDialog({ open, onOpenChange }: AccountDialogProps) {
             {activeSection === "profile" ? (
               <ProfileSection />
             ) : (
-              <ChangePasswordSection />
+              <ChangePasswordForm />
             )}
           </section>
         </div>

@@ -3,8 +3,8 @@ export interface ApiError {
   code?: string;
 }
 
-export interface ApiResponse<T> {
+export interface ApiResponse<T = void> {
   success: boolean;
   message: string;
-  data: T;
+  data?: T;
 }

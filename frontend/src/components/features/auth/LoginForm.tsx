@@ -16,9 +16,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/constants";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 export function LoginForm() {
   const { login, isLoading, error } = useLogin();
+  const [visiblePassword, setVisiblePassword] = useState(false);
 
   const {
     register,
@@ -80,12 +83,23 @@ export function LoginForm() {
                   </a>
                 </div>
 
-                <Input
-                  id="password"
-                  type="password"
-                  {...register("password")}
-                  disabled={isLoading}
-                />
+                <div className="relative flex items-center">
+                  <Input
+                    id="password"
+                    type={visiblePassword ? "text" : "password"}
+                    {...register("password")}
+                    disabled={isLoading}
+                    className="pr-10"
+                  />
+
+                  <Button
+                    type="button"
+                    onClick={() => setVisiblePassword(!visiblePassword)}
+                    className="absolute right-2 h-full bg-transparent hover:bg-transparent text-gray-500 p-0"
+                  >
+                    {visiblePassword ? <EyeOff /> : <Eye />}
+                  </Button>
+                </div>
 
                 {errors.password && (
                   <FieldDescription className="text-destructive">

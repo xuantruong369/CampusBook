@@ -19,5 +19,11 @@ export interface LoginData {
   user: User;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export type LoginResponse = ApiResponse<LoginData>;
 export type UserMeResponse = ApiResponse<User>;

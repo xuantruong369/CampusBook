@@ -1,6 +1,8 @@
 import { api } from "@/lib/api";
 import type { LoginFormData } from "@/schemas/auth.schema";
+import type { ApiResponse } from "@/types/api";
 import type {
+  ChangePasswordRequest,
   LoginResponse,
   RequestAccountRequest,
   RequestAccountResponse,
@@ -39,5 +41,11 @@ export const authService = {
     const response = await api.post("/auth/refresh");
 
     return response.data.data.accessToken;
+  },
+
+  async changePassword(data: ChangePasswordRequest): Promise<ApiResponse> {
+    const response = await api.patch("/auth/change-password", data);
+
+    return response.data;
   },
 };
