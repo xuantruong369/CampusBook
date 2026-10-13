@@ -1,4 +1,7 @@
-import { getCurrentUser } from "../services/user.service.js";
+import {
+  getCurrentUser,
+  updateUserProfileService,
+} from "../services/user.service.js";
 
 export const getCurrentUserProfile = async (req, res, next) => {
   try {
@@ -9,6 +12,20 @@ export const getCurrentUserProfile = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "User profile retrieved successfully",
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateUserProfile = async (req, res, next) => {
+  try {
+    const user = await updateUserProfileService(req.user.id, req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: "User profile updated successfully",
       data: user,
     });
   } catch (error) {
