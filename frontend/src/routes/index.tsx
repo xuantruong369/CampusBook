@@ -16,12 +16,13 @@ import { AdminSchedulePage } from "@/pages/admin/AdminSchedulePage";
 import { AdminStatisticsPage } from "@/pages/admin/AdminStatisticsPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RequestAccountPage } from "@/pages/auth/RequestAccountPage";
+import BookingsPage from "@/pages/lecturer/BookingsPage";
 import { LecturerBookingCreatePage } from "@/pages/lecturer/LecturerBookingCreatePage";
 import { LecturerDashboardPage } from "@/pages/lecturer/LecturerDashboardPage";
 import { MyBookingListPage } from "@/pages/lecturer/LecturerMyBookingListPage";
 import { LecturerNotificationsPage } from "@/pages/lecturer/LecturerNotificationsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { Page } from "@/test/page";
+import { Page } from "@/test/Page";
 import { createBrowserRouter } from "react-router-dom";
 
 export const router = createBrowserRouter([
@@ -75,6 +76,10 @@ export const router = createBrowserRouter([
                   {
                     path: "/table",
                     element: <Page />,
+                  },
+                  {
+                    path: "/booking",
+                    element: <BookingsPage />,
                   },
                 ],
               },
