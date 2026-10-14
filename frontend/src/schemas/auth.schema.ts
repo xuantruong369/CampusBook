@@ -83,3 +83,41 @@ export const changePasswordSchema = z
   });
 
 export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+
+export const updateMeSchema = z.object({
+  fullName: z
+    .string()
+    .min(1, "Họ và tên là bắt buộc")
+    .max(100, "Họ và tên không được vượt quá 100 ký tự")
+    .refine((value) => value.trim().length > 0, {
+      message: "Họ và tên không được chỉ chứa khoảng trắng",
+    })
+    .optional(),
+
+  email: z
+    .email("Email không hợp lệ")
+    .min(1, "Email là bắt buộc")
+    .max(255, "Email không được vượt quá 255 ký tự")
+    .refine((value) => value === value.trim(), {
+      message: "Email không được có khoảng trắng ổ đầu hoặc cuối",
+    })
+    .optional(),
+
+  phone: z
+    .string()
+    .max(20, "Số điện thoại không được vượt quá 20 ký tự")
+    .refine((value) => value.trim().length > 0, {
+      message: "Số điện thoại không được chỉ chứa khoảng trắng",
+    })
+    .optional(),
+
+  department: z
+    .string()
+    .max(100, "Khoa / Bộ môn không được vượt quá 100 ký tự")
+    .refine((value) => value.trim().length > 0, {
+      message: "Khoa / Bộ môn không được chỉ chứa khoảng trắng",
+    })
+    .optional(),
+});
+
+export type UpdateMeFormValues = z.infer<typeof updateMeSchema>;

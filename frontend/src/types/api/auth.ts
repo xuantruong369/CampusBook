@@ -25,5 +25,13 @@ export interface ChangePasswordRequest {
   confirmPassword: string;
 }
 
+export interface UpdateMeRequest {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  department?: string;
+}
+
 export type LoginResponse = ApiResponse<LoginData>;
 export type UserMeResponse = ApiResponse<User>;
+export type UpdateMeResponse = ApiResponse<User>;

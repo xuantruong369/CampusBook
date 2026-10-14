@@ -6,6 +6,8 @@ import type {
   LoginResponse,
   RequestAccountRequest,
   RequestAccountResponse,
+  UpdateMeRequest,
+  UpdateMeResponse,
   UserMeResponse,
 } from "@/types/api/auth";
 
@@ -45,6 +47,12 @@ export const authService = {
 
   async changePassword(data: ChangePasswordRequest): Promise<ApiResponse> {
     const response = await api.patch("/auth/change-password", data);
+
+    return response.data;
+  },
+
+  async updateMe(data: UpdateMeRequest): Promise<UpdateMeResponse> {
+    const response = await api.patch("users/me", data);
 
     return response.data;
   },
