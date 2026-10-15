@@ -23,6 +23,7 @@ import {
 import { useState } from "react";
 import { AccountDialog } from "./features/user/AccountDialog";
 import { SettingsDialog } from "./features/user/SettingsDialog";
+import { useLogout } from "@/hooks/useLogout";
 
 export function NavUser({
   user,
@@ -36,6 +37,11 @@ export function NavUser({
   const { isMobile } = useSidebar();
   const [accountOpen, setAccountOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { logout, isLoading, error } = useLogout();
+
+  const handleLogout = async () => {
+    await logout();
+  };
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -91,7 +97,10 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={isLoading}
+              onClick={() => void handleLogout()}
+            >
               <LogOutIcon />
               Đăng xuất
             </DropdownMenuItem>
