@@ -21,7 +21,7 @@ import { LecturerDashboardPage } from "@/pages/lecturer/LecturerDashboardPage";
 import { MyBookingListPage } from "@/pages/lecturer/LecturerMyBookingListPage";
 import { LecturerNotificationsPage } from "@/pages/lecturer/LecturerNotificationsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { Page } from "@/test/page";
+import { Page } from "@/test/Page";
 import { createBrowserRouter } from "react-router-dom";
 
 export const router = createBrowserRouter([
