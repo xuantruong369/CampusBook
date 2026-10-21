@@ -1,0 +1,17 @@
+info:
+  name: AccountRequestCounts
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/account-requests/counts"
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6Im5vdHh4bWd0eW8iLCJpYXQiOjE3OTI2MDIzNjQsImV4cCI6MTc5MjYwMzI2NH0.rjm4CGfz7FZIy-v1PNnxpgKA3rpg5gkgRJctY94gxCs
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

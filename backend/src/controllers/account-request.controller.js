@@ -80,3 +80,17 @@ export const getAccountRequestListController = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getCountsByStatus = async (req, res, next) => {
+  try {
+    const data = await accountRequestService.getCountsByStatus();
+
+    return res.status(200).json({
+      success: true,
+      message: "Account request counts retrieved successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
