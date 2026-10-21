@@ -83,3 +83,82 @@ export const rejectAccountRequest = (id, rejectionReason, reviewedBy) => {
     },
   });
 };
+
+const accountRequestSelect = {
+  id: true,
+  employeeCode: true,
+  fullName: true,
+  email: true,
+  department: true,
+  status: true,
+  createdAt: true,
+};
+
+export const findAccountRequests = (
+  { skip, take, status, search },
+  db = prisma,
+) => {
+  const where = {
+    ...(status && { status }),
+    ...(search && {
+      OR: [
+        {
+          employeeCode: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          fullName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          email: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+      ],
+    }),
+  };
+
+  return db.accountRequest.findMany({
+    where,
+    select: accountRequestSelect,
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
+  });
+};
+
+export const countAccountRequests = ({ status, search }, db = prisma) => {
+  const where = {
+    ...(status && { status }),
+    ...(search && {
+      OR: [
+        {
+          employeeCode: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          fullName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          email: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+      ],
+    }),
+  };
+
+  return db.accountRequest.count({ where });
+};
