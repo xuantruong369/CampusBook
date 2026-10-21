@@ -1,5 +1,5 @@
 import type { AccountRequestStatus, UserRole, UserStatus } from "@/constants";
-import type { ApiResponse } from "../api";
+import type { ApiResponse, PaginationInfo } from "../api";
 
 export interface AccountRequestDetail {
   id: string;
@@ -68,3 +68,26 @@ export interface RejectedAccountRequestData {
 
 export type RejectAccountRequestResponse =
   ApiResponse<RejectedAccountRequestData>;
+
+export interface GetAccountRequestsRequest {
+  page?: string;
+  limit?: string;
+  status?: AccountRequestStatus;
+  search?: string;
+}
+export interface AccountRequestItem {
+  id: string;
+  employeeCode: string;
+  fullName: string;
+  email: string;
+  department: string;
+  status: AccountRequestStatus;
+  createdAt: string;
+}
+
+export interface AccountRequestListData {
+  items: AccountRequestItem[];
+  pagination: PaginationInfo;
+}
+
+export type GetAccountRequestsResponse = ApiResponse<AccountRequestListData>;

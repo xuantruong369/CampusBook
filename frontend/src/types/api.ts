@@ -8,3 +8,10 @@ export interface ApiResponse<T = void> {
   message: string;
   data?: T;
 }
+
+export interface PaginationInfo {
+  page: number;
+  limit: number;
+  totalItems: number;
+  totalPages: number;
+}

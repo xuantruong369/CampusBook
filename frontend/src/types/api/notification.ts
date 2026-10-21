@@ -1,5 +1,5 @@
 import type { NotificationType } from "@/constants";
-import type { ApiResponse } from "../api";
+import type { ApiResponse, PaginationInfo } from "../api";
 
 export interface GetNotificationsRequest {
   page?: number;
@@ -16,13 +16,6 @@ export interface NotificationItem {
   referenceId: string;
   isRead: boolean;
   createdAt: string;
-}
-
-export interface PaginationInfo {
-  page: number;
-  limit: number;
-  totalItems: number;
-  totalPages: number;
 }
 
 export interface NotificationListData {

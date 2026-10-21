@@ -2,6 +2,8 @@ import { api } from "@/lib/api";
 import type {
   ApproveAccountRequestResponse,
   GetAccountRequestDetailResponse,
+  GetAccountRequestsRequest,
+  GetAccountRequestsResponse,
   RejectAccountRequestBody,
   RejectAccountRequestResponse,
 } from "@/types/api/account-request";
@@ -35,6 +37,16 @@ export const accountRequestService = {
       `/account-requests/${id}/reject`,
       body,
     );
+
+    return response.data;
+  },
+
+  async getAccountRequests(
+    query: GetAccountRequestsRequest,
+  ): Promise<GetAccountRequestsResponse> {
+    const response = await api.get("/account-requests", {
+      params: query,
+    });
 
     return response.data;
   },
