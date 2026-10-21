@@ -66,3 +66,17 @@ export const rejectAccountRequest = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getAccountRequestListController = async (req, res, next) => {
+  try {
+    const data = await accountRequestService.getAccountRequestList(req.query);
+
+    return res.status(200).json({
+      success: true,
+      message: "Account requests retrieved successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -3,6 +3,7 @@ import {
   approveAccountRequest,
   getAccountRequestController,
   rejectAccountRequest,
+  getAccountRequestListController,
 } from "../controllers/account-request.controller.js";
 import { protectedRoute } from "../middleware/protectedRoute.js";
 import { authorize } from "../middleware/role.middleware.js";
@@ -34,6 +35,13 @@ router.patch(
   validate(accountRequestSchema.rejectAccountRequestParamsSchema, "params"),
   validate(accountRequestSchema.rejectAccountRequestBodySchema),
   rejectAccountRequest,
+);
+
+router.get(
+  "/",
+  authorize(UserRole.ADMIN),
+  validate(accountRequestSchema.getAccountRequestListQuerySchema, "query"),
+  getAccountRequestListController,
 );
 
 export default router;

@@ -138,3 +138,34 @@ export const rejectAccountRequestService = async ({
 
   return rejectedRequest;
 };
+
+export const getAccountRequestList = async ({
+  page = 1,
+  limit = 10,
+  status,
+  search,
+}) => {
+  const filters = {
+    status,
+    search,
+  };
+
+  const [items, totalItems] = await Promise.all([
+    accountRequestRepo.findAccountRequests({
+      ...filters,
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    accountRequestRepo.countAccountRequests(filters),
+  ]);
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / limit),
+    },
+  };
+};
