@@ -1,0 +1,33 @@
+info:
+  name: GetAccountRequest
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/account-requests?status=PENDING"
+  params:
+    - name: page=2
+      value: ""
+      type: query
+      disabled: true
+    - name: limit=5
+      value: ""
+      type: query
+      disabled: true
+    - name: status=PENDING
+      value: ""
+      type: query
+    - name: search=AV004
+      value: ""
+      type: query
+      disabled: true
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6IjgzaGZiYXN5bml5IiwiaWF0IjoxNzkyNTY4OTY1LCJleHAiOjE3OTI1Njk4NjV9.rbfwOhshVCceWy0VpgoMvWIx0gFe8nQjYPn4zV1l1hM
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
