@@ -169,3 +169,25 @@ export const getAccountRequestList = async ({
     },
   };
 };
+
+export const getCountsByStatus = async () => {
+  const statuses = Object.values(AccountRequestStatus);
+  const groupedCounts = await accountRequestRepo.countByStatus();
+
+  const counts = {
+    PENDING: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+  };
+
+  for (const item of groupedCounts) {
+    if (statuses.includes(item.status)) {
+      counts[item.status] = item._count._all;
+    }
+  }
+
+  return {
+    ...counts,
+    total: statuses.reduce((sum, status) => sum + counts[status], 0),
+  };
+};

@@ -162,3 +162,12 @@ export const countAccountRequests = ({ status, search }, db = prisma) => {
 
   return db.accountRequest.count({ where });
 };
+
+export const countByStatus = (db = prisma) => {
+  return db.accountRequest.groupBy({
+    by: ["status"],
+    _count: {
+      _all: true,
+    },
+  });
+};
