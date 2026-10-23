@@ -7,9 +7,13 @@ import { DataTable } from "@/components/common/data-table";
 import { accountRequestColumns } from "@/components/features/account-request/account-request-columns";
 import type {
   AccountRequestCountData,
+  AccountRequestDetailResponse,
   AccountRequestItem,
 } from "@/types/api/account-request";
 import { accountRequestService } from "@/services/account-request.service";
+import { AccountRequestDetailDialog } from "@/components/features/account-request/AccountRequestDetailDialog";
+import { ApproveAccountRequestDialog } from "@/components/features/account-request/ApproveAccountRequestDialog";
+import { RejectAccountRequestDialog } from "@/components/features/account-request/RejectAccountRequestDialog";
 
 const PAGE_SIZE = 10;
 
@@ -26,6 +30,53 @@ export function AdminAccountRequestListPage() {
   const [page, setPage] = useState(1);
   const [totalRows, setTotalRows] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+
+  const [approveOpen, setApproveOpen] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [isDetailLoading, setIsDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [selectedRequest, setSelectedRequest] =
+    useState<AccountRequestDetailResponse | null>(null);
+
+  // Mở dialog xem chi tiết
+  const handleView = async (id: string) => {
+    setDetailOpen(true);
+    // setSelectedRequest(null);
+    setDetailError(null);
+    setIsDetailLoading(true);
+
+    try {
+      const response = await accountRequestService.getAccountRequestDetail(id);
+
+      setSelectedRequest(response.data);
+    } catch (error) {
+      console.error(error);
+      setDetailError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
+    } finally {
+      setIsDetailLoading(false);
+    }
+  };
+
+  // Mở dialog phê duyệt
+  const handleApprove = useCallback((id: string) => {
+    console.log("Đã nhấn approve: " + id);
+    setSelectedRequest(null);
+    setApproveOpen(true);
+  }, []);
+
+  // Mở dialog từ chối
+  const handleReject = useCallback((id: string) => {
+    console.log("Đã nhấn reject: " + id);
+    setSelectedRequest(null);
+    setRejectOpen(true);
+  }, []);
+
+  const columns = accountRequestColumns(
+    handleView,
+    handleApprove,
+    handleReject,
+  );
 
   const loadAccountRequest = useCallback(
     async (currentPage = page, limit = PAGE_SIZE) => {
@@ -110,7 +161,7 @@ export function AdminAccountRequestListPage() {
         </div>
 
         <DataTable
-          columns={accountRequestColumns}
+          columns={columns}
           data={requests}
           paginationMode="server"
           totalRows={totalRows}
@@ -127,41 +178,40 @@ export function AdminAccountRequestListPage() {
       </main>
 
       {/* Dialog xem chi tiết */}
-      {/* <AccountRequestDetailDialog
-        open={Boolean(selectedRequest) && !approveOpen && !rejectOpen}
+      <AccountRequestDetailDialog
+        open={detailOpen && !approveOpen && !rejectOpen}
         request={selectedRequest}
-        onOpenChange={(open) => {
-          if (!open) setSelectedRequest(null);
+        onOpenChange={setDetailOpen}
+        onApprove={() => {
+          setDetailOpen(false);
+          setApproveOpen(true);
         }}
-        onApprove={() => setApproveOpen(true)}
         onReject={() => {
-          setRejectionReason("");
-          setValidationError("");
-          setRejectOpen(true);
+          setDetailOpen(false);
+          setApproveOpen(true);
         }}
-      /> */}
+        isLoading={isDetailLoading}
+        error={detailError}
+      />
 
       {/* Dialog xác nhận phê duyệt */}
-      {/* <ApproveAccountRequestDialog
+      <ApproveAccountRequestDialog
         open={approveOpen}
         request={selectedRequest}
         onOpenChange={setApproveOpen}
-        onConfirm={handleApprove}
-      /> */}
+        onConfirm={() => {}}
+      />
 
       {/* Dialog từ chối */}
-      {/* <RejectAccountRequestDialog
+      <RejectAccountRequestDialog
         open={rejectOpen}
         request={selectedRequest}
-        reason={rejectionReason}
-        validationError={validationError}
+        reason={"hehe"}
+        validationError={"hehe"}
         onOpenChange={setRejectOpen}
-        onReasonChange={(value) => {
-          setRejectionReason(value);
-          setValidationError("");
-        }}
-        onConfirm={handleReject}
-      /> */}
+        onReasonChange={() => {}}
+        onConfirm={() => {}}
+      />
     </SidebarInset>
   );
 }

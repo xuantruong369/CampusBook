@@ -7,11 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AccountRequest } from "@/types/components";
+import type { AccountRequestDetailResponse } from "@/types/api/account-request";
 
 interface Props {
   open: boolean;
-  request: AccountRequest | null;
+  request: AccountRequestDetailResponse | null;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }

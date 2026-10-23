@@ -14,104 +14,101 @@ const columnHelper = createColumnHelper<
   AccountRequestItem
 >();
 
-export const accountRequestColumns = columnHelper.columns([
-  columnHelper.accessor((row) => `${row.fullName} ${row.email}`, {
-    id: "requester",
-    header: "Người yêu cầu",
-    cell: (info) => {
-      const { fullName, email } = info.row.original;
+export const accountRequestColumns = (
+  onView: (id: string) => void,
+  onApprove: (id: string) => void,
+  onReject: (id: string) => void,
+) =>
+  columnHelper.columns([
+    columnHelper.accessor((row) => `${row.fullName} ${row.email}`, {
+      id: "requester",
+      header: "Người yêu cầu",
+      cell: (info) => {
+        const { fullName, email } = info.row.original;
 
-      return (
-        <div className="flex flex-col">
-          <span className="font-medium text-gray-900">{fullName}</span>
-          <span className="text-sm text-gray-500">{email}</span>
-        </div>
-      );
-    },
-  }),
+        return (
+          <div className="flex flex-col">
+            <span className="font-medium text-gray-900">{fullName}</span>
+            <span className="text-sm text-gray-500">{email}</span>
+          </div>
+        );
+      },
+    }),
 
-  columnHelper.accessor("employeeCode", {
-    header: "Mã cán bộ",
-  }),
+    columnHelper.accessor("employeeCode", {
+      header: "Mã cán bộ",
+    }),
 
-  columnHelper.accessor("department", {
-    header: "Khoa / Bộ môn",
-  }),
+    columnHelper.accessor("department", {
+      header: "Khoa / Bộ môn",
+    }),
 
-  columnHelper.accessor("createdAt", {
-    header: "Ngày gửi",
-    cell(info) {
-      return formatDate(info.getValue());
-    },
-  }),
+    columnHelper.accessor("createdAt", {
+      header: "Ngày gửi",
+      cell(info) {
+        return formatDate(info.getValue());
+      },
+    }),
 
-  columnHelper.accessor("status", {
-    header: "Trạng thái",
-    cell(info) {
-      const data = statusConfig[info.getValue()];
+    columnHelper.accessor("status", {
+      header: "Trạng thái",
+      cell(info) {
+        const data = statusConfig[info.getValue()];
 
-      return (
-        <Badge variant="outline" className={data.className}>
-          {data.label}
-        </Badge>
-      );
-    },
-  }),
+        return (
+          <Badge variant="outline" className={data.className}>
+            {data.label}
+          </Badge>
+        );
+      },
+    }),
 
-  columnHelper.display({
-    id: "actions",
-    header: () => <div className="text-right">Thao tác</div>,
-    cell: ({ row, table }) => {
-      const request = row.original;
-      const isPending = request.status === "PENDING";
+    columnHelper.display({
+      id: "actions",
+      header: () => <div className="text-right">Thao tác</div>,
+      cell: ({ row }) => {
+        const request = row.original;
+        const isPending = request.status === "PENDING";
 
-      const meta = table.options.meta as
-        | {
-            onView?: (request: AccountRequestItem) => void;
-            onApprove?: (request: AccountRequestItem) => void;
-            onReject?: (request: AccountRequestItem) => void;
-          }
-        | undefined;
+        return (
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Xem chi tiết"
+              title="Xem chi tiết"
+              onClick={() => onView(request.id)}
+            >
+              <Eye className="size-4" />
+            </Button>
 
-      return (
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Xem chi tiết"
-            title="Xem chi tiết"
-            onClick={() => meta?.onView?.(request)}
-          >
-            <Eye className="size-4" />
-          </Button>
+            {isPending && (
+              <>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="text-emerald-700 hover:bg-emerald-50"
+                  aria-label="Phê duyệt"
+                  title="Phê duyệt"
+                  onClick={() => onApprove(request.id)}
+                >
+                  <Check className="size-4" />
+                </Button>
 
-          {isPending && (
-            <>
-              <Button
-                variant="outline"
-                size="icon"
-                className="text-emerald-700 hover:bg-emerald-50"
-                aria-label="Phê duyệt"
-                title="Phê duyệt"
-                onClick={() => meta?.onApprove?.(request)}
-              >
-                <Check className="size-4" />
-              </Button>
-
-              <Button
-                variant="outline"
-                size="icon"
-                className="text-destructive"
-                aria-label="Từ chối"
-                title="Từ chối"
-                onClick={() => meta?.onReject?.(request)}
-              >
-                <X className="size-4" />
-              </Button>
-            </>
-          )}
-        </div>
-      );
-    },
-  }),
-]);
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="text-destructive"
+                  aria-label="Từ chối"
+                  title="Từ chối"
+                  onClick={() => onReject(request.id)}
+                >
+                  <X className="size-4" />
+                </Button>
+              </>
+            )}
+          </div>
+        );
+      },
+    }),
+  ]);
