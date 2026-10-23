@@ -1,0 +1,33 @@
+import type { AccountRequestStatus } from "@/constants";
+
+export interface AccountRequest {
+  id: string;
+  employeeCode: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  department: string | null;
+  status: AccountRequestStatus;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  createdAt: string;
+}
+
+export const statusConfig: Record<
+  AccountRequestStatus,
+  { label: string; className: string }
+> = {
+  PENDING: {
+    label: "Chờ xử lý",
+    className: "border-amber-200 bg-amber-50 text-amber-700",
+  },
+  APPROVED: {
+    label: "Đã phê duyệt",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  },
+  REJECTED: {
+    label: "Đã từ chối",
+    className: "border-red-200 bg-red-50 text-red-700",
+  },
+};

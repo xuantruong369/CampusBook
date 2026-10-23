@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import type {
+  AccountRequestCountResponse,
   ApproveAccountRequestResponse,
   GetAccountRequestDetailResponse,
   GetAccountRequestsRequest,
@@ -47,6 +48,12 @@ export const accountRequestService = {
     const response = await api.get("/account-requests", {
       params: query,
     });
+
+    return response.data;
+  },
+
+  async getAccountRequestCount(): Promise<AccountRequestCountResponse> {
+    const response = await api.get("/account-requests/counts");
 
     return response.data;
   },

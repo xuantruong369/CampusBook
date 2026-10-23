@@ -39,13 +39,13 @@ export function MyBookingListPage() {
             </section>
 
             <section className="px-4 lg:px-6">
-              <h2 className="mb-3 text-lg font-semibold">
-                Danh sách lịch đặt
-              </h2>
+              <h2 className="mb-3 text-lg font-semibold">Danh sách lịch đặt</h2>
               <DataTable
                 columns={columns}
                 data={history}
                 onRefresh={loadBookingHistory}
+                searchKey="facilityCode"
+                searchPlaceholder="Tìm phòng..."
               />
             </section>
           </div>

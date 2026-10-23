@@ -91,3 +91,12 @@ export interface AccountRequestListData {
 }
 
 export type GetAccountRequestsResponse = ApiResponse<AccountRequestListData>;
+
+export interface AccountRequestCountData {
+  PENDING: number;
+  APPROVED: number;
+  REJECTED: number;
+  total: number;
+}
+
+export type AccountRequestCountResponse = ApiResponse<AccountRequestCountData>;

@@ -12,6 +12,7 @@ const columnHelper = createColumnHelper<DataTableFeatures, Booking>();
 export const columns = columnHelper.columns([
   // 1. Cột Phòng - Làm nổi bật chữ tên phòng
   columnHelper.accessor("facility.code", {
+    id: "facilityCode",
     header: "Phòng",
     cell: ({ getValue }) => {
       return (
