@@ -9,16 +9,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AccountRequestItem } from "@/types/api/account-request";
+import type {
+  AccountRequestItem,
+  RejectAccountRequestBody,
+} from "@/types/api/account-request";
 
 interface Props {
   open: boolean;
   request: AccountRequestItem | null;
   reason: string;
-  validationError: string;
+  validationError: string | null;
   onOpenChange: (open: boolean) => void;
   onReasonChange: (value: string) => void;
-  onConfirm: () => void;
+  onConfirm: (id: string, rejectionReason: RejectAccountRequestBody) => void;
 }
 
 export function RejectAccountRequestDialog({
@@ -72,7 +75,17 @@ export function RejectAccountRequestDialog({
             Hủy
           </Button>
 
-          <Button variant="destructive" onClick={onConfirm} disabled={!request}>
+          <Button
+            variant="destructive"
+            onClick={() => {
+              if (request) {
+                onConfirm(request.id, {
+                  rejectionReason: reason.trim(),
+                });
+              }
+            }}
+            disabled={!request}
+          >
             Xác nhận từ chối
           </Button>
         </DialogFooter>

@@ -9,6 +9,7 @@ import type {
   AccountRequestCountData,
   AccountRequestDetailResponse,
   AccountRequestItem,
+  RejectAccountRequestBody,
   UserDetail,
 } from "@/types/api/account-request";
 import { accountRequestService } from "@/services/account-request.service";
@@ -40,6 +41,7 @@ export function AdminAccountRequestListPage() {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [isRejectLoading, setIsRejectLoading] = useState(false);
   const [rejectError, setRejectError] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
 
   const [selectedRow, setSelectedRow] = useState<AccountRequestItem | null>(
     null,
@@ -95,18 +97,30 @@ export function AdminAccountRequestListPage() {
   };
 
   // Mở dialog từ chối
-  const handleReject = async (id: string) => {
+  const handleReject = async (
+    id: string,
+    rejectionReason: RejectAccountRequestBody,
+  ) => {
     setRejectOpen(true);
     setRejectError(null);
     setIsRejectLoading(true);
 
     try {
-      //TODO
+      await accountRequestService.rejectAccountRequest(id, rejectionReason);
+
+      toast.success("Từ chối tài khoản thành công!");
+      setRejectOpen(false);
+
+      await Promise.all([
+        loadAccountRequest(page, PAGE_SIZE),
+        loadAccountRequestCount(),
+      ]);
     } catch (error) {
       console.error(error);
       setRejectError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
     } finally {
       setIsRejectLoading(false);
+      setReason("");
     }
   };
 
@@ -245,11 +259,14 @@ export function AdminAccountRequestListPage() {
       <RejectAccountRequestDialog
         open={rejectOpen}
         request={selectedRow}
-        reason={"hehe"}
-        validationError={"hehe"}
+        reason={reason}
+        validationError={rejectError}
         onOpenChange={setRejectOpen}
-        onReasonChange={() => {}}
-        onConfirm={() => {}}
+        onReasonChange={(value) => {
+          setReason(value);
+          setRejectError(null);
+        }}
+        onConfirm={handleReject}
       />
     </SidebarInset>
   );
