@@ -16,8 +16,9 @@ const columnHelper = createColumnHelper<
 
 export const accountRequestColumns = (
   onView: (id: string) => void,
-  onApprove: (id: string) => void,
-  onReject: (id: string) => void,
+  onSelectedRow: (row: AccountRequestItem) => void,
+  onOpenApproveDialog: () => void,
+  onOpenRejectDialog: () => void,
 ) =>
   columnHelper.columns([
     columnHelper.accessor((row) => `${row.fullName} ${row.email}`, {
@@ -77,7 +78,10 @@ export const accountRequestColumns = (
               size="icon"
               aria-label="Xem chi tiết"
               title="Xem chi tiết"
-              onClick={() => onView(request.id)}
+              onClick={() => {
+                onView(request.id);
+                onSelectedRow(request);
+              }}
             >
               <Eye className="size-4" />
             </Button>
@@ -90,7 +94,10 @@ export const accountRequestColumns = (
                   className="text-emerald-700 hover:bg-emerald-50"
                   aria-label="Phê duyệt"
                   title="Phê duyệt"
-                  onClick={() => onApprove(request.id)}
+                  onClick={() => {
+                    onSelectedRow(request);
+                    onOpenApproveDialog();
+                  }}
                 >
                   <Check className="size-4" />
                 </Button>
@@ -101,7 +108,10 @@ export const accountRequestColumns = (
                   className="text-destructive"
                   aria-label="Từ chối"
                   title="Từ chối"
-                  onClick={() => onReject(request.id)}
+                  onClick={() => {
+                    onSelectedRow(request);
+                    onOpenRejectDialog();
+                  }}
                 >
                   <X className="size-4" />
                 </Button>

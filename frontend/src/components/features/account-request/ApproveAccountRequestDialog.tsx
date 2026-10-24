@@ -7,13 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AccountRequestDetailResponse } from "@/types/api/account-request";
+import type { AccountRequestItem } from "@/types/api/account-request";
 
 interface Props {
   open: boolean;
-  request: AccountRequestDetailResponse | null;
+  request: AccountRequestItem | null;
   onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
+  onConfirm: (id: string) => void;
 }
 
 export function ApproveAccountRequestDialog({
@@ -40,7 +40,14 @@ export function ApproveAccountRequestDialog({
             Hủy
           </Button>
 
-          <Button onClick={onConfirm} disabled={!request}>
+          <Button
+            onClick={() => {
+              if (request) {
+                onConfirm(request.id);
+              }
+            }}
+            disabled={!request}
+          >
             Xác nhận
           </Button>
         </DialogFooter>

@@ -9,11 +9,13 @@ import type {
   AccountRequestCountData,
   AccountRequestDetailResponse,
   AccountRequestItem,
+  UserDetail,
 } from "@/types/api/account-request";
 import { accountRequestService } from "@/services/account-request.service";
 import { AccountRequestDetailDialog } from "@/components/features/account-request/AccountRequestDetailDialog";
 import { ApproveAccountRequestDialog } from "@/components/features/account-request/ApproveAccountRequestDialog";
 import { RejectAccountRequestDialog } from "@/components/features/account-request/RejectAccountRequestDialog";
+import { toast } from "sonner";
 
 const PAGE_SIZE = 10;
 
@@ -32,11 +34,21 @@ export function AdminAccountRequestListPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const [approveOpen, setApproveOpen] = useState(false);
+  const [isApproveLoading, setIsApproveLoading] = useState(false);
+  const [approveError, setApproveError] = useState<string | null>(null);
+
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [isRejectLoading, setIsRejectLoading] = useState(false);
+  const [rejectError, setRejectError] = useState<string | null>(null);
+
+  const [selectedRow, setSelectedRow] = useState<AccountRequestItem | null>(
+    null,
+  );
+
   const [detailOpen, setDetailOpen] = useState(false);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
-  const [selectedRequest, setSelectedRequest] =
+  const [selectedDetailData, setSelectedDetailData] =
     useState<AccountRequestDetailResponse | null>(null);
 
   // Mở dialog xem chi tiết
@@ -49,7 +61,7 @@ export function AdminAccountRequestListPage() {
     try {
       const response = await accountRequestService.getAccountRequestDetail(id);
 
-      setSelectedRequest(response.data);
+      setSelectedDetailData(response.data);
     } catch (error) {
       console.error(error);
       setDetailError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
@@ -59,23 +71,50 @@ export function AdminAccountRequestListPage() {
   };
 
   // Mở dialog phê duyệt
-  const handleApprove = useCallback((id: string) => {
-    console.log("Đã nhấn approve: " + id);
-    setSelectedRequest(null);
+  const handleApprove = async (id: string) => {
     setApproveOpen(true);
-  }, []);
+    setApproveError(null);
+    setIsApproveLoading(true);
+
+    try {
+      await accountRequestService.approveAccountRequest(id);
+      toast.success("Phê duyệt tài khoản thành công!");
+      setApproveOpen(false);
+
+      await Promise.all([
+        loadAccountRequest(page, PAGE_SIZE),
+        loadAccountRequestCount(),
+      ]);
+    } catch (error) {
+      console.error(error);
+      setApproveError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
+      toast.error("Có lỗi xảy ra khi phê duyệt tài khoản.");
+    } finally {
+      setIsApproveLoading(false);
+    }
+  };
 
   // Mở dialog từ chối
-  const handleReject = useCallback((id: string) => {
-    console.log("Đã nhấn reject: " + id);
-    setSelectedRequest(null);
+  const handleReject = async (id: string) => {
     setRejectOpen(true);
-  }, []);
+    setRejectError(null);
+    setIsRejectLoading(true);
+
+    try {
+      //TODO
+    } catch (error) {
+      console.error(error);
+      setRejectError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
+    } finally {
+      setIsRejectLoading(false);
+    }
+  };
 
   const columns = accountRequestColumns(
     handleView,
-    handleApprove,
-    handleReject,
+    (row) => setSelectedRow(row),
+    () => setApproveOpen(true),
+    () => setRejectOpen(true),
   );
 
   const loadAccountRequest = useCallback(
@@ -180,7 +219,7 @@ export function AdminAccountRequestListPage() {
       {/* Dialog xem chi tiết */}
       <AccountRequestDetailDialog
         open={detailOpen && !approveOpen && !rejectOpen}
-        request={selectedRequest}
+        request={selectedDetailData}
         onOpenChange={setDetailOpen}
         onApprove={() => {
           setDetailOpen(false);
@@ -188,7 +227,7 @@ export function AdminAccountRequestListPage() {
         }}
         onReject={() => {
           setDetailOpen(false);
-          setApproveOpen(true);
+          setRejectOpen(true);
         }}
         isLoading={isDetailLoading}
         error={detailError}
@@ -197,15 +236,15 @@ export function AdminAccountRequestListPage() {
       {/* Dialog xác nhận phê duyệt */}
       <ApproveAccountRequestDialog
         open={approveOpen}
-        request={selectedRequest}
+        request={selectedRow}
         onOpenChange={setApproveOpen}
-        onConfirm={() => {}}
+        onConfirm={handleApprove}
       />
 
       {/* Dialog từ chối */}
       <RejectAccountRequestDialog
         open={rejectOpen}
-        request={selectedRequest}
+        request={selectedRow}
         reason={"hehe"}
         validationError={"hehe"}
         onOpenChange={setRejectOpen}

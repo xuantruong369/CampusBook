@@ -9,11 +9,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AccountRequestDetailResponse } from "@/types/api/account-request";
+import type { AccountRequestItem } from "@/types/api/account-request";
 
 interface Props {
   open: boolean;
-  request: AccountRequestDetailResponse | null;
+  request: AccountRequestItem | null;
   reason: string;
   validationError: string;
   onOpenChange: (open: boolean) => void;
