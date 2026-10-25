@@ -226,22 +226,25 @@ GET /api/v1/lecturers?page=1&limit=20&search=Nguyen&status=ACTIVE&department=Inf
 ```json
 {
   "success": true,
-  "data": [
-    {
-      "id": "uuid",
-      "employeeCode": "GV001",
-      "fullName": "Nguyen Van A",
-      "email": "nguyenvana@utc.edu.vn",
-      "phone": "0901234567",
-      "department": "Information Technology",
-      "status": "ACTIVE"
+  "message": "Admin retrieved the lecturer list successfully",
+  "data": {
+    "items": [
+      {
+        "id": "67a71384-dde7-49d8-b87d-592a9738e7ac",
+        "employeeCode": "GV001",
+        "fullName": "Nguyễn Văn An",
+        "email": "an.nguyen@test.com",
+        "phone": "0395567205",
+        "department": "Công nghệ thông tin",
+        "status": "ACTIVE"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "totalItems": 1,
+      "totalPages": 1
     }
-  ],
-  "pagination": {
-    "page": 1,
-    "limit": 20,
-    "totalItems": 1,
-    "totalPages": 1
   }
 }
 ```
@@ -249,6 +252,7 @@ GET /api/v1/lecturers?page=1&limit=20&search=Nguyen&status=ACTIVE&department=Inf
 | Field                   | Type          | Description                |
 | ----------------------- | ------------- | -------------------------- |
 | `success`               | boolean       | Trạng thái request         |
+| `message`               | string        | Thông báo kết quả          |
 | `data`                  | array         | Danh sách giảng viên       |
 | `data[].id`             | string        | ID giảng viên              |
 | `data[].employeeCode`   | string        | Mã giảng viên              |
