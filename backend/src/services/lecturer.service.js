@@ -112,3 +112,27 @@ export const updateLecturerStatus = async (id, status) => {
     };
   });
 };
+
+export const getLecturerCounts = async () => {
+  const groupedCounts = await lecturerRepo.countLecturersByStatus();
+
+  const counts = {
+    ACTIVE: 0,
+    INACTIVE: 0,
+    total: 0,
+  };
+
+  for (const item of groupedCounts) {
+    if (item.status === UserStatus.ACTIVE) {
+      counts.ACTIVE = item._count._all;
+    }
+
+    if (item.status === UserStatus.INACTIVE) {
+      counts.INACTIVE = item._count._all;
+    }
+  }
+
+  counts.total = counts.ACTIVE + counts.INACTIVE;
+
+  return counts;
+};

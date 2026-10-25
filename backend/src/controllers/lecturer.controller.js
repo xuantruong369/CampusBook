@@ -6,8 +6,11 @@ export const getLecturersController = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      data: result.data,
-      pagination: result.pagination,
+      message: "Admin retrieved the lecturer list successfully",
+      data: {
+        items: result.data,
+        pagination: result.pagination,
+      },
     });
   } catch (error) {
     next(error);
@@ -25,6 +28,20 @@ export const updateLecturerStatus = async (req, res, next) => {
       success: true,
       message: "Lecturer account status updated successfully",
       data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getLecturerCountsController = async (req, res, next) => {
+  try {
+    const data = await lecturerService.getLecturerCounts();
+
+    return res.status(200).json({
+      success: true,
+      message: "Lecturer counts retrieved successfully",
+      data,
     });
   } catch (error) {
     next(error);

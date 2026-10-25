@@ -68,3 +68,15 @@ export const revokeActiveSessions = (userId, db = prisma) => {
     },
   });
 };
+
+export const countLecturersByStatus = async (db = prisma) => {
+  return db.user.groupBy({
+    by: ["status"],
+    where: {
+      role: "LECTURER",
+    },
+    _count: {
+      _all: true,
+    },
+  });
+};
