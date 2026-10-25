@@ -7,7 +7,7 @@ export const getLecturersQuerySchema = z.object({
 
   search: z.string().max(100).optional(),
 
-  status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
+  status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
 
   department: z.string().max(100).optional(),
 

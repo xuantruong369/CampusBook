@@ -88,7 +88,6 @@ users.employeeCode
 | Type           | `enum`               |
 | Required       | No                   |
 | Allowed values | `ACTIVE`, `INACTIVE` |
-| Default        | `ACTIVE` — Proposed  |
 
 ### `department`
 

@@ -17,6 +17,7 @@ import { AccountRequestDetailDialog } from "@/components/features/account-reques
 import { ApproveAccountRequestDialog } from "@/components/features/account-request/ApproveAccountRequestDialog";
 import { RejectAccountRequestDialog } from "@/components/features/account-request/RejectAccountRequestDialog";
 import { toast } from "sonner";
+import { ACCOUNT_REQUEST_STATUS } from "@/constants";
 
 const PAGE_SIZE = 10;
 
@@ -83,10 +84,19 @@ export function AdminAccountRequestListPage() {
       toast.success("Phê duyệt tài khoản thành công!");
       setApproveOpen(false);
 
-      await Promise.all([
-        loadAccountRequest(page, PAGE_SIZE),
-        loadAccountRequestCount(),
-      ]);
+      // await Promise.all([
+      //   loadAccountRequest(page, PAGE_SIZE),
+      //   loadAccountRequestCount(),
+      // ]);
+      setRequests((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? { ...item, status: ACCOUNT_REQUEST_STATUS.APPROVED }
+            : item,
+        ),
+      );
+
+      loadAccountRequestCount();
     } catch (error) {
       console.error(error);
       setApproveError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
@@ -111,10 +121,18 @@ export function AdminAccountRequestListPage() {
       toast.success("Từ chối tài khoản thành công!");
       setRejectOpen(false);
 
-      await Promise.all([
-        loadAccountRequest(page, PAGE_SIZE),
-        loadAccountRequestCount(),
-      ]);
+      // await Promise.all([
+      //   loadAccountRequest(page, PAGE_SIZE),
+      //   loadAccountRequestCount(),
+      // ]);
+      setRequests((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? { ...item, status: ACCOUNT_REQUEST_STATUS.REJECTED }
+            : item,
+        ),
+      );
+      loadAccountRequestCount();
     } catch (error) {
       console.error(error);
       setRejectError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");

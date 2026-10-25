@@ -1,4 +1,4 @@
-import type { AccountRequestStatus } from "@/constants";
+import type { AccountRequestStatus, UserStatus } from "@/constants";
 
 export interface AccountRequest {
   id: string;
@@ -28,6 +28,20 @@ export const statusConfig: Record<
   },
   REJECTED: {
     label: "Đã từ chối",
+    className: "border-red-200 bg-red-50 text-red-700",
+  },
+};
+
+export const userStatusConfig: Record<
+  UserStatus,
+  { label: string; className: string }
+> = {
+  ACTIVE: {
+    label: "Đang hoạt động",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  },
+  INACTIVE: {
+    label: "Đã khóa",
     className: "border-red-200 bg-red-50 text-red-700",
   },
 };

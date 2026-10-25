@@ -7,8 +7,11 @@ export const getLecturers = async (query) => {
 
   const where = {
     role: UserRole.LECTURER,
-    status,
   };
+
+  if (status !== undefined) {
+    where.status = status;
+  }
 
   if (department !== undefined) {
     where.department = department;
