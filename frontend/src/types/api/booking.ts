@@ -1,5 +1,5 @@
-import type { BookingStatus } from "@/constants";
-import type { ApiResponse } from "../api";
+import type { BookingStatus, FacilityType } from "@/constants";
+import type { ApiResponse, PaginationInfo } from "../api";
 
 export interface Facility {
   id: string;
@@ -18,3 +18,103 @@ export interface Booking {
 }
 
 export type GetBookingHistoryResponse = ApiResponse<Booking[]>;
+
+export interface BookingStatusCountData {
+  total: number;
+  pending: number;
+  confirmed: number;
+  rejected: number;
+  cancelled: number;
+}
+
+export type BookingStatusCountResponse = ApiResponse<BookingStatusCountData>;
+
+// Booking List
+export interface GetBookingsRequest {
+  status?: BookingStatus;
+  page?: string;
+  limit?: string;
+}
+
+export interface BookingItem {
+  id: string;
+  status: BookingStatus;
+  purpose: string;
+  startAt: string;
+  endAt: string;
+  createdAt: string;
+
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+
+  facility: {
+    id: string;
+    code: string;
+    name: string;
+  };
+}
+
+export interface BookingItemData {
+  items: BookingItem[];
+  pagination: PaginationInfo;
+}
+
+export type GetBookingsResponse = ApiResponse<BookingItemData>;
+
+// Booking detail
+
+export interface BookingDetailData {
+  id: string;
+  status: BookingStatus;
+  purpose: string;
+  startAt: string;
+  endAt: string;
+  createdAt: string;
+  approvedAt: string;
+  rejectionReason: string;
+  user: {
+    id: string;
+    employeeCode: string;
+    fullName: string;
+    email: string;
+    department: string;
+  };
+  facility: {
+    id: string;
+    code: string;
+    name: string;
+    capacity: string;
+    type: FacilityType;
+  };
+  approvedBy: string;
+}
+
+export type BookingDetailResponse = ApiResponse<BookingDetailData>;
+
+// Booking approve
+
+export interface ApproveBookingData {
+  id: string;
+  status: BookingStatus;
+  approvedBy: string;
+  approvedAt: string;
+}
+
+export type ApproveBookingResponse = ApiResponse<ApproveBookingData>;
+
+// Booking reject
+
+export interface RejectAccountRequestBody {
+  reason: string;
+}
+
+export interface RejectBookingData {
+  id: string;
+  status: BookingStatus;
+  rejectionReason: string;
+}
+
+export type RejectBookingResponse = ApiResponse<RejectBookingData>;
