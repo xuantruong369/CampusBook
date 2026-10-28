@@ -6,6 +6,7 @@ import type {
   GetBookingHistoryResponse,
   GetBookingsRequest,
   GetBookingsResponse,
+  RejectAccountRequestBody,
   RejectBookingResponse,
 } from "@/types/api/booking";
 
@@ -54,7 +55,7 @@ export const bookingService = {
 
   async rejectBooking(
     id: string,
-    body: RejectBookingResponse,
+    body: RejectAccountRequestBody,
   ): Promise<RejectBookingResponse> {
     const response = await api.patch<RejectBookingResponse>(
       `/bookings/${id}/reject`,

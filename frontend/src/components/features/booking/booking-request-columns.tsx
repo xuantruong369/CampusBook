@@ -17,7 +17,19 @@ import { formatBookingRange } from "@/utils/formatBookingRange";
 
 const columnHelper = createColumnHelper<DataTableFeatures, BookingItem>();
 
-export const bookingRequestColumn = () =>
+interface Props {
+  onView: (id: string) => void;
+  onSelectedRow: (row: BookingItem) => void;
+  onOpenApproveDialog: () => void;
+  onOpenRejectDialog: () => void;
+}
+
+export const bookingRequestColumn = ({
+  onView,
+  onSelectedRow,
+  onOpenApproveDialog,
+  onOpenRejectDialog,
+}: Props) =>
   columnHelper.columns([
     columnHelper.accessor("user.fullName", {
       id: "fullName",
@@ -102,7 +114,12 @@ export const bookingRequestColumn = () =>
               <MoreHorizontal />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  onView(rowData.id);
+                  onSelectedRow(rowData);
+                }}
+              >
                 <Eye />
                 <span>Xem chi tiết</span>
               </DropdownMenuItem>
@@ -110,7 +127,8 @@ export const bookingRequestColumn = () =>
                 <>
                   <DropdownMenuItem
                     onClick={() => {
-                      console.log("Nhấn chấp nhận");
+                      onSelectedRow(rowData);
+                      onOpenApproveDialog();
                     }}
                   >
                     <Check />
@@ -118,7 +136,8 @@ export const bookingRequestColumn = () =>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
-                      console.log("Nhấn từ chối");
+                      onSelectedRow(rowData);
+                      onOpenRejectDialog();
                     }}
                   >
                     <X />
