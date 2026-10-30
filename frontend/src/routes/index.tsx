@@ -16,6 +16,7 @@ import { AdminSchedulePage } from "@/pages/admin/AdminSchedulePage";
 import { AdminStatisticsPage } from "@/pages/admin/AdminStatisticsPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RequestAccountPage } from "@/pages/auth/RequestAccountPage";
+import BookingsPage from "@/pages/lecturer/BookingsPage";
 import { LecturerBookingCreatePage } from "@/pages/lecturer/LecturerBookingCreatePage";
 import { LecturerDashboardPage } from "@/pages/lecturer/LecturerDashboardPage";
 import { MyBookingListPage } from "@/pages/lecturer/LecturerMyBookingListPage";
@@ -75,6 +76,10 @@ export const router = createBrowserRouter([
                   {
                     path: "/table",
                     element: <Page />,
+                  },
+                  {
+                    path: "/booking",
+                    element: <BookingsPage />,
                   },
                 ],
               },

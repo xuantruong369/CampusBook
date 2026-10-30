@@ -1,0 +1,169 @@
+.booking-page {
+  color: #0f172a;
+}
+
+.booking-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  color: #475569;
+  font-size: 0.875rem;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.booking-nav-link:hover {
+  background: #f8fafc;
+}
+
+.booking-nav-active,
+.booking-nav-active:hover {
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 500;
+}
+
+.booking-input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.625rem 0.75rem;
+  color: #0f172a;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.booking-input:focus,
+.booking-textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgb(99 102 241 / 10%);
+}
+
+.booking-textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  color: #0f172a;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.booking-primary,
+.booking-secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.booking-primary {
+  border: 1px solid #4f46e5;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.booking-primary:hover {
+  border-color: #4338ca;
+  background: #4338ca;
+}
+
+.booking-secondary {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #334155;
+}
+
+.booking-secondary:hover {
+  background: #f8fafc;
+}
+
+.booking-calendar {
+  --fc-border-color: #e2e8f0;
+  --fc-page-bg-color: #fff;
+  --fc-neutral-bg-color: #f8fafc;
+  --fc-today-bg-color: #eef2ff;
+  --fc-now-indicator-color: #ef4444;
+  font-size: 13px;
+}
+
+.booking-calendar .fc {
+  font-family: inherit;
+}
+
+.booking-calendar .fc .fc-scrollgrid {
+  overflow: hidden;
+  border-color: #e2e8f0;
+  border-radius: 10px;
+}
+
+.booking-calendar .fc .fc-timegrid-slot {
+  height: 32px;
+}
+
+.booking-calendar .fc .fc-timegrid-slot-label {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.booking-calendar .fc .fc-timegrid-axis {
+  width: 62px;
+}
+
+.booking-calendar .fc .fc-col-header-cell {
+  padding: 12px 4px;
+  background: #f8fafc;
+}
+
+.booking-calendar .fc .fc-col-header-cell-cushion {
+  color: #334155;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.booking-calendar .fc .fc-timegrid-event {
+  border-radius: 5px;
+  padding: 3px 5px;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+.booking-calendar .fc .fc-timegrid-event .fc-event-main {
+  overflow: hidden;
+}
+
+.booking-calendar .fc .fc-timegrid-now-indicator-line {
+  border-width: 2px;
+}
+
+.booking-calendar .fc .fc-highlight {
+  background: rgb(99 102 241 / 15%);
+}
+
+.booking-calendar .fc .fc-timegrid-event-harness {
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .booking-calendar {
+    font-size: 11px;
+  }
+
+  .booking-calendar .fc .fc-timegrid-axis {
+    width: 48px;
+  }
+}

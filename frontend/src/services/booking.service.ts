@@ -1,13 +1,15 @@
 import { api } from "@/lib/api";
 import type {
-  ApproveBookingResponse,
-  BookingDetailResponse,
-  BookingStatusCountResponse,
   GetBookingHistoryResponse,
   GetBookingsRequest,
   GetBookingsResponse,
   RejectAccountRequestBody,
   RejectBookingResponse,
+  ApproveBookingResponse,
+  BookingDetailResponse,
+  BookingStatusCountResponse,
+  CreateBookingRequest,
+  CreateBookingResponse,
 } from "@/types/api/booking";
 
 export const bookingService = {
@@ -24,7 +26,6 @@ export const bookingService = {
 
     return response.data;
   },
-
   async getBookingStatusCount(): Promise<BookingStatusCountResponse> {
     const response = await api.get("/statistics/bookings");
 
@@ -61,6 +62,14 @@ export const bookingService = {
       `/bookings/${id}/reject`,
       body,
     );
+
+    return response.data;
+  },
+
+  async createBooking(
+    data: CreateBookingRequest,
+  ): Promise<CreateBookingResponse> {
+    const response = await api.post("/bookings", data);
 
     return response.data;
   },
