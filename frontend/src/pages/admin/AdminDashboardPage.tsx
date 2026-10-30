@@ -35,89 +35,57 @@ import {
   Zap,
   ArrowUpRight,
 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { ROUTES } from "@/constants";
+import { accountRequestService } from "@/services/account-request.service";
+import { bookingService } from "@/services/booking.service";
+import { lecturerService } from "@/services/lecturer.service";
+import type { BookingItem, BookingStatusCountData } from "@/types/api/booking";
+import type { AccountRequestCountData } from "@/types/api/account-request";
+import type { LecturerCountData } from "@/types/api/lecturer";
 
-const stats = [
-  {
-    title: "Tổng giảng viên",
-    value: "128",
-    description: "Đang hoạt động: 120",
-    icon: Users,
-    color: "text-indigo-600",
-    bg: "bg-indigo-50 dark:bg-indigo-950/40",
-  },
-  {
-    title: "Chờ cấp tài khoản",
-    value: "12",
-    description: "Yêu cầu cần xử lý",
-    icon: UserRoundPlus,
-    color: "text-amber-600",
-    bg: "bg-amber-50 dark:bg-amber-950/40",
-  },
-  {
-    title: "Tổng lượt đặt phòng",
-    value: "356",
-    description: "Tất cả trạng thái",
-    icon: CalendarDays,
-    color: "text-sky-600",
-    bg: "bg-sky-50 dark:bg-sky-950/40",
-  },
-  {
-    title: "Booking chờ duyệt",
-    value: "8",
-    description: "Cần Admin xử lý",
-    icon: Clock3,
-    color: "text-emerald-600",
-    bg: "bg-emerald-50 dark:bg-emerald-950/40",
-  },
-];
+const initialBookingCounts: BookingStatusCountData = {
+  total: 0,
+  pending: 0,
+  confirmed: 0,
+  rejected: 0,
+  cancelled: 0,
+};
 
-const recentBookings = [
-  {
-    room: "Phòng A101",
-    lecturer: "Nguyễn Văn A",
-    time: "08:00 – 10:00",
-    status: "PENDING",
-  },
-  {
-    room: "Phòng B203",
-    lecturer: "Trần Thị B",
-    time: "13:00 – 15:00",
-    status: "CONFIRMED",
-  },
-  {
-    room: "Phòng C102",
-    lecturer: "Lê Văn C",
-    time: "15:00 – 17:00",
-    status: "PENDING",
-  },
-  {
-    room: "Phòng A102",
-    lecturer: "Phạm Thị D",
-    time: "17:00 – 19:00",
-    status: "CANCELLED",
-  },
-];
+const initialAccountRequestCounts: AccountRequestCountData = {
+  PENDING: 0,
+  APPROVED: 0,
+  REJECTED: 0,
+  total: 0,
+};
 
-const todayBookings = [
-  {
-    room: "Phòng A101",
-    time: "08:00 – 10:00",
-    status: "Đã xác nhận",
-    color: "bg-emerald-500",
-  },
-  {
-    room: "Phòng B203",
-    time: "13:00 – 15:00",
-    status: "Chờ duyệt",
-    color: "bg-amber-500",
-  },
-  {
-    room: "Phòng C102",
-    time: "15:00 – 17:00",
-    status: "Đã xác nhận",
-    color: "bg-emerald-500",
-  },
-];
+const initialLecturerCounts: LecturerCountData = {
+  ACTIVE: 0,
+  INACTIVE: 0,
+  total: 0,
+};
+
+const formatTime = (date: Date) =>
+  date.toLocaleTimeString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+const formatDate = (date: Date) => date.toLocaleDateString("vi-VN");
+
+const formatTimeRange = (startAt: string, endAt: string) =>
+  `${formatTime(new Date(startAt))} – ${formatTime(new Date(endAt))}`;
+
+const isToday = (value: string, today: Date) => {
+  const date = new Date(value);
+
+  return (
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate()
+  );
+};
 
 function BookingStatus({ status }: { status: string }) {
   const styles: Record<string, string> = {
@@ -146,6 +114,119 @@ function BookingStatus({ status }: { status: string }) {
 }
 
 export function AdminDashboardPage() {
+  const [lecturerCounts, setLecturerCounts] =
+    useState<LecturerCountData>(initialLecturerCounts);
+  const [accountRequestCounts, setAccountRequestCounts] =
+    useState<AccountRequestCountData>(initialAccountRequestCounts);
+  const [bookingCounts, setBookingCounts] =
+    useState<BookingStatusCountData>(initialBookingCounts);
+  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDashboardData = async () => {
+      try {
+        const [
+          lecturerResponse,
+          accountRequestResponse,
+          bookingCountResponse,
+          bookingListResponse,
+        ] = await Promise.all([
+          lecturerService.getLecturerCount(),
+          accountRequestService.getAccountRequestCount(),
+          bookingService.getBookingStatusCount(),
+          bookingService.getBookings({ page: "1", limit: "100" }),
+        ]);
+
+        if (
+          !lecturerResponse.success ||
+          !lecturerResponse.data ||
+          !accountRequestResponse.success ||
+          !accountRequestResponse.data ||
+          !bookingCountResponse.success ||
+          !bookingCountResponse.data ||
+          !bookingListResponse.success ||
+          !bookingListResponse.data
+        ) {
+          throw new Error("Dashboard API response did not contain data");
+        }
+
+        if (isMounted) {
+          setLecturerCounts(lecturerResponse.data);
+          setAccountRequestCounts(accountRequestResponse.data);
+          setBookingCounts(bookingCountResponse.data);
+          setBookings(bookingListResponse.data.items);
+        }
+      } catch (error) {
+        console.error("Failed to load admin dashboard data:", error);
+
+        if (isMounted) {
+          setLoadError("Không thể tải dữ liệu tổng quan. Vui lòng thử lại.");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadDashboardData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const stats = [
+    {
+      title: "Tổng giảng viên",
+      value: lecturerCounts.total,
+      description: `Đang hoạt động: ${lecturerCounts.ACTIVE}`,
+      icon: Users,
+      color: "text-indigo-600",
+      bg: "bg-indigo-50 dark:bg-indigo-950/40",
+    },
+    {
+      title: "Chờ cấp tài khoản",
+      value: accountRequestCounts.PENDING,
+      description: "Yêu cầu cần xử lý",
+      icon: UserRoundPlus,
+      color: "text-amber-600",
+      bg: "bg-amber-50 dark:bg-amber-950/40",
+    },
+    {
+      title: "Tổng lượt đặt phòng",
+      value: bookingCounts.total,
+      description: "Tất cả trạng thái",
+      icon: CalendarDays,
+      color: "text-sky-600",
+      bg: "bg-sky-50 dark:bg-sky-950/40",
+    },
+    {
+      title: "Booking chờ duyệt",
+      value: bookingCounts.pending,
+      description: "Cần Admin xử lý",
+      icon: Clock3,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50 dark:bg-emerald-950/40",
+    },
+  ];
+
+  const recentBookings = useMemo(() => bookings.slice(0, 5), [bookings]);
+  const todayBookings = useMemo(
+    () =>
+      bookings
+        .filter((booking) => isToday(booking.startAt, new Date()))
+        .sort(
+          (a, b) =>
+            new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+        ),
+    [bookings],
+  );
+
   return (
     <SidebarInset>
       <SiteHeader title="Tổng quan" />
@@ -160,6 +241,12 @@ export function AdminDashboardPage() {
             Xin chào, Admin! Theo dõi hoạt động CampusBook.
           </p>
         </div>
+
+        {loadError && (
+          <p role="alert" className="text-sm text-destructive">
+            {loadError}
+          </p>
+        )}
 
         {/* Các thẻ thống kê */}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -179,7 +266,7 @@ export function AdminDashboardPage() {
                       </p>
 
                       <p className="text-3xl font-bold tracking-tight">
-                        {stat.value}
+                        {isLoading || loadError ? "—" : stat.value}
                       </p>
 
                       <p className="text-xs text-muted-foreground">
@@ -207,7 +294,11 @@ export function AdminDashboardPage() {
                 Cần xử lý ngay
               </CardTitle>
 
-              <Button variant="ghost" size="sm">
+              <Button
+                variant="ghost"
+                size="sm"
+                render={<Link to={ROUTES.ADMIN.ACCOUNT_REQUESTS.LIST} />}
+              >
                 Xem tất cả
                 <ChevronRight className="ml-1 size-4" />
               </Button>
@@ -222,11 +313,17 @@ export function AdminDashboardPage() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">Yêu cầu cấp tài khoản</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    12 yêu cầu đang chờ xét duyệt
+                    {isLoading || loadError
+                      ? "Đang tải số liệu..."
+                      : `${accountRequestCounts.PENDING} yêu cầu đang chờ xét duyệt`}
                   </p>
                 </div>
 
-                <Button variant="outline" size="sm">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  render={<Link to={ROUTES.ADMIN.ACCOUNT_REQUESTS.LIST} />}
+                >
                   Xem chi tiết
                 </Button>
               </div>
@@ -239,11 +336,17 @@ export function AdminDashboardPage() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">Yêu cầu đặt phòng</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    8 booking đang chờ xử lý
+                    {isLoading || loadError
+                      ? "Đang tải số liệu..."
+                      : `${bookingCounts.pending} booking đang chờ xử lý`}
                   </p>
                 </div>
 
-                <Button variant="outline" size="sm">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  render={<Link to={ROUTES.ADMIN.BOOKINGS.LIST} />}
+                >
                   Xem chi tiết
                 </Button>
               </div>
@@ -258,7 +361,11 @@ export function AdminDashboardPage() {
                 Lịch hôm nay
               </CardTitle>
 
-              <Button variant="ghost" size="sm">
+              <Button
+                variant="ghost"
+                size="sm"
+                render={<Link to={ROUTES.ADMIN.SCHEDULE} />}
+              >
                 Xem lịch đầy đủ
                 <ChevronRight className="ml-1 size-4" />
               </Button>
@@ -266,39 +373,50 @@ export function AdminDashboardPage() {
 
             <CardContent className="space-y-5">
               <p className="text-sm text-muted-foreground">
-                Các lượt đặt phòng trong ngày
+                Lịch bắt đầu hôm nay trong 100 lượt đặt gần nhất.
               </p>
 
-              {todayBookings.map((booking) => (
-                <div
-                  key={`${booking.room}-${booking.time}`}
-                  className="flex items-center gap-3"
-                >
-                  <span
-                    className={`size-2 shrink-0 rounded-full ${booking.color}`}
-                  />
-
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {booking.room}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {booking.time}
-                    </p>
-                  </div>
-
-                  <Badge
-                    variant="outline"
-                    className={
-                      booking.status === "Chờ duyệt"
-                        ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400"
-                        : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-400"
-                    }
+              {isLoading ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  Đang tải lịch...
+                </p>
+              ) : todayBookings.length === 0 ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  {loadError
+                    ? "Không thể tải lịch đặt phòng."
+                    : "Không có lịch bắt đầu hôm nay trong 100 lượt đặt gần nhất."}
+                </p>
+              ) : (
+                todayBookings.map((booking) => (
+                  <div
+                    key={booking.id}
+                    className="flex items-center gap-3"
                   >
-                    {booking.status}
-                  </Badge>
-                </div>
-              ))}
+                    <span
+                      className={`size-2 shrink-0 rounded-full ${
+                        booking.status === "PENDING"
+                          ? "bg-amber-500"
+                          : booking.status === "CONFIRMED"
+                            ? "bg-emerald-500"
+                            : booking.status === "REJECTED"
+                              ? "bg-red-500"
+                              : "bg-slate-500"
+                      }`}
+                    />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {booking.facility.name}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {formatTimeRange(booking.startAt, booking.endAt)}
+                      </p>
+                    </div>
+
+                    <BookingStatus status={booking.status} />
+                  </div>
+                ))
+              )}
             </CardContent>
           </Card>
         </section>
@@ -317,7 +435,11 @@ export function AdminDashboardPage() {
               </p>
             </div>
 
-            <Button variant="outline" size="sm">
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to={ROUTES.ADMIN.BOOKINGS.LIST} />}
+            >
               Xem tất cả
               <ArrowUpRight className="ml-2 size-4" />
             </Button>
@@ -344,31 +466,63 @@ export function AdminDashboardPage() {
                 </thead>
 
                 <tbody>
-                  {recentBookings.map((booking) => (
-                    <tr
-                      key={`${booking.room}-${booking.lecturer}`}
-                      className="border-b last:border-0 transition-colors hover:bg-muted/40"
-                    >
-                      <td className="whitespace-nowrap px-4 py-4">
-                        <div className="flex items-center gap-2">
-                          <DoorOpen className="size-4 text-muted-foreground" />
-                          <span className="font-medium">{booking.room}</span>
-                        </div>
-                      </td>
-
-                      <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
-                        {booking.lecturer}
-                      </td>
-
-                      <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
-                        {booking.time}
-                      </td>
-
-                      <td className="whitespace-nowrap px-4 py-4">
-                        <BookingStatus status={booking.status} />
+                  {isLoading ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="py-8 text-center text-muted-foreground"
+                      >
+                        Đang tải lịch đặt phòng...
                       </td>
                     </tr>
-                  ))}
+                  ) : loadError ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="py-8 text-center text-muted-foreground"
+                      >
+                        Không thể tải lịch đặt phòng.
+                      </td>
+                    </tr>
+                  ) : recentBookings.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="py-8 text-center text-muted-foreground"
+                      >
+                        Chưa có yêu cầu đặt phòng.
+                      </td>
+                    </tr>
+                  ) : (
+                    recentBookings.map((booking) => (
+                      <tr
+                        key={booking.id}
+                        className="border-b last:border-0 transition-colors hover:bg-muted/40"
+                      >
+                        <td className="whitespace-nowrap px-4 py-4">
+                          <div className="flex items-center gap-2">
+                            <DoorOpen className="size-4 text-muted-foreground" />
+                            <span className="font-medium">
+                              {booking.facility.name}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                          {booking.user.fullName}
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                          {formatDate(new Date(booking.startAt))} ·{" "}
+                          {formatTimeRange(booking.startAt, booking.endAt)}
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-4">
+                          <BookingStatus status={booking.status} />
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
