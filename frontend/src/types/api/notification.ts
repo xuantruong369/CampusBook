@@ -24,3 +24,11 @@ export interface NotificationListData {
 }
 
 export type GetNotificationsResponse = ApiResponse<NotificationListData>;
+
+// notification read
+export interface NotificationReadData {
+  id: string;
+  isRead: boolean;
+}
+
+export type NotificationReadResponse = ApiResponse<NotificationReadData>;
