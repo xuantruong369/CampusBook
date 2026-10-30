@@ -1,14 +1,3 @@
-// import { SiteHeader } from "@/components/site-header";
-// import { SidebarInset } from "@/components/ui/sidebar";
-
-// export function LecturerDashboardPage() {
-//   return (
-//     <SidebarInset>
-//       <SiteHeader title="Tổng quan" />
-//     </SidebarInset>
-//   );
-// }
-
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,100 +14,13 @@ import {
   MapPin,
   History,
   CalendarCheck,
-  BookOpen,
 } from "lucide-react";
-
-// Dữ liệu mẫu để xây dựng giao diện.
-// Sẽ thay bằng dữ liệu API sau.
-
-const bookingStats = [
-  {
-    title: "Tổng lượt đặt phòng",
-    value: "24",
-    description: "Tất cả booking của bạn",
-    icon: CalendarDays,
-    color: "text-indigo-600",
-    bg: "bg-indigo-50 dark:bg-indigo-950/40",
-  },
-  {
-    title: "Chờ duyệt",
-    value: "3",
-    description: "Đang chờ Admin xử lý",
-    icon: Clock3,
-    color: "text-amber-600",
-    bg: "bg-amber-50 dark:bg-amber-950/40",
-  },
-  {
-    title: "Đã xác nhận",
-    value: "8",
-    description: "Booking đã được chấp thuận",
-    icon: CheckCircle2,
-    color: "text-emerald-600",
-    bg: "bg-emerald-50 dark:bg-emerald-950/40",
-  },
-  {
-    title: "Đã từ chối",
-    value: "2",
-    description: "Booking không được duyệt",
-    icon: XCircle,
-    color: "text-red-600",
-    bg: "bg-red-50 dark:bg-red-950/40",
-  },
-];
-
-const upcomingBookings = [
-  {
-    id: "BK001",
-    room: "Phòng A101",
-    location: "Tòa nhà A · Tầng 1",
-    date: "28/10/2026",
-    time: "08:00 – 10:00",
-    purpose: "Giảng dạy môn Lập trình Web",
-    status: "CONFIRMED",
-  },
-  {
-    id: "BK002",
-    room: "Phòng B203",
-    location: "Tòa nhà B · Tầng 2",
-    date: "29/10/2026",
-    time: "13:00 – 15:00",
-    purpose: "Thực hành cơ sở dữ liệu",
-    status: "PENDING",
-  },
-  {
-    id: "BK003",
-    room: "Phòng C102",
-    location: "Tòa nhà C · Tầng 1",
-    date: "30/10/2026",
-    time: "09:00 – 11:00",
-    purpose: "Hướng dẫn đồ án",
-    status: "CONFIRMED",
-  },
-];
-
-const recentBookings = [
-  {
-    id: "BK004",
-    room: "Phòng A102",
-    date: "25/10/2026",
-    time: "08:00 – 10:00",
-    status: "CONFIRMED",
-  },
-  {
-    id: "BK005",
-    room: "Phòng B201",
-    date: "24/10/2026",
-    time: "13:00 – 15:00",
-    status: "REJECTED",
-  },
-  {
-    id: "BK006",
-    room: "Phòng A101",
-    date: "22/10/2026",
-    time: "15:00 – 17:00",
-    status: "CANCELLED",
-  },
-];
+import { Link } from "react-router-dom";
+import { BOOKING_STATUS, ROUTES } from "@/constants";
+import type { BookingStatus } from "@/constants";
+import { useEffect, useMemo, useState } from "react";
+import type { Booking, BookingStatusCountData } from "@/types/api/booking";
+import { bookingService } from "@/services/booking.service";
 
 function BookingStatus({ status }: { status: string }) {
   const statusConfig: Record<string, { label: string; className: string }> = {
@@ -153,7 +55,198 @@ function BookingStatus({ status }: { status: string }) {
   );
 }
 
+const initialCountData: BookingStatusCountData = {
+  total: 0,
+  pending: 0,
+  confirmed: 0,
+  rejected: 0,
+  cancelled: 0,
+};
+
+const STATUS_KEY_MAP: Record<
+  BookingStatus,
+  keyof Omit<BookingStatusCountData, "total">
+> = {
+  [BOOKING_STATUS.PENDING]: "pending",
+  [BOOKING_STATUS.CONFIRMED]: "confirmed",
+  [BOOKING_STATUS.REJECTED]: "rejected",
+  [BOOKING_STATUS.CANCELLED]: "cancelled",
+};
+
 export function LecturerDashboardPage() {
+  const [history, setHistory] = useState<Booking[]>([]);
+  const [statusCounts, setStatusCounts] =
+    useState<BookingStatusCountData>(initialCountData);
+
+  const bookingStats = useMemo(
+    () => [
+      {
+        title: "Tổng lượt đặt phòng",
+        value: statusCounts.total.toString(),
+        description: "Tất cả booking của bạn",
+        icon: CalendarDays,
+        color: "text-indigo-600",
+        bg: "bg-indigo-50 dark:bg-indigo-950/40",
+      },
+      {
+        title: "Chờ duyệt",
+        value: statusCounts.pending.toString(),
+        description: "Đang chờ Admin xử lý",
+        icon: Clock3,
+        color: "text-amber-600",
+        bg: "bg-amber-50 dark:bg-amber-950/40",
+      },
+      {
+        title: "Đã xác nhận",
+        value: statusCounts.confirmed.toString(),
+        description: "Booking đã được chấp thuận",
+        icon: CheckCircle2,
+        color: "text-emerald-600",
+        bg: "bg-emerald-50 dark:bg-emerald-950/40",
+      },
+      {
+        title: "Đã từ chối",
+        value: statusCounts.rejected.toString(),
+        description: "Booking không được duyệt",
+        icon: XCircle,
+        color: "text-red-600",
+        bg: "bg-red-50 dark:bg-red-950/40",
+      },
+      {
+        title: "Đã hủy",
+        value: statusCounts.cancelled.toString(),
+        description: "Booking đã bị hủy bỏ",
+        icon: XCircle,
+        color: "text-slate-600",
+        bg: "bg-slate-50 dark:bg-slate-900/40",
+      },
+    ],
+    [statusCounts],
+  );
+
+  const upcomingBookings = useMemo(() => {
+    return (
+      history
+        // 1. Chỉ lọc các lịch đặt ở trạng thái chờ duyệt hoặc đã xác nhận (Sắp tới)
+        .filter(
+          (b) =>
+            b.status === BOOKING_STATUS.CONFIRMED ||
+            b.status === BOOKING_STATUS.PENDING,
+        )
+        // 2. Sắp xếp theo thời gian bắt đầu từ gần nhất đến xa hơn
+        .sort(
+          (a, b) =>
+            new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
+        )
+        // 3. Giới hạn hiển thị (Ví dụ: chỉ lấy 5 lịch đặt phòng sớm nhất)
+        .slice(0, 5)
+        // 4. Định dạng lại các trường cho khớp với giao diện UI của bạn
+        .map((b) => {
+          const startDate = new Date(b.startAt);
+          const endDate = new Date(b.endAt);
+
+          // Định dạng ngày: "DD/MM/YYYY"
+          const dateFormatted = startDate.toLocaleDateString("vi-VN");
+
+          // Định dạng giờ: "HH:MM - HH:MM"
+          const timeFormatted = `${startDate.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })} - ${endDate.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`;
+
+          return {
+            id: b.id,
+            room: b.facility.name, // Lấy tên phòng từ facility
+            purpose: b.purpose,
+            status: b.status,
+            date: dateFormatted,
+            time: timeFormatted,
+            location: "Khu vực " + b.facility.name.split(" ")[0], // Hoặc để trống nếu API không trả về location riêng biệt
+          };
+        })
+    );
+  }, [history]);
+
+  const recentBookings = useMemo(() => {
+    return (
+      history
+        // 1. Sắp xếp theo ngày tạo (createdAt) mới nhất lên đầu giường
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )
+        // 2. Giới hạn hiển thị (Ví dụ: chỉ lấy 5 hoạt động gần đây nhất để giao diện gọn gàng)
+        .slice(0, 5)
+        // 3. Format cấu trúc dữ liệu tương thích với bảng hiển thị
+        .map((b) => {
+          const startDate = new Date(b.startAt);
+          const endDate = new Date(b.endAt);
+
+          // Format Ngày đặt: "DD/MM/YYYY"
+          const dateFormatted = startDate.toLocaleDateString("vi-VN");
+
+          // Format Thời gian sử dụng phòng: "HH:MM - HH:MM"
+          const timeFormatted = `${startDate.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })} - ${endDate.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`;
+
+          return {
+            id: b.id,
+            room: b.facility.name, // Lấy tên phòng từ object facility
+            date: dateFormatted,
+            time: timeFormatted,
+            status: b.status,
+          };
+        })
+    );
+  }, [history]);
+
+  const calculateStatusCounts = (bookingList: Booking[]) => {
+    const counts = bookingList.reduce<BookingStatusCountData>(
+      (acc, booking) => {
+        acc.total += 1;
+
+        const countKey = STATUS_KEY_MAP[booking.status];
+
+        if (countKey in acc) {
+          acc[countKey] += 1;
+        }
+
+        return acc;
+      },
+      { ...initialCountData },
+    ); // Luôn clone initialCountData để tránh side-effect
+
+    setStatusCounts(counts);
+  };
+
+  const handleFetchData = async () => {
+    try {
+      const response = await bookingService.bookingHistory();
+
+      setHistory(response.data);
+
+      calculateStatusCounts(history);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    handleFetchData();
+  }, []);
+
+  useEffect(() => {
+    calculateStatusCounts(history);
+  }, [history]);
+
   return (
     <SidebarInset>
       <SiteHeader title="Tổng quan" />
@@ -170,14 +263,17 @@ export function LecturerDashboardPage() {
             </p>
           </div>
 
-          <Button>
+          <Link
+            to={ROUTES.LECTURER.BOOKINGS.CREATE}
+            className="flex gap-2 justify-center items-center border px-4 py-2 rounded-xl bg-black text-white"
+          >
             <Plus className="mr-2 size-4" />
             Đặt phòng mới
-          </Button>
+          </Link>
         </section>
 
         {/* Thống kê booking cá nhân */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {bookingStats.map((stat) => {
             const Icon = stat.icon;
 
@@ -232,10 +328,13 @@ export function LecturerDashboardPage() {
                 </div>
               </div>
 
-              <Button variant="outline">
+              <Link
+                to={ROUTES.LECTURER.BOOKINGS.CREATE}
+                className="flex gap-2 justify-center items-center border px-4 py-2 rounded-xl"
+              >
                 Tìm phòng trống
                 <ArrowRight className="ml-2 size-4" />
-              </Button>
+              </Link>
             </CardContent>
           </Card>
         </section>
@@ -255,62 +354,72 @@ export function LecturerDashboardPage() {
                 </p>
               </div>
 
-              <Button variant="ghost" size="sm">
+              <Link
+                to={ROUTES.LECTURER.BOOKINGS.LIST}
+                className="flex gap-2 justify-center items-center px-4 py-2 "
+              >
                 Xem tất cả
                 <ArrowRight className="ml-2 size-4" />
-              </Button>
+              </Link>
             </CardHeader>
 
             <CardContent className="space-y-4">
-              {upcomingBookings.map((booking) => (
-                <div
-                  key={booking.id}
-                  className="flex flex-col gap-4 rounded-xl border p-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center"
-                >
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                    <DoorOpen className="size-6 text-primary" />
-                  </div>
-
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold">{booking.room}</h3>
-
-                      <BookingStatus status={booking.status} />
+              {/* Hiển thị trạng thái trống nếu chưa có lịch đặt nào */}
+              {upcomingBookings.length === 0 ? (
+                <p className="text-sm text-center text-muted-foreground py-4">
+                  Không có lịch đặt phòng nào sắp tới.
+                </p>
+              ) : (
+                upcomingBookings.map((booking) => (
+                  <div
+                    key={booking.id}
+                    className="flex flex-col gap-4 rounded-xl border p-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                      <DoorOpen className="size-6 text-primary" />
                     </div>
 
-                    <p className="text-sm text-muted-foreground">
-                      {booking.purpose}
-                    </p>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold">{booking.room}</h3>
 
-                    <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <CalendarDays className="size-3.5" />
-                        {booking.date}
-                      </span>
+                        <BookingStatus status={booking.status} />
+                      </div>
 
-                      <span className="flex items-center gap-1.5">
-                        <Clock3 className="size-3.5" />
-                        {booking.time}
-                      </span>
+                      <p className="text-sm text-muted-foreground">
+                        {booking.purpose}
+                      </p>
 
-                      <span className="flex items-center gap-1.5">
-                        <MapPin className="size-3.5" />
-                        {booking.location}
-                      </span>
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <CalendarDays className="size-3.5" />
+                          {booking.date}
+                        </span>
+
+                        <span className="flex items-center gap-1.5">
+                          <Clock3 className="size-3.5" />
+                          {booking.time}
+                        </span>
+
+                        <span className="flex items-center gap-1.5">
+                          <MapPin className="size-3.5" />
+                          {booking.location}
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  <Button variant="outline" size="sm">
-                    Chi tiết
-                  </Button>
-                </div>
-              ))}
+                    {/* <Button variant="outline" size="sm">
+                      Chi tiết
+                    </Button> */}
+                  </div>
+                ))
+              )}
             </CardContent>
           </Card>
         </section>
 
         {/* Lịch sử booking */}
-        <section>
+        {/* <section>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div className="space-y-1">
@@ -389,26 +498,99 @@ export function LecturerDashboardPage() {
               </div>
             </CardContent>
           </Card>
+        </section> */}
+        <section>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <History className="size-5 text-primary" />
+                  Hoạt động gần đây
+                </CardTitle>
+
+                <p className="text-sm text-muted-foreground">
+                  Theo dõi trạng thái các yêu cầu đặt phòng đã tạo.
+                </p>
+              </div>
+
+              <Button variant="ghost" size="sm">
+                Lịch sử booking
+                <ArrowRight className="ml-2 size-4" />
+              </Button>
+            </CardHeader>
+
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/50 text-left">
+                      <th className="px-4 py-3 font-medium text-muted-foreground">
+                        Mã booking
+                      </th>
+
+                      <th className="px-4 py-3 font-medium text-muted-foreground">
+                        Phòng
+                      </th>
+
+                      <th className="px-4 py-3 font-medium text-muted-foreground">
+                        Ngày đặt
+                      </th>
+
+                      <th className="px-4 py-3 font-medium text-muted-foreground">
+                        Thời gian
+                      </th>
+
+                      <th className="px-4 py-3 font-medium text-muted-foreground">
+                        Trạng thái
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {recentBookings.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="text-center py-8 text-muted-foreground"
+                        >
+                          Chưa có hoạt động đặt phòng nào gần đây.
+                        </td>
+                      </tr>
+                    ) : (
+                      recentBookings.map((booking) => (
+                        <tr
+                          key={booking.id}
+                          className="border-b last:border-0 hover:bg-muted/30"
+                        >
+                          {/* Mã booking hiển thị dạng text thu gọn nếu id quá dài (ví dụ: b.id.substring(0,8)) */}
+                          <td className="whitespace-nowrap px-4 py-4 font-medium">
+                            #{booking.id.slice(0, 8).toUpperCase()}
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-4">
+                            {booking.room}
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                            {booking.date}
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                            {booking.time}
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-4">
+                            <BookingStatus status={booking.status} />
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
         </section>
-
-        {/* Hướng dẫn */}
-        <Card className="bg-muted/30">
-          <CardContent className="flex items-start gap-3 p-4">
-            <div className="rounded-lg bg-primary/10 p-2">
-              <BookOpen className="size-5 text-primary" />
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Lưu ý khi đặt phòng</p>
-
-              <p className="text-sm text-muted-foreground">
-                Kiểm tra thời gian sử dụng và tình trạng phòng trước khi đặt.
-                Yêu cầu đặt phòng theo hình thức cần phê duyệt sẽ ở trạng thái
-                chờ cho đến khi Admin xử lý.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
       </main>
     </SidebarInset>
   );
