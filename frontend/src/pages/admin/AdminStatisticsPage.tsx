@@ -9,7 +9,7 @@
 //   );
 // }
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset } from "@/components/ui/sidebar";
@@ -27,106 +27,10 @@ import {
   RotateCcw,
   Clock3,
 } from "lucide-react";
-
-// Dữ liệu mẫu: thay bằng response từ API khi tích hợp.
-
-const bookingStats = [
-  {
-    title: "Tổng booking",
-    value: 356,
-    description: "Tất cả trạng thái",
-    icon: CalendarDays,
-    color: "text-indigo-600",
-    bg: "bg-indigo-50 dark:bg-indigo-950/40",
-  },
-  {
-    title: "Đã xác nhận",
-    value: 232,
-    description: "CONFIRMED",
-    icon: CheckCircle2,
-    color: "text-emerald-600",
-    bg: "bg-emerald-50 dark:bg-emerald-950/40",
-  },
-  {
-    title: "Bị từ chối",
-    value: 24,
-    description: "REJECTED",
-    icon: XCircle,
-    color: "text-red-600",
-    bg: "bg-red-50 dark:bg-red-950/40",
-  },
-  {
-    title: "Đã hủy",
-    value: 20,
-    description: "CANCELLED",
-    icon: Ban,
-    color: "text-slate-600",
-    bg: "bg-slate-100 dark:bg-slate-900",
-  },
-];
-
-const usageData = {
-  day: [
-    { label: "08:00", value: 12 },
-    { label: "10:00", value: 18 },
-    { label: "12:00", value: 10 },
-    { label: "14:00", value: 25 },
-    { label: "16:00", value: 20 },
-    { label: "18:00", value: 14 },
-  ],
-  week: [
-    { label: "T2", value: 32 },
-    { label: "T3", value: 45 },
-    { label: "T4", value: 38 },
-    { label: "T5", value: 55 },
-    { label: "T6", value: 48 },
-    { label: "T7", value: 25 },
-    { label: "CN", value: 16 },
-  ],
-  month: [
-    { label: "T1", value: 120 },
-    { label: "T2", value: 135 },
-    { label: "T3", value: 110 },
-    { label: "T4", value: 142 },
-    { label: "T5", value: 128 },
-    { label: "T6", value: 150 },
-  ],
-};
-
-const roomUsage = [
-  { name: "A101", count: 42 },
-  { name: "A102", count: 38 },
-  { name: "B201", count: 55 },
-  { name: "B203", count: 30 },
-  { name: "C102", count: 47 },
-];
-
-const statusData = [
-  {
-    label: "Chờ duyệt",
-    value: 80,
-    color: "bg-amber-500",
-    textColor: "text-amber-600",
-  },
-  {
-    label: "Đã xác nhận",
-    value: 232,
-    color: "bg-emerald-500",
-    textColor: "text-emerald-600",
-  },
-  {
-    label: "Bị từ chối",
-    value: 24,
-    color: "bg-red-500",
-    textColor: "text-red-600",
-  },
-  {
-    label: "Đã hủy",
-    value: 20,
-    color: "bg-slate-400",
-    textColor: "text-slate-500",
-  },
-];
+import { api } from "@/lib/api";
+import { bookingService } from "@/services/booking.service";
+import type { ApiResponse } from "@/types/api";
+import type { BookingStatusCountData } from "@/types/api/booking";
 
 const groupOptions = [
   { label: "Theo ngày", value: "day" },
@@ -134,22 +38,290 @@ const groupOptions = [
   { label: "Theo tháng", value: "month" },
 ] as const;
 
-type GroupBy = keyof typeof usageData;
+type GroupBy = (typeof groupOptions)[number]["value"];
+
+interface UsageStatisticsData {
+  groupBy: GroupBy;
+  startAt: string;
+  endAt: string;
+  items: Array<{
+    period: string;
+    usageCount: number;
+  }>;
+}
+
+interface RoomUsageItem {
+  facilityId: string;
+  code: string;
+  name: string;
+  bookingCount: number;
+}
+
+const initialBookingCounts: BookingStatusCountData = {
+  total: 0,
+  pending: 0,
+  confirmed: 0,
+  rejected: 0,
+  cancelled: 0,
+};
+
+const getDateInputValue = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const getDefaultDateRange = () => {
+  const today = new Date();
+
+  return {
+    startAt: `${today.getFullYear()}-01-01`,
+    endAt: getDateInputValue(today),
+  };
+};
+
+const getExclusiveEndDate = (date: string) => {
+  const endDate = new Date(`${date}T00:00:00Z`);
+  endDate.setUTCDate(endDate.getUTCDate() + 1);
+
+  return endDate.toISOString();
+};
+
+const formatPeriod = (period: string, groupBy: GroupBy) => {
+  if (groupBy === "day") {
+    return new Date(`${period}T12:00:00`).toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+    });
+  }
+
+  if (groupBy === "week") {
+    const [, year, week] = period.match(/^(\d{4})-W(\d{2})$/) ?? [];
+    return year && week ? `Tuần ${Number(week)}/${year}` : period;
+  }
+
+  const [, year, month] = period.match(/^(\d{4})-(\d{2})$/) ?? [];
+  return year && month ? `T${Number(month)}/${year}` : period;
+};
 
 export function AdminStatisticsPage() {
   const [groupBy, setGroupBy] = useState<GroupBy>("month");
+  const [defaultDateRange] = useState(getDefaultDateRange);
+  const [startAt, setStartAt] = useState(defaultDateRange.startAt);
+  const [endAt, setEndAt] = useState(defaultDateRange.endAt);
+  const [bookingCounts, setBookingCounts] =
+    useState<BookingStatusCountData>(initialBookingCounts);
+  const [usageData, setUsageData] = useState<UsageStatisticsData["items"]>([]);
+  const [roomUsage, setRoomUsage] = useState<RoomUsageItem[]>([]);
+  const [isBookingCountsLoading, setIsBookingCountsLoading] = useState(true);
+  const [completedRangeKey, setCompletedRangeKey] = useState<string | null>(
+    null,
+  );
+  const [bookingCountsError, setBookingCountsError] = useState<string | null>(
+    null,
+  );
+  const [rangeError, setRangeError] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
+  const rangeRequestId = useRef(0);
+  const rangeKey = `${startAt}|${endAt}|${groupBy}`;
+  const isRangeLoading = completedRangeKey !== rangeKey;
+  const rangeErrorMessage =
+    rangeError?.key === rangeKey ? rangeError.message : null;
 
-  const [startAt, setStartAt] = useState("2026-01-01");
-  const [endAt, setEndAt] = useState("2026-06-30");
+  useEffect(() => {
+    let isActive = true;
 
-  const chartData = usageData[groupBy];
-  const maxUsage = Math.max(...chartData.map((item) => item.value));
-  const maxRoomUsage = Math.max(...roomUsage.map((room) => room.count));
+    const loadBookingCounts = async () => {
+      try {
+        const response = await bookingService.getBookingStatusCount();
 
-  const totalBookings = statusData.reduce(
-    (total, item) => total + item.value,
+        if (!response.success || !response.data) {
+          throw new Error("Booking statistics response did not contain data");
+        }
+
+        if (isActive) {
+          setBookingCounts(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to load booking statistics:", error);
+
+        if (isActive) {
+          setBookingCountsError("Không thể tải thống kê trạng thái booking.");
+        }
+      } finally {
+        if (isActive) {
+          setIsBookingCountsLoading(false);
+        }
+      }
+    };
+
+    void loadBookingCounts();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!startAt || !endAt || startAt >= endAt) {
+      return;
+    }
+
+    let isActive = true;
+    const requestId = ++rangeRequestId.current;
+    const currentRangeKey = `${startAt}|${endAt}|${groupBy}`;
+
+    const loadRangeStatistics = async () => {
+      try {
+        const params = {
+          startAt: new Date(`${startAt}T00:00:00Z`).toISOString(),
+          endAt: getExclusiveEndDate(endAt),
+        };
+        const [usageResponse, roomResponse] = await Promise.all([
+          api.get<ApiResponse<UsageStatisticsData>>("/statistics/usage", {
+            params: { ...params, groupBy },
+          }),
+          api.get<ApiResponse<RoomUsageItem[]>>("/statistics/rooms", {
+            params,
+          }),
+        ]);
+        const usageResult = usageResponse.data;
+        const roomResult = roomResponse.data;
+
+        if (
+          !usageResult.success ||
+          !usageResult.data ||
+          !roomResult.success ||
+          !roomResult.data
+        ) {
+          throw new Error("Range statistics response did not contain data");
+        }
+
+        if (isActive && requestId === rangeRequestId.current) {
+          setUsageData(usageResult.data.items);
+          setRoomUsage(roomResult.data);
+          setRangeError(null);
+        }
+      } catch (error) {
+        console.error("Failed to load range statistics:", error);
+
+        if (isActive && requestId === rangeRequestId.current) {
+          setRangeError({
+            key: currentRangeKey,
+            message: "Không thể tải thống kê theo khoảng thời gian.",
+          });
+        }
+      } finally {
+        if (isActive && requestId === rangeRequestId.current) {
+          setCompletedRangeKey(currentRangeKey);
+        }
+      }
+    };
+
+    void loadRangeStatistics();
+
+    return () => {
+      isActive = false;
+    };
+  }, [endAt, groupBy, startAt]);
+
+  const bookingStats = [
+    {
+      title: "Tổng booking",
+      value: bookingCounts.total,
+      description: "Tất cả trạng thái · toàn hệ thống",
+      icon: CalendarDays,
+      color: "text-indigo-600",
+      bg: "bg-indigo-50 dark:bg-indigo-950/40",
+    },
+    {
+      title: "Đã xác nhận",
+      value: bookingCounts.confirmed,
+      description: "CONFIRMED",
+      icon: CheckCircle2,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50 dark:bg-emerald-950/40",
+    },
+    {
+      title: "Bị từ chối",
+      value: bookingCounts.rejected,
+      description: "REJECTED",
+      icon: XCircle,
+      color: "text-red-600",
+      bg: "bg-red-50 dark:bg-red-950/40",
+    },
+    {
+      title: "Đã hủy",
+      value: bookingCounts.cancelled,
+      description: "CANCELLED",
+      icon: Ban,
+      color: "text-slate-600",
+      bg: "bg-slate-100 dark:bg-slate-900",
+    },
+  ];
+
+  const chartData = useMemo(
+    () =>
+      usageData.map((item) => ({
+        label: formatPeriod(item.period, groupBy),
+        value: item.usageCount,
+      })),
+    [groupBy, usageData],
+  );
+  const topRoomUsage = useMemo(
+    () =>
+      [...roomUsage]
+        .sort((a, b) => b.bookingCount - a.bookingCount)
+        .slice(0, 5),
+    [roomUsage],
+  );
+  const maxUsage = Math.max(...chartData.map((item) => item.value), 0);
+  const maxRoomUsage = Math.max(
+    ...topRoomUsage.map((room) => room.bookingCount),
     0,
   );
+
+  const statusData = [
+    {
+      label: "Chờ duyệt",
+      value: bookingCounts.pending,
+      color: "bg-amber-500",
+      chartColor: "#f59e0b",
+    },
+    {
+      label: "Đã xác nhận",
+      value: bookingCounts.confirmed,
+      color: "bg-emerald-500",
+      chartColor: "#10b981",
+    },
+    {
+      label: "Bị từ chối",
+      value: bookingCounts.rejected,
+      color: "bg-red-500",
+      chartColor: "#ef4444",
+    },
+    {
+      label: "Đã hủy",
+      value: bookingCounts.cancelled,
+      color: "bg-slate-400",
+      chartColor: "#94a3b8",
+    },
+  ];
+
+  const totalBookings = bookingCounts.total;
+  let chartOffset = 0;
+  const statusGradient = statusData
+    .map((item) => {
+      const start = chartOffset;
+      chartOffset += totalBookings ? (item.value / totalBookings) * 100 : 0;
+
+      return `${item.chartColor} ${start}% ${chartOffset}%`;
+    })
+    .join(", ");
 
   const formatDate = (date: string) =>
     date ? new Date(`${date}T00:00:00`).toLocaleDateString("vi-VN") : "";
@@ -231,8 +403,8 @@ export function AdminStatisticsPage() {
             <Button
               variant="outline"
               onClick={() => {
-                setStartAt("2026-01-01");
-                setEndAt("2026-06-30");
+                setStartAt(defaultDateRange.startAt);
+                setEndAt(defaultDateRange.endAt);
                 setGroupBy("month");
               }}
             >
@@ -260,7 +432,9 @@ export function AdminStatisticsPage() {
                       </p>
 
                       <p className="text-3xl font-bold tracking-tight">
-                        {stat.value}
+                        {isBookingCountsLoading || bookingCountsError
+                          ? "—"
+                          : stat.value}
                       </p>
 
                       <p className="text-xs text-muted-foreground">
@@ -278,6 +452,12 @@ export function AdminStatisticsPage() {
           })}
         </section>
 
+        {bookingCountsError && (
+          <p role="alert" className="text-sm text-destructive">
+            {bookingCountsError}
+          </p>
+        )}
+
         {/* Biểu đồ xu hướng */}
         <Card>
           <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -290,6 +470,10 @@ export function AdminStatisticsPage() {
               <p className="text-sm text-muted-foreground">
                 {formatDate(startAt)} – {formatDate(endAt)}
               </p>
+              <p className="text-xs text-muted-foreground">
+                Số booking đã xác nhận, nhóm theo ngày bắt đầu trong khoảng đã
+                chọn.
+              </p>
             </div>
 
             <Badge variant="outline">
@@ -298,38 +482,67 @@ export function AdminStatisticsPage() {
           </CardHeader>
 
           <CardContent>
-            <div className="flex h-64 items-end gap-3 border-b border-l px-3 pb-2 pt-5 sm:gap-5">
-              {chartData.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-                >
-                  <span className="text-xs font-medium tabular-nums">
-                    {item.value}
-                  </span>
+            {rangeErrorMessage ? (
+              <p
+                role="alert"
+                className="py-12 text-center text-sm text-destructive"
+              >
+                {rangeErrorMessage}
+              </p>
+            ) : isRangeLoading ? (
+              <p className="py-12 text-center text-sm text-muted-foreground">
+                Đang tải xu hướng sử dụng...
+              </p>
+            ) : chartData.length === 0 ? (
+              <p className="py-12 text-center text-sm text-muted-foreground">
+                Không có booking đã xác nhận trong khoảng thời gian này.
+              </p>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <div
+                    className="flex h-64 min-w-full items-end gap-3 border-b border-l px-3 pb-2 pt-5 sm:gap-5"
+                    style={{
+                      minWidth:
+                        groupBy === "day" && chartData.length > 14
+                          ? `${chartData.length * 52}px`
+                          : undefined,
+                    }}
+                  >
+                    {chartData.map((item, index) => (
+                      <div
+                        key={usageData[index]?.period ?? item.label}
+                        className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                      >
+                        <span className="text-xs font-medium tabular-nums">
+                          {item.value}
+                        </span>
 
-                  <div className="flex h-full w-full items-end">
-                    <div
-                      className="w-full rounded-t-md bg-primary/80 transition-all hover:bg-primary"
-                      style={{
-                        height: `${(item.value / maxUsage) * 85}%`,
-                        minHeight: "4px",
-                      }}
-                      title={`${item.label}: ${item.value}`}
-                    />
+                        <div className="flex h-full w-full items-end">
+                          <div
+                            className="w-full rounded-t-md bg-primary/80 transition-all hover:bg-primary"
+                            style={{
+                              height: `${(item.value / maxUsage) * 85}%`,
+                              minHeight: "4px",
+                            }}
+                            title={`${item.label}: ${item.value}`}
+                          />
+                        </div>
+
+                        <span className="text-xs text-muted-foreground">
+                          {item.label}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-
-                  <span className="text-xs text-muted-foreground">
-                    {item.label}
-                  </span>
                 </div>
-              ))}
-            </div>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <span className="size-2 rounded-full bg-primary" />
-              Số lượt sử dụng phòng
-            </div>
+                <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <span className="size-2 rounded-full bg-primary" />
+                  Số booking đã xác nhận
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -350,17 +563,17 @@ export function AdminStatisticsPage() {
                   <div
                     className="relative flex size-44 items-center justify-center rounded-full"
                     style={{
-                      background: `conic-gradient(
-                        #f59e0b 0% ${(80 / totalBookings) * 100}%,
-                        #10b981 ${(80 / totalBookings) * 100}% ${((80 + 232) / totalBookings) * 100}%,
-                        #ef4444 ${((80 + 232) / totalBookings) * 100}% ${((80 + 232 + 24) / totalBookings) * 100}%,
-                        #94a3b8 ${((80 + 232 + 24) / totalBookings) * 100}% 100%
-                      )`,
+                      background:
+                        totalBookings > 0
+                          ? `conic-gradient(${statusGradient})`
+                          : "conic-gradient(#e2e8f0 0% 100%)",
                     }}
                   >
                     <div className="flex size-28 flex-col items-center justify-center rounded-full bg-background">
                       <span className="text-2xl font-bold">
-                        {totalBookings}
+                        {isBookingCountsLoading || bookingCountsError
+                          ? "—"
+                          : totalBookings}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         Tổng booking
@@ -385,11 +598,17 @@ export function AdminStatisticsPage() {
 
                       <div className="text-right">
                         <p className="text-sm font-semibold tabular-nums">
-                          {item.value}
+                          {isBookingCountsLoading || bookingCountsError
+                            ? "—"
+                            : item.value}
                         </p>
 
                         <p className="text-xs text-muted-foreground">
-                          {((item.value / totalBookings) * 100).toFixed(1)}%
+                          {isBookingCountsLoading || bookingCountsError
+                            ? "—"
+                            : totalBookings > 0
+                              ? `${((item.value / totalBookings) * 100).toFixed(1)}%`
+                              : "0.0%"}
                         </p>
                       </div>
                     </div>
@@ -408,49 +627,75 @@ export function AdminStatisticsPage() {
               </CardTitle>
 
               <p className="text-sm text-muted-foreground">
-                So sánh số lượt sử dụng giữa các phòng.
+                Booking đã xác nhận có thời gian giao với khoảng ngày đã chọn.
               </p>
             </CardHeader>
 
             <CardContent className="space-y-5">
-              {roomUsage.map((room) => (
-                <div key={room.name} className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium">Phòng {room.name}</span>
+              {rangeErrorMessage ? (
+                <p
+                  role="alert"
+                  className="py-8 text-center text-sm text-destructive"
+                >
+                  {rangeErrorMessage}
+                </p>
+              ) : isRangeLoading ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Đang tải thống kê phòng...
+                </p>
+              ) : roomUsage.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Không có dữ liệu phòng trong khoảng thời gian này.
+                </p>
+              ) : (
+                topRoomUsage.map((room) => (
+                  <div key={room.facilityId} className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">
+                        {room.name}{" "}
+                        <span className="text-muted-foreground">
+                          ({room.code})
+                        </span>
+                      </span>
 
-                    <span className="tabular-nums text-muted-foreground">
-                      {room.count} lượt
-                    </span>
-                  </div>
+                      <span className="tabular-nums text-muted-foreground">
+                        {room.bookingCount} lượt
+                      </span>
+                    </div>
 
-                  <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary transition-all"
-                      style={{
-                        width: `${(room.count / maxRoomUsage) * 100}%`,
-                      }}
-                    />
+                    <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all"
+                        style={{
+                          width:
+                            maxRoomUsage > 0
+                              ? `${(room.bookingCount / maxRoomUsage) * 100}%`
+                              : "0%",
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
         </section>
 
         {/* Ghi chú */}
-        <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
+        {/* <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
           <Clock3 className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
 
           <div className="space-y-1">
             <p className="text-sm font-medium">Lưu ý về số liệu thống kê</p>
 
             <p className="text-sm text-muted-foreground">
-              Các số liệu hiện tại là dữ liệu mẫu phục vụ thiết kế giao diện.
-              Khi kết nối API, biểu đồ sẽ sử dụng dữ liệu thực tế theo khoảng
-              thời gian được chọn.
+              Tổng booking và cơ cấu trạng thái lấy từ thống kê toàn hệ thống.
+              Biểu đồ xu hướng đếm booking đã xác nhận theo thời điểm bắt đầu;
+              thống kê phòng đếm booking đã xác nhận giao với khoảng ngày được
+              chọn.
             </p>
           </div>
-        </div>
+        </div> */}
       </main>
     </SidebarInset>
   );
