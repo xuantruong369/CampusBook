@@ -32,3 +32,92 @@
   border-radius: calc(var(--radius) * 0.6);
   padding: 1px 2px;
 }
+
+.booking-calendar-selection {
+  --fc-border-color: color-mix(in oklab, var(--border) 75%, transparent);
+  --fc-today-bg-color: color-mix(in oklab, var(--primary) 5%, transparent);
+}
+
+.booking-calendar-selection .fc .fc-toolbar {
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.booking-calendar-selection .fc .fc-toolbar-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.booking-calendar-selection .fc .fc-button-primary {
+  border-color: var(--border);
+  border-radius: calc(var(--radius) * 0.75);
+  background-color: var(--background);
+  color: var(--foreground);
+  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.booking-calendar-selection .fc .fc-button-primary:hover {
+  border-color: var(--primary);
+  background-color: color-mix(in oklab, var(--primary) 8%, var(--background));
+  color: var(--primary);
+}
+
+.booking-calendar-selection .fc .fc-button-primary:focus {
+  box-shadow: 0 0 0 2px
+    color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
+.booking-calendar-selection .fc .fc-button-primary:disabled {
+  opacity: 0.5;
+}
+
+.booking-calendar-selection .fc .fc-button-primary:not(:disabled).fc-button-active {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.booking-calendar-selection .fc .fc-timegrid-slot-label {
+  font-size: 0.7rem;
+}
+
+.booking-calendar-selection .fc .fc-col-header-cell-cushion {
+  display: inline-block;
+  padding: 0.55rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.booking-calendar-selection .fc .fc-timegrid-slot {
+  height: 1.6rem;
+}
+
+.booking-calendar-selection .fc .fc-highlight {
+  background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+.booking-calendar-selection .fc .booking-selection-event {
+  border-inline-start-width: 3px;
+  border-radius: calc(var(--radius) * 0.6);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .booking-calendar-selection .fc .fc-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .booking-calendar-selection .fc .fc-toolbar-chunk:nth-child(2) {
+    order: -1;
+    width: 100%;
+    text-align: center;
+  }
+}
