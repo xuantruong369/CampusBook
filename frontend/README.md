@@ -28,7 +28,8 @@ React, TypeScript, and Vite frontend for CampusBook.
 `vercel.json` rewrites application routes to `index.html`, so refreshing or
 opening a nested React Router URL directly continues to work.
 
-The frontend sends requests with credentials enabled. If the frontend and
-backend are on different sites (for example, Vercel and Render default
-domains), the backend's refresh-token cookie must also allow cross-site HTTPS
-requests; review its `SameSite` policy in addition to CORS.
+The frontend sends requests with credentials enabled. For Vercel and Render
+default domains, configure the backend's `FRONTEND_URL` to the exact Vercel
+origin and use `SameSite=None; Secure` for the refresh-token cookie in
+production. Some browsers block third-party cookies regardless of this setting;
+using frontend and backend custom domains under the same site is more reliable.

@@ -63,3 +63,22 @@ Render
 Neon
 
 - Lưu trữ dữ liệu
+
+## Production environment variables
+
+Vercel frontend:
+
+- Set `VITE_API_URL` to the Render API URL ending in `/api/v1`.
+
+Render backend:
+
+- Set `NODE_ENV=production`.
+- Set `FRONTEND_URL` to the exact Vercel origin, for example
+  `https://your-project.vercel.app` (no trailing slash).
+- The refresh-token cookie uses `SameSite=None; Secure` in production so it can
+  be sent on credentialed requests between the Vercel and Render domains.
+
+Both settings are required: the browser needs the cross-site cookie attributes,
+and the API must allow the frontend origin through credentialed CORS. Some
+browsers may still block third-party cookies. Custom frontend and backend
+domains under the same site are more reliable.
