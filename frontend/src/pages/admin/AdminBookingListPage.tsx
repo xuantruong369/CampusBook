@@ -39,11 +39,8 @@ export function AdminBookingListPage() {
     useState<BookingDetailData | null>(null);
 
   const [approveOpen, setApproveOpen] = useState(false);
-  const [isApproveLoading, setIsApproveLoading] = useState(false);
-  const [approveError, setApproveError] = useState<string | null>(null);
 
   const [rejectOpen, setRejectOpen] = useState(false);
-  const [isRejectLoading, setIsRejectLoading] = useState(false);
   const [rejectError, setRejectError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
 
@@ -59,6 +56,10 @@ export function AdminBookingListPage() {
     try {
       const response = await bookingService.getBookingDetail(id);
 
+      if (!response.data) {
+        throw new Error("Chi tiết đặt phòng không có trong phản hồi.");
+      }
+
       setSelectedDetailData(response.data);
     } catch (error) {
       console.error(error);
@@ -71,8 +72,6 @@ export function AdminBookingListPage() {
   // Mở dialog phê duyệt
   const handleApprove = async (id: string) => {
     setApproveOpen(true);
-    setApproveError(null);
-    setIsApproveLoading(true);
 
     try {
       await bookingService.approveBooking(id);
@@ -88,10 +87,7 @@ export function AdminBookingListPage() {
       loadBookingStatusCount();
     } catch (error) {
       console.error(error);
-      setApproveError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
       toast.error("Có lỗi xảy ra khi phê duyệt tài khoản.");
-    } finally {
-      setIsApproveLoading(false);
     }
   };
 
@@ -102,7 +98,6 @@ export function AdminBookingListPage() {
   ) => {
     setRejectOpen(true);
     setRejectError(null);
-    setIsRejectLoading(true);
 
     try {
       await bookingService.rejectBooking(id, rejectionReason);
@@ -120,7 +115,6 @@ export function AdminBookingListPage() {
       console.error(error);
       setRejectError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
     } finally {
-      setIsRejectLoading(false);
       setReason("");
     }
   };
@@ -128,6 +122,10 @@ export function AdminBookingListPage() {
   const loadBookingStatusCount = useCallback(async () => {
     try {
       const response = await bookingService.getBookingStatusCount();
+
+      if (!response.data) {
+        throw new Error("Số liệu đặt phòng không có trong phản hồi.");
+      }
 
       setCounts(response.data);
     } catch (error) {

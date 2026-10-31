@@ -25,6 +25,11 @@ export function AdminLecturerListPage() {
   const loadLecturerCount = useCallback(async () => {
     try {
       const response = await lecturerService.getLecturerCount();
+
+      if (!response.data) {
+        throw new Error("Số liệu giảng viên không có trong phản hồi.");
+      }
+
       setCounts(response.data);
     } catch (error) {
       console.error(error);

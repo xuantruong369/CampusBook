@@ -1,75 +1,34 @@
-# React + TypeScript + Vite
+# CampusBook frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, TypeScript, and Vite frontend for CampusBook.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Copy `.env.example` to `.env`.
+2. Set `VITE_API_URL` to the backend API base URL, including `/api/v1` (for
+   example, `https://your-backend.example.com/api/v1`).
+3. Install dependencies and start the development server:
 
-## React Compiler
+   ```sh
+   npm install
+   npm run dev
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deploying to Vercel
 
-## Expanding the ESLint configuration
+1. Import the repository in Vercel and set **Root Directory** to `frontend`.
+2. Use `npm run build` as the build command and `dist` as the output directory.
+   Vercel can detect these values automatically for a Vite project.
+3. Add `VITE_API_URL` to the Vercel project's Environment Variables for each
+   environment. Its value must be the public backend URL ending in `/api/v1`.
+   Vite embeds this value at build time, so redeploy after changing it.
+4. Set the backend's `FRONTEND_URL` to the exact deployed frontend origin so its
+   credentialed CORS configuration accepts requests from the frontend.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+`vercel.json` rewrites application routes to `index.html`, so refreshing or
+opening a nested React Router URL directly continues to work.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+The frontend sends requests with credentials enabled. If the frontend and
+backend are on different sites (for example, Vercel and Render default
+domains), the backend's refresh-token cookie must also allow cross-site HTTPS
+requests; review its `SameSite` policy in addition to CORS.

@@ -13,6 +13,10 @@ export function useFetchMe() {
       const response = await authService.me();
       const user = response.data;
 
+      if (!user) {
+        throw new Error("Thông tin người dùng không có trong phản hồi.");
+      }
+
       setUser(user);
 
       return user;

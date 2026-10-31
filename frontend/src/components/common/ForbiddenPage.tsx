@@ -1,5 +1,3 @@
-import React from "react";
-
 export function ForbiddenPage() {
   const handleGoBack = () => {
     window.history.back();

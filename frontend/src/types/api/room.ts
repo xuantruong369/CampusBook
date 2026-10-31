@@ -6,7 +6,6 @@ import type {
   LocationType,
 } from "@/constants";
 import type { ApiResponse, PaginationInfo } from "../api";
-import type { string } from "zod";
 
 export interface LocationInfo {
   id: string;

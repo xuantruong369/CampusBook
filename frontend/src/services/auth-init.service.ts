@@ -19,6 +19,11 @@ export function initializeAuth(): Promise<void> {
 
     if (!useAuthStore.getState().user) {
       const response = await authService.me();
+
+      if (!response.data) {
+        throw new Error("Thông tin người dùng không có trong phản hồi.");
+      }
+
       useAuthStore.getState().setUser(response.data);
       console.log("Gọi fetch me");
     }

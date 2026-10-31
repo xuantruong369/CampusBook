@@ -20,9 +20,15 @@ export function useLogin() {
 
     try {
       const response = await authService.login(data);
-      const user = response.data.user;
+      const loginData = response.data;
 
-      setAuth(user, response.data.accessToken);
+      if (!loginData) {
+        throw new Error("Thông tin đăng nhập không có trong phản hồi.");
+      }
+
+      const user = loginData.user;
+
+      setAuth(user, loginData.accessToken);
 
       if (user.role === USER_ROLE.LECTURER) {
         navigate(ROUTES.LECTURER.HOME, { replace: true });

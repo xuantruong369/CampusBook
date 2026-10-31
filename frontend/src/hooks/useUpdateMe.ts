@@ -17,7 +17,13 @@ export function useUpdateMe() {
 
     try {
       const response = await authService.updateMe(data);
-      setUser(response.data);
+      const user = response.data;
+
+      if (!user) {
+        throw new Error("Thông tin người dùng không có trong phản hồi.");
+      }
+
+      setUser(user);
 
       toast.success("Cập nhật thông tin thành công!", {
         description: "Hệ thống đã cập nhật thông tin mới của bạn.",

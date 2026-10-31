@@ -37,7 +37,7 @@ export function NavUser({
   const { isMobile } = useSidebar();
   const [accountOpen, setAccountOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { logout, isLoading, error } = useLogout();
+  const { logout, isLoading } = useLogout();
 
   const handleLogout = async () => {
     await logout();

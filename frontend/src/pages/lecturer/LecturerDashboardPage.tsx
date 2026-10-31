@@ -231,6 +231,10 @@ export function LecturerDashboardPage() {
     try {
       const response = await bookingService.bookingHistory();
 
+      if (!response.data) {
+        throw new Error("Lịch sử đặt phòng không có trong phản hồi.");
+      }
+
       setHistory(response.data);
 
       calculateStatusCounts(history);

@@ -13,7 +13,13 @@ export function MyBookingListPage() {
   const loadBookingHistory = () => {
     bookingService
       .bookingHistory()
-      .then((data) => setHistory(data.data))
+      .then((response) => {
+        if (!response.data) {
+          throw new Error("Lịch sử đặt phòng không có trong phản hồi.");
+        }
+
+        setHistory(response.data);
+      })
       .catch((error) => console.error(error));
   };
 

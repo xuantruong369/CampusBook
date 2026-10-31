@@ -10,7 +10,6 @@ import type {
   AccountRequestDetailResponse,
   AccountRequestItem,
   RejectAccountRequestBody,
-  UserDetail,
 } from "@/types/api/account-request";
 import { accountRequestService } from "@/services/account-request.service";
 import { AccountRequestDetailDialog } from "@/components/features/account-request/AccountRequestDetailDialog";
@@ -36,11 +35,8 @@ export function AdminAccountRequestListPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const [approveOpen, setApproveOpen] = useState(false);
-  const [isApproveLoading, setIsApproveLoading] = useState(false);
-  const [approveError, setApproveError] = useState<string | null>(null);
 
   const [rejectOpen, setRejectOpen] = useState(false);
-  const [isRejectLoading, setIsRejectLoading] = useState(false);
   const [rejectError, setRejectError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
 
@@ -64,6 +60,10 @@ export function AdminAccountRequestListPage() {
     try {
       const response = await accountRequestService.getAccountRequestDetail(id);
 
+      if (!response.data) {
+        throw new Error("Chi tiết yêu cầu không có trong phản hồi.");
+      }
+
       setSelectedDetailData(response.data);
     } catch (error) {
       console.error(error);
@@ -76,8 +76,6 @@ export function AdminAccountRequestListPage() {
   // Mở dialog phê duyệt
   const handleApprove = async (id: string) => {
     setApproveOpen(true);
-    setApproveError(null);
-    setIsApproveLoading(true);
 
     try {
       await accountRequestService.approveAccountRequest(id);
@@ -99,10 +97,7 @@ export function AdminAccountRequestListPage() {
       loadAccountRequestCount();
     } catch (error) {
       console.error(error);
-      setApproveError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
       toast.error("Có lỗi xảy ra khi phê duyệt tài khoản.");
-    } finally {
-      setIsApproveLoading(false);
     }
   };
 
@@ -113,7 +108,6 @@ export function AdminAccountRequestListPage() {
   ) => {
     setRejectOpen(true);
     setRejectError(null);
-    setIsRejectLoading(true);
 
     try {
       await accountRequestService.rejectAccountRequest(id, rejectionReason);
@@ -137,7 +131,6 @@ export function AdminAccountRequestListPage() {
       console.error(error);
       setRejectError("Không thể tải thông tin yêu cầu. Vui lòng thử lại.");
     } finally {
-      setIsRejectLoading(false);
       setReason("");
     }
   };
@@ -176,6 +169,11 @@ export function AdminAccountRequestListPage() {
   const loadAccountRequestCount = useCallback(async () => {
     try {
       const response = await accountRequestService.getAccountRequestCount();
+
+      if (!response.data) {
+        throw new Error("Số liệu yêu cầu không có trong phản hồi.");
+      }
+
       setCounts(response.data);
     } catch (error) {
       console.error(error);
