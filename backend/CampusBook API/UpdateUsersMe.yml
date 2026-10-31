@@ -1,0 +1,25 @@
+info:
+  name: UpdateUsersMe
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/users/me"
+  body:
+    type: json
+    data: |-
+      {
+        "fullName": "Nguyen Van C",
+        "phone": "0987654321",
+        "department": "Faculty of IT"
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMmZmMjhmOC0yOGUxLTQ1NjQtYjM5NS1hMzZkNzU5ODg2NTAiLCJyb2xlIjoiTEVDVFVSRVIiLCJub25jZSI6Im13MzlxaTAwcmdhIiwiaWF0IjoxNzkxODYzMTM4LCJleHAiOjE3OTE4NjQwMzh9.gdCKlLDIWejo2ggoyDOaX7fEXUEXLUBMjg0AXob68IA
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

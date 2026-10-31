@@ -29,4 +29,10 @@ router.patch(
   lecturerController.updateLecturerStatus,
 );
 
+router.get(
+  "/counts",
+  authorize(UserRole.ADMIN),
+  lecturerController.getLecturerCountsController,
+);
+
 export default router;

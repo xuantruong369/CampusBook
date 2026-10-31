@@ -44,6 +44,15 @@ Authorization: Bearer <access_token>
 
 ---
 
+### 4.2.1. Location options (Admin)
+
+| Method | Endpoint                         | Mô tả                                  |
+| ------ | -------------------------------- | -------------------------------------- |
+| GET    | /locations                       | Danh sách địa điểm để chọn cho phòng  |
+| GET    | /locations/{locationId}/floors   | Danh sách tầng thuộc địa điểm          |
+
+---
+
 ### 4.3. Booking
 
 | Method | Endpoint               | Mô tả                     |

@@ -519,7 +519,8 @@ describe("POST /api/v1/auth/login", () => {
     expect(response.status).toBe(200);
     const cookie = getRefreshCookie(response);
     expect(cookie).toBeDefined();
-    expect(cookie.toLowerCase()).toContain("samesite");
+    const sameSite = env.NODE_ENV === "production" ? "none" : "strict";
+    expect(cookie.toLowerCase()).toContain(`samesite=${sameSite}`);
   });
 
   it("TC_Login_031 - Refresh Token có Max-Age đúng cấu hình", async () => {

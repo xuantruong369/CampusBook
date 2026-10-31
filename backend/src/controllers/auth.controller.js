@@ -2,6 +2,13 @@ import * as authService from "../services/auth.service.js";
 import { env } from "../config/env.js";
 import ms from "ms";
 
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === "production",
+  sameSite: env.NODE_ENV === "production" ? "none" : "strict",
+  path: "/",
+};
+
 export const login = async (req, res, next) => {
   try {
     const email = req.body.email;
@@ -10,9 +17,7 @@ export const login = async (req, res, next) => {
     const result = await authService.login({ email, password });
 
     res.cookie("refreshToken", result.refreshToken, {
-      httpOnly: true,
-      secure: env.NODE_ENV === "production",
-      sameSite: "strict",
+      ...refreshCookieOptions,
       maxAge: ms(env.REFRESH_TOKEN_TTL),
     });
 
@@ -23,8 +28,16 @@ export const login = async (req, res, next) => {
         accessToken: result.accessToken,
         user: {
           id: result.user.id,
+          employeeCode: result.user.employeeCode,
+          fullName: result.user.fullName,
           email: result.user.email,
+          phone: result.user.phone,
+          department: result.user.department,
           role: result.user.role,
+          status: result.user.status,
+          mustChangePassword: result.user.mustChangePassword,
+          createdAt: result.user.createdAt,
+          updatedAt: result.user.updatedAt,
         },
       },
     });
@@ -86,12 +99,7 @@ export const logout = async (req, res, next) => {
 
   await authService.logout(refreshToken);
 
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-  });
+  res.clearCookie("refreshToken", refreshCookieOptions);
 
   return res.status(200).json({
     success: true,

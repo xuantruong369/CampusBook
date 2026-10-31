@@ -138,3 +138,56 @@ export const rejectAccountRequestService = async ({
 
   return rejectedRequest;
 };
+
+export const getAccountRequestList = async ({
+  page = 1,
+  limit = 10,
+  status,
+  search,
+}) => {
+  const filters = {
+    status,
+    search,
+  };
+
+  const [items, totalItems] = await Promise.all([
+    accountRequestRepo.findAccountRequests({
+      ...filters,
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    accountRequestRepo.countAccountRequests(filters),
+  ]);
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / limit),
+    },
+  };
+};
+
+export const getCountsByStatus = async () => {
+  const statuses = Object.values(AccountRequestStatus);
+  const groupedCounts = await accountRequestRepo.countByStatus();
+
+  const counts = {
+    PENDING: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+  };
+
+  for (const item of groupedCounts) {
+    if (statuses.includes(item.status)) {
+      counts[item.status] = item._count._all;
+    }
+  }
+
+  return {
+    ...counts,
+    total: statuses.reduce((sum, status) => sum + counts[status], 0),
+  };
+};

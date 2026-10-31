@@ -1,0 +1,17 @@
+info:
+  name: LecturerCounts
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/lecturers/counts"
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxZWJjZGM2NC1hZjc1LTQyZjUtYjM1ZS1iNzEzZGFiNDkzODMiLCJyb2xlIjoiQURNSU4iLCJub25jZSI6Im03cjd3aWpxd2oiLCJpYXQiOjE3OTI5MDg1MDcsImV4cCI6MTc5MjkwOTQwN30.c1cHO80fHCOZt8c9oYehsLTxYiQNvTG-1JdWdka8T8Y
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
